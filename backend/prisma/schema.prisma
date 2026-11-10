@@ -216,6 +216,7 @@ model Utilisateur {
   candidatures      Candidature[]
   entreprise        Entreprise?
   numeroCarte       String?           @unique @map("numero_carte")
+  dossiersDocuments DocumentDossier[]
 
   @@map("utilisateurs")
 }
@@ -293,6 +294,7 @@ model Canal {
   membres   CanalMembre[]
   messages  Message[]
   documents Document[]
+  dossiers  DocumentDossier[]
 
   @@map("canaux")
 }
@@ -372,6 +374,8 @@ model Document {
   category          DocumentCategory?    @relation(fields: [categoryId], references: [id])
   subcategoryId     String?              @map("subcategory_id")
   subcategory       DocumentSubcategory? @relation(fields: [subcategoryId], references: [id])
+  dossierId         String?              @map("dossier_id")
+  dossier           DocumentDossier?     @relation(fields: [dossierId], references: [id], onDelete: SetNull)
 
   @@index([canalId, createdAt])
   @@index([uploaderId])
@@ -807,4 +811,27 @@ model ListeEtudiant {
 
   @@unique([universiteId, numeroCarte])
   @@map("liste_etudiants")
+}
+
+// ============================================================
+// LOT 5: dossiers de documents (personnels ou rattaches a un canal)
+// ============================================================
+
+model DocumentDossier {
+  id             String            @id @default(uuid())
+  nom            String
+  parentId       String?           @map("parent_id")
+  parent         DocumentDossier?  @relation("DossierArbre", fields: [parentId], references: [id], onDelete: Cascade)
+  enfants        DocumentDossier[] @relation("DossierArbre")
+  canalId        String?           @map("canal_id")
+  canal          Canal?            @relation(fields: [canalId], references: [id], onDelete: Cascade)
+  proprietaireId String            @map("proprietaire_id")
+  proprietaire   Utilisateur       @relation(fields: [proprietaireId], references: [id], onDelete: Cascade)
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  documents      Document[]
+
+  @@index([canalId, parentId])
+  @@index([proprietaireId, parentId])
+  @@map("document_dossiers")
 }
