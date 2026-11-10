@@ -3,10 +3,14 @@ import {
   NotFoundException,
   ForbiddenException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CanalAccessService, MODERATOR_ROLES } from '../common/services/canal-access.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { UploadsService } from '../uploads/uploads.service';
+import { DocumentDossiersService } from '../document-dossiers/document-dossiers.service';
+import { classerType, suggererCategorie, suggererTitre } from './document-classifier';
 import { CreateDocumentDto } from './dto/create-document.dto';
 import { UpdateDocumentDto } from './dto/update-document.dto';
 
@@ -44,6 +48,8 @@ export class DocumentsService {
     private prisma: PrismaService,
     private canalAccess: CanalAccessService,
     private notifications: NotificationsService,
+    private uploads: UploadsService,
+    private dossiers: DocumentDossiersService,
   ) {}
 
   // Niveau et filiere du profil du lecteur (pour l'acces restreint)
@@ -83,6 +89,7 @@ export class DocumentsService {
     page: number = 1,
     limit: number = 20,
     categoryId?: string,
+    opts: { dossierId?: string; type?: string; sort?: string } = {},
   ) {
     await this.canalAccess.assertCanAccess(user, canalId);
     const pg = paginate(page, limit);
@@ -100,14 +107,28 @@ export class DocumentsService {
       ],
     };
     if (categoryId) where.categoryId = categoryId;
+    if (opts.dossierId === 'racine') where.dossierId = null;
+    else if (opts.dossierId) where.dossierId = opts.dossierId;
+    if (opts.type) {
+      if (!TYPES_FICHIER.includes(opts.type)) throw new BadRequestException('Type de fichier invalide');
+      where.typeFichier = opts.type;
+    }
+    const orderBy: any =
+      opts.sort === 'titre'
+        ? { titre: 'asc' }
+        : opts.sort === 'populaire'
+          ? { nbTelechargements: 'desc' }
+          : opts.sort === 'taille'
+            ? { tailleOctets: 'desc' }
+            : { createdAt: 'desc' };
 
     const [documents, total] = await Promise.all([
       this.prisma.document.findMany({
         where,
-        orderBy: { createdAt: 'desc' },
+        orderBy,
         skip: pg.skip,
         take: pg.limit,
-        include: { uploader: UPLOADER, ...CATEGORIES },
+        include: { uploader: UPLOADER, ...CATEGORIES, dossier: { select: { id: true, nom: true } } },
       }),
       this.prisma.document.count({ where }),
     ]);
@@ -147,6 +168,56 @@ export class DocumentsService {
       });
     }
     return document;
+  }
+
+  // Document lisible par cet utilisateur (memes regles que getDocumentById), sans compteur
+  private async readable(user: Actor, documentId: string) {
+    const document = await this.prisma.document.findUnique({ where: { id: documentId } });
+    if (!document || document.deletedAt) throw new NotFoundException('Document introuvable');
+    const isMod = MODERATOR_ROLES.includes(user.role);
+    const isOwner = document.uploaderId === user.id;
+    if ((document.estMasque || !document.estPublic) && !isMod && !isOwner) {
+      throw new NotFoundException('Document introuvable');
+    }
+    if (document.canalId) await this.canalAccess.assertCanAccess(user, document.canalId);
+    if (!isOwner && !isMod) {
+      const vp = await this.viewerProfile(user.id);
+      if (!this.canSeeRestricted(document, vp)) throw new NotFoundException('Document introuvable');
+    }
+    return document;
+  }
+
+  // Etape 1: televerser le fichier; renvoie la reference et des suggestions (titre, type, categorie)
+  async televerser(user: Actor, file: any) {
+    const saved = await this.uploads.saveDocument(user.id, file);
+    const categories = await this.prisma.documentCategory.findMany({
+      where: { estActive: true },
+      select: { id: true, nom: true, subcategories: { where: { estActive: true }, select: { id: true, nom: true } } },
+    });
+    return {
+      fichier: saved.reference,
+      nomOriginal: saved.nomOriginal,
+      mimeType: saved.mimeType,
+      tailleOctets: saved.tailleOctets,
+      suggestion: {
+        titre: suggererTitre(saved.nomOriginal),
+        typeFichier: classerType(saved.nomOriginal),
+        ...suggererCategorie(saved.nomOriginal, categories),
+      },
+    };
+  }
+
+  async telecharger(user: Actor, documentId: string) {
+    const doc = await this.readable(user, documentId);
+    const { buffer, mime, ext } = await this.uploads.readDocument(doc.urlFichier);
+    if (doc.uploaderId !== user.id) {
+      await this.prisma.document.update({
+        where: { id: documentId },
+        data: { nbTelechargements: { increment: 1 } },
+      });
+    }
+    const nom = `${doc.titre.replace(/[\\/:*?"<>|\r\n]/g, '_')}.${ext}`;
+    return { buffer, mime, ext, nom };
   }
 
   async getDocumentsByUser(userId: string, page: number = 1, limit: number = 20) {
@@ -212,17 +283,36 @@ export class DocumentsService {
       await this.canalAccess.assertCanAccess(user, dto.canalId);
     }
 
-    // Categorie / sous-categorie: actives, et la sous-categorie appartient a la categorie
-    if (dto.subcategoryId && !dto.categoryId) {
-      throw new BadRequestException('categoryId requis avec subcategoryId');
+    // Le fichier doit avoir ete televerse par cet utilisateur et ne servir qu'une fois
+    if (!this.uploads.ownsDocument(user.id, dto.fichier)) {
+      throw new BadRequestException("Fichier introuvable : téléversez-le d'abord via POST /documents/upload");
     }
-    if (dto.categoryId) {
-      const cat = await this.prisma.documentCategory.findUnique({ where: { id: dto.categoryId } });
+    const info = await this.uploads.info(dto.fichier);
+    const deja = await this.prisma.document.findFirst({ where: { urlFichier: dto.fichier }, select: { id: true } });
+    if (deja) throw new ConflictException('Ce fichier est déjà rattaché à un document');
+
+    const typeFichier = dto.typeFichier ?? classerType(dto.titre);
+
+    // Categorie: celle donnee, sinon devinee d'apres le titre si autoClasser
+    let categoryId = dto.categoryId;
+    let subcategoryId = dto.subcategoryId;
+    if (dto.autoClasser && !categoryId) {
+      const cats = await this.prisma.documentCategory.findMany({
+        where: { estActive: true },
+        select: { id: true, nom: true, subcategories: { where: { estActive: true }, select: { id: true, nom: true } } },
+      });
+      const s = suggererCategorie(dto.titre, cats);
+      categoryId = s.categoryId;
+      subcategoryId = s.subcategoryId;
+    }
+    if (subcategoryId && !categoryId) throw new BadRequestException('categoryId requis avec subcategoryId');
+    if (categoryId) {
+      const cat = await this.prisma.documentCategory.findUnique({ where: { id: categoryId } });
       if (!cat || !cat.estActive) throw new BadRequestException('Catégorie invalide');
     }
-    if (dto.subcategoryId) {
-      const sub = await this.prisma.documentSubcategory.findUnique({ where: { id: dto.subcategoryId } });
-      if (!sub || !sub.estActive || sub.categoryId !== dto.categoryId) {
+    if (subcategoryId) {
+      const sub = await this.prisma.documentSubcategory.findUnique({ where: { id: subcategoryId } });
+      if (!sub || !sub.estActive || sub.categoryId !== categoryId) {
         throw new BadRequestException('Sous-catégorie invalide pour cette catégorie');
       }
     }
@@ -242,26 +332,38 @@ export class DocumentsService {
       if (n !== new Set(filieres).size) throw new BadRequestException('Filière inconnue');
     }
 
+    // Dossier: celui demande (meme portee que le document), sinon un dossier par type
+    let dossierId: string | undefined = dto.dossierId;
+    if (dossierId) {
+      const d = await this.prisma.documentDossier.findUnique({ where: { id: dossierId } });
+      const memePortee =
+        !!d && (d.canalId ?? null) === (dto.canalId ?? null) && (d.canalId ? true : d.proprietaireId === user.id);
+      if (!memePortee) throw new BadRequestException('Dossier invalide pour ce document');
+    } else if (dto.autoClasser) {
+      dossierId = await this.dossiers.ensureTypeFolder({ canalId: dto.canalId ?? null, userId: user.id }, typeFichier);
+    }
+
     // Document + point de reputation (RG-06) dans la meme transaction
     const [document] = await this.prisma.$transaction([
       this.prisma.document.create({
         data: {
           canalId: dto.canalId,
           uploaderId: user.id,
-          titre: dto.titre,
+          titre: dto.titre.trim(),
           description: dto.description,
-          typeFichier: dto.typeFichier,
-          urlFichier: dto.urlFichier,
-          mimeType: dto.mimeType,
-          tailleOctets: dto.tailleOctets,
+          typeFichier,
+          urlFichier: dto.fichier,
+          mimeType: info.mimeType,
+          tailleOctets: info.tailleOctets,
           estPublic: dto.estPublic ?? true,
-          categoryId: dto.categoryId,
-          subcategoryId: dto.subcategoryId,
+          categoryId,
+          subcategoryId,
+          dossierId,
           accessScope: restricted ? 'restricted' : 'public',
           allowedNiveaux: niveaux as any,
           allowedFiliereIds: filieres,
         },
-        include: { uploader: UPLOADER, ...CATEGORIES },
+        include: { uploader: UPLOADER, ...CATEGORIES, dossier: { select: { id: true, nom: true } } },
       }),
       this.prisma.profil.updateMany({
         where: { utilisateurId: user.id },
@@ -271,7 +373,6 @@ export class DocumentsService {
 
     return document;
   }
-
   async updateDocument(userId: string, documentId: string, dto: UpdateDocumentDto) {
     const document = await this.prisma.document.findUnique({ where: { id: documentId } });
     if (!document || document.deletedAt) throw new NotFoundException('Document introuvable');
@@ -286,6 +387,30 @@ export class DocumentsService {
         ...(dto.description && { description: dto.description }),
         ...(dto.estPublic !== undefined && { estPublic: dto.estPublic }),
       },
+    });
+  }
+
+  // Deplacer un document dans un dossier (dossierId = null: retour a la racine)
+  async deplacerDocument(user: Actor, documentId: string, dossierId: string | null | undefined) {
+    const document = await this.prisma.document.findUnique({ where: { id: documentId } });
+    if (!document || document.deletedAt) throw new NotFoundException('Document introuvable');
+    const isOwner = document.uploaderId === user.id;
+    const isMod = await this.canalAccess.canModerate(user, document.canalId);
+    if (!isOwner && !(document.canalId && isMod)) {
+      throw new ForbiddenException('Vous ne pouvez déplacer que vos propres documents');
+    }
+    if (dossierId) {
+      const d = await this.prisma.documentDossier.findUnique({ where: { id: dossierId } });
+      const memePortee =
+        !!d &&
+        (d.canalId ?? null) === (document.canalId ?? null) &&
+        (d.canalId ? true : d.proprietaireId === user.id);
+      if (!memePortee) throw new BadRequestException('Dossier invalide pour ce document');
+    }
+    return this.prisma.document.update({
+      where: { id: documentId },
+      data: { dossierId: dossierId ?? null },
+      include: { dossier: { select: { id: true, nom: true } } },
     });
   }
 

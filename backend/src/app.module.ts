@@ -18,6 +18,7 @@ import { HealthModule } from './health/health.module';
 import { SecurityModule } from './security/security.module';
 import { ChatModule } from './chat/chat.module';
 import { FavorisModule } from './favoris/favoris.module';
+import { DocumentDossiersModule } from './document-dossiers/document-dossiers.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { EntreprisesModule } from './entreprises/entreprises.module';
 import { ListeEtudiantsModule } from './liste-etudiants/liste-etudiants.module';
@@ -61,6 +62,7 @@ import { RedisModule } from './redis/redis.module';
     SignalementsModule,
     ChatModule,
     FavorisModule,
+    DocumentDossiersModule,
     UploadsModule,
     EntreprisesModule,
     ListeEtudiantsModule,

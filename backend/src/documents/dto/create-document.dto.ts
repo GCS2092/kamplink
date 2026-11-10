@@ -3,12 +3,12 @@ import {
   IsOptional,
   IsUUID,
   IsIn,
-  IsInt,
   IsBoolean,
   IsArray,
+  IsNotEmpty,
   ArrayMaxSize,
-  Min,
-  Max,
+  Matches,
+  MaxLength,
 } from 'class-validator';
 
 export class CreateDocumentDto {
@@ -17,25 +17,26 @@ export class CreateDocumentDto {
   canalId?: string;
 
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
   titre!: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(2000)
   description?: string;
 
+  // Si absent, le type est deduit du titre
+  @IsOptional()
   @IsIn(['cours', 'exam', 'resume', 'exercice', 'autre'])
-  typeFichier!: 'cours' | 'exam' | 'resume' | 'exercice' | 'autre';
+  typeFichier?: 'cours' | 'exam' | 'resume' | 'exercice' | 'autre';
 
+  // Reference rendue par POST /documents/upload (pas d'URL libre)
   @IsString()
-  urlFichier!: string;
-
-  @IsString()
-  mimeType!: string;
-
-  @IsInt()
-  @Min(1)
-  @Max(2147483647)
-  tailleOctets!: number;
+  @Matches(/^private:documents\/[0-9a-f-]{36}_[0-9a-f-]{36}\.(pdf|docx|pptx|xlsx|doc|ppt|xls|txt|jpg|png|webp)$/, {
+    message: "Fichier invalide : téléversez-le d'abord via POST /documents/upload",
+  })
+  fichier!: string;
 
   @IsOptional()
   @IsBoolean()
@@ -48,6 +49,15 @@ export class CreateDocumentDto {
   @IsOptional()
   @IsUUID()
   subcategoryId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  dossierId?: string;
+
+  // true: range le document dans un dossier par type et devine la categorie si absente
+  @IsOptional()
+  @IsBoolean()
+  autoClasser?: boolean;
 
   @IsOptional()
   @IsIn(['public', 'restricted'])
