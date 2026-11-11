@@ -1,37 +1,99 @@
-Set-Location "D:\Kamplink\kamplink\backend"
+=== CONSOLE ===
+OK          prisma\schema.prisma (dossierId)
+OK          prisma\schema.prisma (dossiers DocumentDossier[])
+OK          prisma\schema.prisma (dossiersDocuments)
+OK          schema: DocumentDossier
+Schema valide
+===== SQL =====
+-- AlterTable
+ALTER TABLE "documents" ADD COLUMN     "dossier_id" TEXT;
 
-function Get-Lot($patterns) {
-  $files = foreach ($p in $patterns) { Get-ChildItem -Path $p -Recurse -File -ErrorAction SilentlyContinue }
-  $files = $files | Where-Object { $_.Extension -in ".ts",".prisma" -and $_.Name -notmatch "\.spec\.ts$" } | Sort-Object FullName -Unique
-  ($files | ForEach-Object {
-    "`n===== " + $_.FullName.Replace((Get-Location).Path + "\", "") + " =====`n" + (Get-Content $_.FullName -Raw)
-  }) -join "`n"
-}
+-- CreateTable
+CREATE TABLE "document_dossiers" (
+    "id" TEXT NOT NULL,
+    "nom" TEXT NOT NULL,
+    "parent_id" TEXT,
+    "canal_id" TEXT,
+    "proprietaire_id" TEXT NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
 
-$lots = @(
-  @{ n = "1/5 Coeur (schema, main, app.module)"; p = @("prisma\schema.prisma","src\main.ts","src\app.module.ts","src\prisma") },
-  @{ n = "2/5 Auth, securite, common, firebase"; p = @("src\auth","src\security","src\common","src\firebase") },
-  @{ n = "3/5 Users, espaces, canaux"; p = @("src\users","src\espaces","src\canaux") },
-  @{ n = "4/5 Messages, chat, documents"; p = @("src\messages","src\chat","src\documents") },
-  @{ n = "5/5 Opportunites, signalements, notifications, queue, redis, search, health"; p = @("src\opportunites","src\signalements","src\notifications","src\queue","src\redis","src\search","src\health") }
-)
+    CONSTRAINT "document_dossiers_pkey" PRIMARY KEY ("id")
+);
 
-$i = 0
-foreach ($lot in $lots) {
-  $i++
-  $txt = Get-Lot $lot.p
-  $txt | Set-Clipboard
-  Write-Host "LOT $($lot.n) copie ($([math]::Round($txt.Length/1KB)) Ko). Colle-le dans le chat." -ForegroundColor Green
-  if ($i -lt $lots.Count) { Read-Host "Appuie sur Entree quand c'est colle pour copier le lot suivant" | Out-Null }
-}
-Write-Host "Termine." -ForegroundColor Cyan
+-- CreateIndex
+CREATE INDEX "document_dossiers_canal_id_parent_id_idx" ON "document_dossiers"("canal_id", "parent_id");
+
+-- CreateIndex
+CREATE INDEX "document_dossiers_proprietaire_id_parent_id_idx" ON "document_dossiers"("proprietaire_id", "parent_id");
+
+-- AddForeignKey
+ALTER TABLE "documents" ADD CONSTRAINT "documents_dossier_id_fkey" FOREIGN KEY ("dossier_id") REFERENCES "document_dossiers"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "document_dossiers" ADD CONSTRAINT "document_dossiers_parent_id_fkey" FOREIGN KEY ("parent_id") REFERENCES "document_dossiers"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "document_dossiers" ADD CONSTRAINT "document_dossiers_canal_id_fkey" FOREIGN KEY ("canal_id") REFERENCES "canaux"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "document_dossiers" ADD CONSTRAINT "document_dossiers_proprietaire_id_fkey" FOREIGN KEY ("proprietaire_id") REFERENCES "utilisateurs"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 
+ECRIT       prisma\migrations\20261111005350_lot5_dossiers_documents\migration.sql
 
-Set-Location "D:\Kamplink\kamplink\backend"
-$files = @("explication\DOCUMENTATION_COMPLETE.md","A faire","prisma\prisma\seed.ts")
-$out = foreach ($f in $files) {
-  if (Test-Path $f) { "`n===== $f =====`n" + (Get-Content $f -Raw -Encoding UTF8) }
-}
-$out | Out-String | Set-Clipboard
-Write-Host "Copié ($((($out | Out-String).Length)) caractères)" -ForegroundColor Green
+=== TYPECHECK ===
+
+> backend@0.0.1 typecheck
+> tsc --noEmit
+
+
+=== BUILD ===
+
+> backend@0.0.1 build
+> nest build
+
+
+=== GIT ===
+0ebe3c8 Lot 5a: table des dossiers de documents, scripts/helpers.ps1
+bb83abd Documentation: resume et presentation du projet
+ff06a4c Documentation: README complet, anciens documents archives
+ECRIT       src\uploads\uploads.service.ts
+ECRIT       src\documents\document-classifier.ts
+ECRIT       src\documents\dto\create-document.dto.ts
+ECRIT       src\document-dossiers\dto\dossier.dto.ts
+ECRIT       src\document-dossiers\document-dossiers.service.ts
+ECRIT       src\document-dossiers\document-dossiers.controller.ts
+ECRIT       src\document-dossiers\document-dossiers.module.ts
+=== CONSOLE ===
+OK          src\documents\documents.service.ts
+OK          src\documents\documents.service.ts
+OK          src\documents\documents.service.ts
+OK          src\documents\documents.service.ts
+OK          src\documents\documents.service.ts
+OK          src\documents\documents.service.ts
+deja fait   src\documents\documents.service.ts
+OK          src\documents\documents.service.ts
+OK          src\documents\documents.service.ts (bloc)
+OK          src\documents\documents.service.ts
+ECRIT       src\documents\documents.module.ts
+ECRIT       src\documents\documents.controller.ts
+OK          src\app.module.ts (document-dossiers.module')
+OK          src\app.module.ts (DocumentDossiersModule,)
+
+=== TYPECHECK ===
+
+> backend@0.0.1 typecheck
+> tsc --noEmit
+
+
+=== BUILD ===
+
+> backend@0.0.1 build
+> nest build
+
+
+=== GIT ===
+41b87f3 Lot 5b: televersement, telechargement, dossiers, tri et classement automatique des documents
+0ebe3c8 Lot 5a: table des dossiers de documents, scripts/helpers.ps1
+bb83abd Documentation: resume et presentation du projet

@@ -136,7 +136,6 @@ En production sans configuration Firebase valide, l'application refuse de demarr
 - PRESENTATION.md: le projet, son but et ses fonctionnalites
 - SUIVI.md: historique des lots et reste a faire
 - ETAPES.md: mise en route, parcours de test, etapes restantes
-- archives/: anciens documents obsoletes (voir archives/LISEZ-MOI.md)
 
 ## 12. Bibliotheque de documents (lot 5)
 

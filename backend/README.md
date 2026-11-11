@@ -51,7 +51,6 @@ Ne jamais committer .env ni storage/ (ignores par .gitignore).
 - explication/DOCUMENTATION_COMPLETE.md: architecture, roles, endpoints, regles metier, securite
 - SUIVI.md: historique des lots, reste a faire, decisions
 - ETAPES.md: mise en route, parcours de test, etapes jusqu'au deploiement
-- archives/: anciens documents obsoletes
 
 ## Points d'attention
 
