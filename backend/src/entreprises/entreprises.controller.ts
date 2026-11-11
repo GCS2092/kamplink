@@ -1,3 +1,4 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Controller, Get, Post, Patch, Body, Param, Query, Request, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
@@ -7,6 +8,8 @@ import { CreateEntrepriseDto, UpdateEntrepriseDto, EntrepriseDecisionDto } from 
 
 // L'ordre des routes compte: les chemins fixes (me, admin/...) avant ':id'
 @UseGuards(AuthGuard)
+@ApiTags('entreprises')
+@ApiBearerAuth()
 @Controller('entreprises')
 export class EntreprisesController {
   constructor(private service: EntreprisesService) {}

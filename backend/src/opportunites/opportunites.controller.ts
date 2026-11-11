@@ -1,3 +1,4 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import {
   Controller,
   Get,
@@ -18,6 +19,8 @@ import { Roles } from '../auth/roles.decorator';
 import { CreateOpportuniteDto } from './dto/create-opportunite.dto';
 import { UpdateOpportuniteDto } from './dto/update-opportunite.dto';
 
+@ApiTags('opportunites')
+@ApiBearerAuth()
 @Controller('opportunites')
 export class OpportunitesController {
   constructor(private opportunitesService: OpportunitesService) {}
@@ -27,6 +30,7 @@ export class OpportunitesController {
   // ─────────────────────────────────────────
 
   @Get()
+  @UseGuards(AuthGuard)
   getAllOpportunites(
     @Query('page') page?: string,
     @Query('limit') limit?: string,
@@ -48,11 +52,13 @@ export class OpportunitesController {
   }
 
   @Get(':id')
+  @UseGuards(AuthGuard)
   getOpportuniteById(@Param('id') opportuniteId: string) {
     return this.opportunitesService.getOpportuniteById(opportuniteId);
   }
 
   @Get('search/global')
+  @UseGuards(AuthGuard)
   searchOpportunites(
     @Query('q') query: string,
     @Query('page') page?: string,

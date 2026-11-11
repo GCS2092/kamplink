@@ -56,7 +56,6 @@ Ne jamais committer .env ni storage/ (ignores par .gitignore).
 ## Points d'attention
 
 - Rien n'a ete teste avec de vrais jetons Firebase: premiere chose a faire.
-- Les documents de cours sont de simples URL; seul l'upload des cartes existe.
 - Stockage des photos local: disque persistant ou stockage objet prive requis en hebergement.
 - Decision en attente: connexion des entreprises (OTP seul ou email et mot de passe).
 - Ancienne base Kamplink (version plus avancee, sans le code): ne pas la supprimer avant d'avoir decide quoi en migrer.

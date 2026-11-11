@@ -1,3 +1,4 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import {
   Controller,
   Get,
@@ -17,6 +18,8 @@ import { Roles } from '../auth/roles.decorator';
 import { CreateEspaceDto } from './dto/create-espace.dto';
 import { UpdateEspaceDto } from './dto/update-espace.dto';
 
+@ApiTags('espaces')
+@ApiBearerAuth()
 @Controller('espaces')
 export class EspacesController {
   constructor(private espacesService: EspacesService) {}
@@ -26,11 +29,13 @@ export class EspacesController {
   // ─────────────────────────────────────────
 
   @Get()
+  @UseGuards(AuthGuard)
   getAllEspaces() {
     return this.espacesService.getAllEspaces();
   }
 
   @Get(':id')
+  @UseGuards(AuthGuard)
   getEspaceById(@Param('id') id: string) {
     return this.espacesService.getEspaceById(id);
   }

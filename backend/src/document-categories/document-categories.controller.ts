@@ -1,3 +1,4 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Controller, Get, Post, Patch, Body, Param, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
@@ -7,6 +8,8 @@ import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto';
 
 // Lecture: tout utilisateur connecte. Gestion: admin, superadmin, content_admin.
 @UseGuards(AuthGuard)
+@ApiTags('document-categories')
+@ApiBearerAuth()
 @Controller('document-categories')
 export class DocumentCategoriesController {
   constructor(private service: DocumentCategoriesService) {}

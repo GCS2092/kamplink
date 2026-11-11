@@ -25,7 +25,6 @@ import { ListeEtudiantsModule } from './liste-etudiants/liste-etudiants.module';
 import { ReactionsModule } from './reactions/reactions.module';
 import { CandidaturesModule } from './candidatures/candidatures.module';
 import { DocumentCategoriesModule } from './document-categories/document-categories.module';
-import { SearchModule } from './search/search.module';
 import { CommonModule } from './common/common.module';
 import { RedisModule } from './redis/redis.module';
 
@@ -49,7 +48,6 @@ import { RedisModule } from './redis/redis.module';
     RedisModule,        // Redis Upstash - cache + sécurité
     SecurityModule,
     CommonModule,
-    SearchModule,
     // Modules Métier
     AuthModule,
     UsersModule,

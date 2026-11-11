@@ -101,7 +101,6 @@ et le catalogue (documents, offres, entreprises) prend de la valeur avec l'usage
 - **Il n'a jamais ete execute de bout en bout**: les cles Firebase n'ont pas encore ete renseignees,
   donc aucun parcours reel (connexion, carte, message, document) n'a ete valide. C'est la prochaine etape.
 - Il n'y a pas encore de tests automatises significatifs.
-- Les documents de cours sont de simples liens: seul le televersement des cartes existe.
 - Le stockage des photos est local; il faudra un stockage persistant en hebergement.
 - Decision en attente: la connexion des entreprises (code SMS comme les etudiants, ou email et mot de passe).
 - Il n'y a pas d'application mobile ni de site dans ce depot: c'est uniquement le backend (l'API).

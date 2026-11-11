@@ -1,9 +1,11 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Controller, Post, Body, Headers, Ip, ForbiddenException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SecurityService } from '../security/security.service';
 import { LoginDto } from './dto/login.dto';
 import { Throttle } from '../redis/redis-throttler.decorator';
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(

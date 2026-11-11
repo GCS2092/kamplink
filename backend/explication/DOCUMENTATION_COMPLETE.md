@@ -24,7 +24,6 @@ partage de documents, opportunites (stages, emplois, bourses), entreprises parte
 | Firebase Admin | Verification des tokens, notifications push (FCM) |
 | Socket.IO | Chat temps reel (namespace /chat) |
 | Upstash Redis (optionnel) | Rate limiting sur login et upload; sans Redis, l'app fonctionne (fail open) |
-| Elasticsearch (optionnel, inactif) | Prevu pour la recherche; non utilise, la recherche passe par Prisma |
 | Sentry (optionnel) | Erreurs 5xx |
 | DOMPurify | Nettoyage HTML des messages |
 
@@ -127,10 +126,9 @@ En production sans configuration Firebase valide, l'application refuse de demarr
 ## 10. Limites connues
 
 - Aucun test automatise utile (un seul test modele); aucun parcours reel execute.
-- Les documents de cours restent des URL libres (pas d'upload hors cartes).
 - Stockage local: ne survit pas aux hebergeurs a disque ephemere.
 - Lecture sans connexion encore possible pour /opportunites et /espaces.
-- Elasticsearch et emails: non utilises.
+- Emails: non utilises (pas de service d'envoi).
 
 ## 11. Autres documents
 
@@ -139,3 +137,14 @@ En production sans configuration Firebase valide, l'application refuse de demarr
 - SUIVI.md: historique des lots et reste a faire
 - ETAPES.md: mise en route, parcours de test, etapes restantes
 - archives/: anciens documents obsoletes (voir archives/LISEZ-MOI.md)
+
+## 12. Bibliotheque de documents (lot 5)
+
+1. `POST /documents/upload` (multipart, champ `file`): renvoie `fichier` (reference privee) et une `suggestion` (titre, type, categorie devines d'apres le nom).
+2. `POST /documents` avec `fichier`, `titre` et au choix `typeFichier`, `categoryId`, `subcategoryId`, `dossierId`, `autoClasser`, `accessScope`...
+3. `GET /documents/:id/fichier`: telechargement (memes droits que la lecture).
+4. `GET /documents/canal/:id?sort=&type=&categoryId=&dossierId=`: tri et filtres.
+5. `PATCH /documents/:id` (renommer), `PATCH /documents/:id/deplacer` (`dossierId`, null = racine).
+6. Dossiers: `GET /document-dossiers[?canalId=]`, `POST`, `PATCH :id` (renommer ou deplacer), `DELETE :id`, `POST /document-dossiers/auto-classer`.
+   Dossier personnel (sans canal) ou dossier de canal (geres par les moderateurs du canal); 5 niveaux maximum.
+7. Tri automatique: regles de mots-cles francais sur le nom du fichier ou le titre (exam, td/tp, resume, cours...), pas d'analyse du contenu.

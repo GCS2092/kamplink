@@ -1,3 +1,4 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import {
   Controller,
   Get,
@@ -16,6 +17,8 @@ import { Roles } from '../auth/roles.decorator';
 import { CreateSignalementDto } from './dto/create-signalement.dto';
 import { UpdateSignalementDto } from './dto/update-signalement.dto';
 
+@ApiTags('signalements')
+@ApiBearerAuth()
 @Controller('signalements')
 export class SignalementsController {
   constructor(private signalementsService: SignalementsService) {}

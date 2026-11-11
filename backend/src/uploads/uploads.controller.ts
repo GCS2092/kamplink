@@ -1,3 +1,4 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import {
   Controller,
   Get,
@@ -19,6 +20,8 @@ import { Throttle } from '../redis/redis-throttler.decorator';
 import { UploadsService } from './uploads.service';
 
 @UseGuards(AuthGuard)
+@ApiTags('uploads')
+@ApiBearerAuth()
 @Controller('uploads')
 export class UploadsController {
   constructor(

@@ -1,3 +1,4 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import {
   Controller,
   Get,
@@ -18,6 +19,8 @@ import { UpdateCanalDto } from './dto/update-canal.dto';
 import { SetCanalMemberRoleDto } from './dto/set-member-role.dto';
 
 // Les droits fins (moderateur/admin de canal) sont verifies dans le service
+@ApiTags('canaux')
+@ApiBearerAuth()
 @Controller('canaux')
 export class CanauxController {
   constructor(private canauxService: CanauxService) {}

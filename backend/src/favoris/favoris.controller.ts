@@ -1,9 +1,12 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Controller, Get, Post, Delete, Body, Param, Query, Request, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';
 import { FavorisService } from './favoris.service';
 import { AddFavoriDto } from './dto/favori.dto';
 
 @UseGuards(AuthGuard)
+@ApiTags('favoris')
+@ApiBearerAuth()
 @Controller('favoris')
 export class FavorisController {
   constructor(private favorisService: FavorisService) {}

@@ -1,3 +1,4 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import {
   Controller,
   Get,
@@ -22,6 +23,8 @@ import { SetRoleDto } from './dto/set-role.dto';
 // ─────────────────────────────────────────
 // ROUTES PUBLIQUES (pas besoin d'être connecté)
 // ─────────────────────────────────────────
+@ApiTags('users')
+@ApiBearerAuth()
 @Controller('users')
 export class UsersController {
   constructor(private usersService: UsersService) {}
@@ -40,6 +43,7 @@ export class UsersController {
 
   // Profil public d'un utilisateur (visible par tous)
   @Get(':id/public')
+  @UseGuards(AuthGuard)
   getPublicProfile(@Param('id') userId: string) {
     return this.usersService.getPublicProfile(userId);
   }

@@ -1,3 +1,4 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Controller, Get, Post, Patch, Delete, Body, Param, Query, Request, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';
 import { VerifiedGuard } from '../common/guards/verified.guard';
@@ -5,6 +6,8 @@ import { CandidaturesService } from './candidatures.service';
 import { ApplyDto, SetStatutCandidatureDto } from './dto/candidature.dto';
 
 @UseGuards(AuthGuard)
+@ApiTags('candidatures')
+@ApiBearerAuth()
 @Controller()
 export class CandidaturesController {
   constructor(private candidaturesService: CandidaturesService) {}

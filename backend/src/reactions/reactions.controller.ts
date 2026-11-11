@@ -1,9 +1,12 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Controller, Get, Post, Body, Param, Request, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';
 import { ReactionsService } from './reactions.service';
 import { ToggleReactionDto } from './dto/reaction.dto';
 
 @UseGuards(AuthGuard)
+@ApiTags('reactions')
+@ApiBearerAuth()
 @Controller('messages/:id/reactions')
 export class ReactionsController {
   constructor(private reactionsService: ReactionsService) {}

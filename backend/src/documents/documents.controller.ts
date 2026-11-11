@@ -1,3 +1,4 @@
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import {
   Controller,
   Get,
@@ -24,6 +25,8 @@ import { MoveDocumentDto } from '../document-dossiers/dto/dossier.dto';
 
 // Toutes les routes exigent d'etre connecte. Les droits de moderation (canal) sont verifies dans le service.
 @UseGuards(AuthGuard)
+@ApiTags('documents')
+@ApiBearerAuth()
 @Controller('documents')
 export class DocumentsController {
   constructor(private documentsService: DocumentsService) {}

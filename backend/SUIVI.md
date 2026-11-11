@@ -77,12 +77,12 @@ Legende: [x] fait | [~] code mais non teste de bout en bout | [ ] a faire | [?] 
 1. [ ] **Cles Firebase** puis parcours complet (connexion, profil, carte, approbation, message, document restreint, entreprise)
 2. [ ] Creer le superadmin (SEED_ADMIN_FIREBASE_UID + npm run seed), puis ENFORCE_VERIFICATION=true
 3. [ ] Tests: realigner test/auth.e2e-spec.ts et test/security.e2e-spec.ts (non lus, ciblent sans doute des endpoints supprimes); tests unitaires sur acces aux canaux, hierarchie des roles, unicite de la carte, votes
-4. [ ] Documents Word/PDF reels: aujourd'hui urlFichier est une URL libre (seules les cartes ont un upload)
+4. [x] Documents de cours: televersement prive, dossiers, tri (lot 5)
 5. [ ] Hebergement: disque persistant ou stockage objet prive pour storage/; TRUST_PROXY derriere un proxy
-6. [ ] Lecture publique encore sans connexion: GET /opportunites, /opportunites/:id, /espaces, /espaces/:id
+6. [x] Lecture sans connexion fermee (opportunites, espaces, profils publics)
 7. [ ] Signalements sur opportunites ou utilisateurs: visibles des admins seulement
-8. [ ] Swagger: un seul controleur annote
-9. [ ] Elasticsearch inactif (la recherche passe par Prisma): le supprimer ou l'alimenter
+8. [x] Swagger: plugin et tags sur tous les controleurs
+9. [x] Elasticsearch supprime (la recherche passe par Prisma)
 10. [ ] Email: aucun service d'envoi (plus de queue); pas necessaire tant que l'auth est par OTP
 
 ## Decisions prises (modifiables) [?]
@@ -99,3 +99,16 @@ Legende: [x] fait | [~] code mais non teste de bout en bout | [ ] a faire | [?] 
 - Votes: les anciens votes_positifs ne correspondent a aucune ligne de votes_message
 - Blocage de connexion par IP: sur reseau mobile (CGNAT), plusieurs etudiants peuvent partager une IP
 - Mot de passe PostgreSQL ecrit dans la conversation et present dans .env: le changer avant tout deploiement
+## Lot 5 - bibliotheque de documents, lecture fermee, nettoyage [~ non teste]
+- [x] POST /documents/upload (25 Mo; PDF, docx/pptx/xlsx, doc/ppt/xls, txt, images; type verifie sur le contenu), stockage prive
+- [x] POST /documents avec la reference "fichier" (plus d'URL libre; mimeType et taille deduits du fichier)
+- [x] GET /documents/:id/fichier: telechargement avec les memes droits que la lecture; compteur seulement au telechargement
+- [x] Renommer (PATCH /documents/:id), deplacer (PATCH /documents/:id/deplacer)
+- [x] Dossiers personnels ou de canal, 5 niveaux (GET/POST/PATCH/DELETE /document-dossiers); suppression = contenu conserve
+- [x] Tri: sort=recent|titre|populaire|taille, filtres type, categoryId, dossierId (ou "racine")
+- [x] Classement automatique: suggestions a l'upload, autoClasser a la creation, POST /document-dossiers/auto-classer (regles sur le nom en francais, pas d'analyse du contenu)
+- [x] Chantier 4: /opportunites, /espaces et /users/:id/public exigent une connexion
+- [x] Chantier 5: Swagger (plugin + tags), AppController et Elasticsearch supprimes
+- [ ] Fichiers orphelins (televerses mais jamais rattaches) et fichiers de documents supprimes: pas de nettoyage
+- [ ] Pas de quota par utilisateur, pas d'analyse antivirus; les formats .doc/.xls/.ppt peuvent contenir des macros
+- [ ] Profondeur des dossiers: la limite de 5 niveaux n'est pas verifiee sur les sous-arbres deplaces
