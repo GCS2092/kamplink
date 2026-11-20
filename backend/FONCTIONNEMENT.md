@@ -88,6 +88,50 @@ src/
 └── common/                # Guards, filtres, intercepteurs, décorateurs, services partagés
 ```
 
+### Architecture globale
+
+```mermaid
+flowchart LR
+    subgraph Clients
+        WEB[Frontend Web]
+        MOB[Mobile]
+    end
+
+    subgraph Backend["Backend NestJS (/api/v1)"]
+        GW[Helmet + CORS]
+        VP[ValidationPipe + DTOs]
+        G1[HttpThrottlerGuard]
+        G2[IpBlockerGuard]
+        G3[AuthGuard @Public]
+        G4[RolesGuard / VerifiedGuard]
+        CTRL[Controllers]
+        SVC[Services metier]
+        INT[Intercepteurs + Filtres]
+        WS[ChatGateway /chat Socket.IO]
+    end
+
+    subgraph Data
+        PG[(PostgreSQL<br/>Prisma)]
+        RD[(Redis Upstash<br/>rate-limit)]
+        FS[(Uploads locaux<br/>UPLOAD_DIR)]
+        FB[Firebase Auth<br/>JWT]
+        SE[Sentry]
+    end
+
+    WEB --> GW
+    MOB --> GW
+    GW --> VP --> G1 --> G2 --> G3 --> G4 --> CTRL --> SVC
+    SVC --> PG
+    G1 -.-> RD
+    G2 --> PG
+    G3 --> FB
+    G3 --> PG
+    WS --> FB
+    WS --> PG
+    CTRL --> FS
+    INT --> SE
+```
+
 ### Cycle de vie d'une requête HTTP
 
 ```
