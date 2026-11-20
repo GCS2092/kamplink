@@ -70,7 +70,13 @@ export function configureApplication(app: INestApplication) {
 
   // ─────────────────────────────────────────
   // SWAGGER DOCUMENTATION
+  // Desactivee en production : evite d'exposer la surface complete de
+  // l'API publiquement. Definir ENABLE_SWAGGER=1 pour la forcer.
   // ─────────────────────────────────────────
+  if (process.env.NODE_ENV === 'production' && process.env.ENABLE_SWAGGER !== '1') {
+    return;
+  }
+
   const config = new DocumentBuilder()
     .setTitle('CampusLink API')
     .setDescription('API pour la plateforme sociale académique CampusLink')
@@ -81,14 +87,25 @@ export function configureApplication(app: INestApplication) {
       bearerFormat: 'JWT',
       description: 'Entrez votre token Firebase',
     })
-    .addTag('Auth', 'Authentification Firebase')
-    .addTag('Users', 'Gestion des utilisateurs et profils')
-    .addTag('Espaces', 'Espaces communautaires')
-    .addTag('Canaux', 'Canaux de discussion')
-    .addTag('Messages', 'Messages et discussions')
-    .addTag('Documents', 'Partage de documents')
-    .addTag('Opportunites', 'Opportunités professionnelles')
-    .addTag('Notifications', 'Notifications utilisateur')
+    .addTag('auth', 'Authentification Firebase (login OTP)')
+    .addTag('users', 'Utilisateurs, profils, vérification, administration')
+    .addTag('espaces', 'Espaces communautaires')
+    .addTag('canaux', 'Canaux de discussion')
+    .addTag('Messages', 'Messages, votes et réputation')
+    .addTag('documents', 'Documents partagés')
+    .addTag('document-dossiers', 'Dossiers de documents')
+    .addTag('document-categories', 'Catégories de documents')
+    .addTag('opportunites', 'Opportunités professionnelles')
+    .addTag('candidatures', 'Candidatures aux opportunités')
+    .addTag('entreprises', 'Entreprises partenaires')
+    .addTag('favoris', 'Favoris utilisateur')
+    .addTag('notifications', 'Notifications utilisateur')
+    .addTag('signalements', 'Signalements et modération')
+    .addTag('liste-etudiants', 'Listes étudiantes')
+    .addTag('reactions', 'Réactions')
+    .addTag('security', 'Gestion des IPs bloquées (admin)')
+    .addTag('uploads', 'Upload et téléchargement de fichiers')
+    .addTag('health', 'Healthcheck')
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
