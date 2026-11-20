@@ -15,7 +15,11 @@ function createPrismaMock() {
     $connect: jest.fn(),
     $disconnect: jest.fn(),
 
-    ipBloquee: { findFirst: jest.fn().mockResolvedValue(null) },
+    ipBloquee: {
+      findFirst: jest.fn().mockResolvedValue(null),
+      findMany: jest.fn().mockResolvedValue([]),
+      deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+    },
     tentativeConnexion: {
       findFirst: jest.fn().mockResolvedValue(null),
       updateMany: jest.fn().mockResolvedValue({ count: 0 }),
@@ -130,6 +134,8 @@ describe('CampusLink API (e2e, providers mockes)', () => {
     // Reset valeurs par defaut
     prisma.$queryRaw.mockResolvedValue([{}]);
     prisma.ipBloquee.findFirst.mockResolvedValue(null);
+    prisma.ipBloquee.findMany.mockResolvedValue([]);
+    prisma.ipBloquee.deleteMany.mockResolvedValue({ count: 1 });
     prisma.tentativeConnexion.findFirst.mockResolvedValue(null);
     prisma.tentativeConnexion.updateMany.mockResolvedValue({ count: 0 });
     prisma.utilisateur.findUnique.mockResolvedValue(activeUser);
@@ -281,5 +287,37 @@ describe('CampusLink API (e2e, providers mockes)', () => {
       .patch('/api/v1/users/admin/u2/ban')
       .send({ raison: 'test' });
     expect(res.status).toBe(401);
+  });
+
+  // ─────────────────────────────────────────
+  // SECURITY : gestion des IPs bloquees (admin)
+  // ─────────────────────────────────────────
+
+  it('GET /api/v1/security/ips-bloquees sans token = 401', async () => {
+    const res = await request(server).get('/api/v1/security/ips-bloquees');
+    expect(res.status).toBe(401);
+  });
+
+  it('GET /api/v1/security/ips-bloquees role student = 403', async () => {
+    const res = await request(server).get('/api/v1/security/ips-bloquees').set(auth);
+    expect(res.status).toBe(403);
+  });
+
+  it('GET /api/v1/security/ips-bloquees admin = 200', async () => {
+    prisma.utilisateur.findUnique.mockResolvedValue({ ...activeUser, role: 'admin' });
+    prisma.ipBloquee.findMany.mockResolvedValue([{ ip: '1.2.3.4', raison: 'rate_limit' }]);
+    const res = await request(server).get('/api/v1/security/ips-bloquees').set(auth);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(1);
+    expect(res.body.data[0].ip).toBe('1.2.3.4');
+  });
+
+  it('DELETE /api/v1/security/ips-bloquees/:ip admin = 200', async () => {
+    prisma.utilisateur.findUnique.mockResolvedValue({ ...activeUser, role: 'admin' });
+    const res = await request(server)
+      .delete('/api/v1/security/ips-bloquees/1.2.3.4')
+      .set(auth);
+    expect(res.status).toBe(200);
+    expect(prisma.ipBloquee.deleteMany).toHaveBeenCalledWith({ where: { ip: '1.2.3.4' } });
   });
 });

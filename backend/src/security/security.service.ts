@@ -222,6 +222,18 @@ export class SecurityService {
     }
   }
 
+  async listBlockedIps() {
+    return this.prisma.ipBloquee.findMany({
+      where: {
+        OR: [
+          { expireLe: null },
+          { expireLe: { gt: new Date() } }
+        ]
+      },
+      orderBy: { derniereRequete: 'desc' }
+    });
+  }
+
   async unblockIp(ip: string): Promise<void> {
     await this.prisma.ipBloquee.deleteMany({
       where: { ip }
