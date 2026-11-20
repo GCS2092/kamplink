@@ -5,5 +5,9 @@
   "testRegex": ".e2e-spec.ts$",
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"
+  },
+  "moduleNameMapper": {
+    "^isomorphic-dompurify$": "<rootDir>/__mocks__/isomorphic-dompurify.js",
+    "^@sentry/node$": "<rootDir>/__mocks__/sentry.js"
   }
 }

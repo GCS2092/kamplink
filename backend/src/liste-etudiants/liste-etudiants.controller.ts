@@ -1,13 +1,12 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Controller, Get, Post, Body, Param, Request, UseGuards } from '@nestjs/common';
-import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { ListeEtudiantsService } from './liste-etudiants.service';
 import { ImportListeDto } from './dto/liste.dto';
 
 // Donnees personnelles: administrateurs uniquement
-@UseGuards(AuthGuard, RolesGuard)
+@UseGuards(RolesGuard)
 @Roles('admin', 'superadmin')
 @ApiTags('liste-etudiants')
 @ApiBearerAuth()

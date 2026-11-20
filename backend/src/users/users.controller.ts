@@ -10,7 +10,6 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { CreateProfileDto } from './dto/create-profile.dto';
@@ -19,6 +18,7 @@ import { SubmitVerificationDto } from './dto/submit-verification.dto';
 import { RejectVerificationDto } from './dto/reject-verification.dto';
 import { BanUserDto } from './dto/ban-user.dto';
 import { SetRoleDto } from './dto/set-role.dto';
+import { Public } from '../common/decorators/public.decorator';
 
 // ─────────────────────────────────────────
 // ROUTES PUBLIQUES (pas besoin d'être connecté)
@@ -30,12 +30,14 @@ export class UsersController {
   constructor(private usersService: UsersService) {}
 
   // Liste des universités — pour le formulaire d'inscription mobile
+  @Public()
   @Get('universites')
   getUniversites() {
     return this.usersService.getUniversites();
   }
 
   // Filières d'une université — pour le formulaire d'inscription
+  @Public()
   @Get('universites/:id/filieres')
   getFilieres(@Param('id') universiteId: string) {
     return this.usersService.getFilieresByUniversite(universiteId);
@@ -43,7 +45,6 @@ export class UsersController {
 
   // Profil public d'un utilisateur (visible par tous)
   @Get(':id/public')
-  @UseGuards(AuthGuard)
   getPublicProfile(@Param('id') userId: string) {
     return this.usersService.getPublicProfile(userId);
   }
@@ -54,35 +55,30 @@ export class UsersController {
 
   // Mon profil complet
   @Get('me')
-  @UseGuards(AuthGuard)
   getMyProfile(@Request() req) {
     return this.usersService.getProfile(req.user.id);
   }
 
   // Créer mon profil académique (après première connexion)
   @Post('me/profile')
-  @UseGuards(AuthGuard)
   createProfile(@Request() req, @Body() dto: CreateProfileDto) {
     return this.usersService.createProfile(req.user.id, dto);
   }
 
   // Modifier mon profil
   @Patch('me/profile')
-  @UseGuards(AuthGuard)
   updateProfile(@Request() req, @Body() dto: UpdateProfileDto) {
     return this.usersService.updateProfile(req.user.id, dto);
   }
 
   // Soumettre ma carte étudiante pour vérification (UC-03)
   @Post('me/verification')
-  @UseGuards(AuthGuard)
   submitVerification(@Request() req, @Body() dto: SubmitVerificationDto) {
     return this.usersService.submitVerification(req.user.id, dto);
   }
 
   // Voir le statut de ma vérification
   @Get('me/verification')
-  @UseGuards(AuthGuard)
   getVerificationStatus(@Request() req) {
     return this.usersService.getVerificationStatus(req.user.id);
   }
@@ -93,7 +89,7 @@ export class UsersController {
 
   // Liste des demandes de vérification en attente (UC-23)
   @Get('admin/verifications')
-  @UseGuards(AuthGuard, RolesGuard)
+  @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
   getPendingVerifications() {
     return this.usersService.getPendingVerifications();
@@ -101,7 +97,7 @@ export class UsersController {
 
   // Approuver une vérification
   @Patch('admin/verifications/:id/approve')
-  @UseGuards(AuthGuard, RolesGuard)
+  @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
   approveVerification(@Param('id') id: string, @Request() req) {
     return this.usersService.approveVerification(id, req.user.id);
@@ -109,7 +105,7 @@ export class UsersController {
 
   // Rejeter une vérification avec motif
   @Patch('admin/verifications/:id/reject')
-  @UseGuards(AuthGuard, RolesGuard)
+  @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
   rejectVerification(
     @Param('id') id: string,
@@ -121,7 +117,7 @@ export class UsersController {
 
   // Bannir un utilisateur (UC-24)
   @Patch('admin/:id/ban')
-  @UseGuards(AuthGuard, RolesGuard)
+  @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
   banUser(
     @Param('id') userId: string,
@@ -133,7 +129,7 @@ export class UsersController {
 
   // Attribuer un rôle (superadmin uniquement)
   @Patch('admin/:id/role')
-  @UseGuards(AuthGuard, RolesGuard)
+  @UseGuards(RolesGuard)
   @Roles('superadmin')
   setRole(@Param('id') userId: string, @Request() req, @Body() dto: SetRoleDto) {
     return this.usersService.setRole(userId, dto.role, req.user);
@@ -141,7 +137,7 @@ export class UsersController {
 
   // Débannir un utilisateur
   @Patch('admin/:id/unban')
-  @UseGuards(AuthGuard, RolesGuard)
+  @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
   unbanUser(@Param('id') userId: string, @Request() req) {
     return this.usersService.unbanUser(userId, req.user);

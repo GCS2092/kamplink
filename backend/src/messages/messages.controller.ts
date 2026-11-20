@@ -12,7 +12,6 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { MessagesService } from './messages.service';
-import { AuthGuard } from '../auth/auth.guard';
 import { VerifiedGuard } from '../common/guards/verified.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -23,7 +22,6 @@ import { VoteMessageDto } from './dto/vote-message.dto';
 // Toutes les routes exigent d'etre connecte (le garde de classe s'execute avant RolesGuard)
 @ApiTags('Messages')
 @ApiBearerAuth()
-@UseGuards(AuthGuard)
 @Controller('messages')
 export class MessagesController {
   constructor(private messagesService: MessagesService) {}

@@ -1,13 +1,11 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Controller, Get, Post, Patch, Body, Param, Query, Request, UseGuards } from '@nestjs/common';
-import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { EntreprisesService } from './entreprises.service';
 import { CreateEntrepriseDto, UpdateEntrepriseDto, EntrepriseDecisionDto } from './dto/entreprise.dto';
 
 // L'ordre des routes compte: les chemins fixes (me, admin/...) avant ':id'
-@UseGuards(AuthGuard)
 @ApiTags('entreprises')
 @ApiBearerAuth()
 @Controller('entreprises')

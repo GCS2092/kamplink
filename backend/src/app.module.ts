@@ -3,6 +3,8 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { HttpThrottlerGuard } from './common/guards/http-throttler.guard';
+import { AuthGuard } from './auth/auth.guard';
+import { IpBlockerGuard } from './security/ip-blocker.guard';
 import { FirebaseModule } from './firebase/firebase.module';
 import { AuthModule } from './auth/auth.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -71,6 +73,11 @@ import { RedisModule } from './redis/redis.module';
     // Monitoring
     HealthModule,
   ],
-  providers: [{ provide: APP_GUARD, useClass: HttpThrottlerGuard }],
+  // Guards globaux, dans l'ordre : rate-limit -> IP bloquee -> authentification
+  providers: [
+    { provide: APP_GUARD, useClass: HttpThrottlerGuard },
+    { provide: APP_GUARD, useExisting: IpBlockerGuard },
+    { provide: APP_GUARD, useExisting: AuthGuard },
+  ],
 })
 export class AppModule {}

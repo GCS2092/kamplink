@@ -7,17 +7,14 @@ import {
   Body,
   Param,
   Request,
-  UseGuards,
   Query,
 } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
-import { AuthGuard } from '../auth/auth.guard';
 import { RegisterDeviceTokenDto, UnregisterDeviceTokenDto } from './dto/device-token.dto';
 
 @ApiTags('notifications')
 @ApiBearerAuth()
 @Controller('notifications')
-@UseGuards(AuthGuard)
 export class NotificationsController {
   constructor(private notificationsService: NotificationsService) {}
 

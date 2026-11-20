@@ -12,14 +12,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 import { Throttle } from '../redis/redis-throttler.decorator';
 import { UploadsService } from './uploads.service';
 
-@UseGuards(AuthGuard)
 @ApiTags('uploads')
 @ApiBearerAuth()
 @Controller('uploads')

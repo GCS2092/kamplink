@@ -16,7 +16,6 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { DocumentsService } from './documents.service';
-import { AuthGuard } from '../auth/auth.guard';
 import { VerifiedGuard } from '../common/guards/verified.guard';
 import { Throttle } from '../redis/redis-throttler.decorator';
 import { CreateDocumentDto } from './dto/create-document.dto';
@@ -24,7 +23,6 @@ import { UpdateDocumentDto } from './dto/update-document.dto';
 import { MoveDocumentDto } from '../document-dossiers/dto/dossier.dto';
 
 // Toutes les routes exigent d'etre connecte. Les droits de moderation (canal) sont verifies dans le service.
-@UseGuards(AuthGuard)
 @ApiTags('documents')
 @ApiBearerAuth()
 @Controller('documents')

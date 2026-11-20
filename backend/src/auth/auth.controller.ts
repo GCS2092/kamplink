@@ -4,6 +4,7 @@ import { AuthService } from './auth.service';
 import { SecurityService } from '../security/security.service';
 import { LoginDto } from './dto/login.dto';
 import { Throttle } from '../redis/redis-throttler.decorator';
+import { Public } from '../common/decorators/public.decorator';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -15,6 +16,7 @@ export class AuthController {
 
   // Connexion par OTP Firebase: le mobile envoie son idToken.
   // Le profil academique se cree ensuite via POST /users/me/profile.
+  @Public()
   @Post('login')
   @Throttle({ ttl: 60, limit: 5, blockDuration: 900 })
   async login(

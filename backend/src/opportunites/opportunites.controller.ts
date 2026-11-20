@@ -12,7 +12,6 @@ import {
   Query,
 } from '@nestjs/common';
 import { OpportunitesService } from './opportunites.service';
-import { AuthGuard } from '../auth/auth.guard';
 import { VerifiedGuard } from '../common/guards/verified.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -26,11 +25,10 @@ export class OpportunitesController {
   constructor(private opportunitesService: OpportunitesService) {}
 
   // ─────────────────────────────────────────
-  // LECTURE PUBLIQUE
+  // LECTURE (authentification requise)
   // ─────────────────────────────────────────
 
   @Get()
-  @UseGuards(AuthGuard)
   getAllOpportunites(
     @Query('page') page?: string,
     @Query('limit') limit?: string,
@@ -52,13 +50,11 @@ export class OpportunitesController {
   }
 
   @Get(':id')
-  @UseGuards(AuthGuard)
   getOpportuniteById(@Param('id') opportuniteId: string) {
     return this.opportunitesService.getOpportuniteById(opportuniteId);
   }
 
   @Get('search/global')
-  @UseGuards(AuthGuard)
   searchOpportunites(
     @Query('q') query: string,
     @Query('page') page?: string,
@@ -76,7 +72,6 @@ export class OpportunitesController {
   // ─────────────────────────────────────────
 
   @Get('me/list')
-  @UseGuards(AuthGuard)
   getMyOpportunites(
     @Request() req,
     @Query('page') page?: string,
@@ -90,13 +85,12 @@ export class OpportunitesController {
   }
 
   @Post()
-  @UseGuards(AuthGuard, VerifiedGuard)
+  @UseGuards(VerifiedGuard)
   createOpportunite(@Request() req, @Body() dto: CreateOpportuniteDto) {
     return this.opportunitesService.createOpportunite(req.user.id, dto);
   }
 
   @Patch(':id')
-  @UseGuards(AuthGuard)
   updateOpportunite(
     @Param('id') opportuniteId: string,
     @Request() req,
@@ -106,7 +100,6 @@ export class OpportunitesController {
   }
 
   @Delete(':id')
-  @UseGuards(AuthGuard)
   deleteOpportunite(@Param('id') opportuniteId: string, @Request() req) {
     return this.opportunitesService.deleteOpportunite(req.user.id, opportuniteId);
   }
@@ -116,21 +109,21 @@ export class OpportunitesController {
   // ─────────────────────────────────────────
 
   @Post(':id/approve')
-  @UseGuards(AuthGuard, RolesGuard)
+  @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'content_admin')
   approveOpportunite(@Param('id') opportuniteId: string) {
     return this.opportunitesService.approveOpportunite(opportuniteId);
   }
 
   @Post(':id/reject')
-  @UseGuards(AuthGuard, RolesGuard)
+  @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'content_admin')
   rejectOpportunite(@Param('id') opportuniteId: string) {
     return this.opportunitesService.rejectOpportunite(opportuniteId);
   }
 
   @Post(':id/expire')
-  @UseGuards(AuthGuard, RolesGuard)
+  @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'content_admin')
   markAsExpired(@Param('id') opportuniteId: string) {
     return this.opportunitesService.markAsExpired(opportuniteId);

@@ -1,10 +1,8 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
-import { Controller, Get, Post, Delete, Body, Param, Query, Request, UseGuards } from '@nestjs/common';
-import { AuthGuard } from '../auth/auth.guard';
+import { Controller, Get, Post, Delete, Body, Param, Query, Request, } from '@nestjs/common';
 import { FavorisService } from './favoris.service';
 import { AddFavoriDto } from './dto/favori.dto';
 
-@UseGuards(AuthGuard)
 @ApiTags('favoris')
 @ApiBearerAuth()
 @Controller('favoris')

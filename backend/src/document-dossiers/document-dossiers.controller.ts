@@ -1,10 +1,8 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, Request, UseGuards } from '@nestjs/common';
-import { AuthGuard } from '../auth/auth.guard';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, Request, } from '@nestjs/common';
 import { DocumentDossiersService } from './document-dossiers.service';
 import { AutoClasserDto, CreateDossierDto, UpdateDossierDto } from './dto/dossier.dto';
 
-@UseGuards(AuthGuard)
 @ApiTags('document-dossiers')
 @ApiBearerAuth()
 @Controller('document-dossiers')
