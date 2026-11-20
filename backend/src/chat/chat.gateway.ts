@@ -13,6 +13,7 @@ import { Logger } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { FirebaseService } from '../firebase/firebase.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { PRIVILEGED_ROLES } from '../common/services/canal-access.service';
 
 const MESSAGE_TYPES = ['annonce', 'question', 'ressource', 'discussion'];
 const MAX_CONTENT = 5000;
@@ -125,7 +126,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
     if (
       process.env.ENFORCE_VERIFICATION === 'true' &&
-      !['admin', 'superadmin', 'delegate', 'content_admin', 'company'].includes(user.role) &&
+      !PRIVILEGED_ROLES.includes(user.role) &&
       user.profil?.statutVerification !== 'verified'
     ) {
       client.emit('error', { message: 'Compte non vérifié' });

@@ -2,7 +2,9 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { PrismaService } from '../../prisma/prisma.service';
 
 export const MODERATOR_ROLES = ['delegate', 'admin', 'superadmin'];
-const GLOBAL_ADMINS = ['admin', 'superadmin'];
+export const GLOBAL_ADMIN_ROLES = ['admin', 'superadmin'];
+// Comptes exemptés de la vérification de carte étudiante (lecture seule sinon)
+export const PRIVILEGED_ROLES = ['admin', 'superadmin', 'delegate', 'content_admin', 'company'];
 
 type Actor = { id: string; role: string };
 
@@ -15,7 +17,7 @@ export class CanalAccessService {
     const canal = await this.prisma.canal.findUnique({ where: { id: canalId } });
     if (!canal || !canal.estActif) throw new NotFoundException('Canal introuvable');
     if (canal.estPublic) return canal;
-    if (GLOBAL_ADMINS.includes(user.role)) return canal;
+    if (GLOBAL_ADMIN_ROLES.includes(user.role)) return canal;
 
     const membre = await this.prisma.canalMembre.findUnique({
       where: { canalId_utilisateurId: { canalId, utilisateurId: user.id } },
@@ -26,7 +28,7 @@ export class CanalAccessService {
 
   // Moderation: admin global, ou admin/moderateur de CE canal
   async canModerate(user: Actor, canalId: string | null): Promise<boolean> {
-    if (GLOBAL_ADMINS.includes(user.role)) return true;
+    if (GLOBAL_ADMIN_ROLES.includes(user.role)) return true;
     if (!canalId) return false;
     const m = await this.prisma.canalMembre.findUnique({
       where: { canalId_utilisateurId: { canalId, utilisateurId: user.id } },
@@ -42,7 +44,7 @@ export class CanalAccessService {
 
   // Administration du canal: admin global, ou admin de CE canal
   async assertCanAdminCanal(user: Actor, canalId: string) {
-    if (GLOBAL_ADMINS.includes(user.role)) return;
+    if (GLOBAL_ADMIN_ROLES.includes(user.role)) return;
     const m = await this.prisma.canalMembre.findUnique({
       where: { canalId_utilisateurId: { canalId, utilisateurId: user.id } },
     });

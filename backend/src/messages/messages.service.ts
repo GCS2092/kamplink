@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { SanitizationService } from '../common/services/sanitization.service';
-import { CanalAccessService, MODERATOR_ROLES } from '../common/services/canal-access.service';
+import { CanalAccessService, GLOBAL_ADMIN_ROLES, MODERATOR_ROLES } from '../common/services/canal-access.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { CreateMessageDto } from './dto/create-message.dto';
 import { UpdateMessageDto } from './dto/update-message.dto';
@@ -40,7 +40,7 @@ export class MessagesService {
   // Masque l'auteur d'un message anonyme (sauf pour l'auteur et les moderateurs)
   private mask(msg: any, viewer: Actor): any {
     if (!msg || !msg.estAnonyme) return msg;
-    const canSee = msg.auteurId === viewer.id || ['admin', 'superadmin'].includes(viewer.role);
+    const canSee = msg.auteurId === viewer.id || GLOBAL_ADMIN_ROLES.includes(viewer.role);
     if (canSee) return msg;
     return { ...msg, auteurId: null, auteur: null };
   }

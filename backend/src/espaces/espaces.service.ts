@@ -4,6 +4,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { GLOBAL_ADMIN_ROLES } from '../common/services/canal-access.service';
 import { CreateEspaceDto } from './dto/create-espace.dto';
 import { UpdateEspaceDto } from './dto/update-espace.dto';
 
@@ -91,7 +92,7 @@ export class EspacesService {
       where: { id: espaceId },
     });
     if (!espace || !espace.estActif) throw new NotFoundException('Espace introuvable');
-    if (!espace.estPublic && !['admin', 'superadmin'].includes(user.role)) {
+    if (!espace.estPublic && !GLOBAL_ADMIN_ROLES.includes(user.role)) {
       throw new ForbiddenException('Espace privé - adhésion sur invitation');
     }
 

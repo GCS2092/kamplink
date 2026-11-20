@@ -6,7 +6,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { Role } from '@prisma/client';
 import { NotificationsService } from '../notifications/notifications.service';
+import { GLOBAL_ADMIN_ROLES } from '../common/services/canal-access.service';
 import { CreateEntrepriseDto, UpdateEntrepriseDto } from './dto/entreprise.dto';
 
 type Actor = { id: string; role: string };
@@ -56,7 +58,7 @@ export class EntreprisesService {
     });
 
     const admins = await this.prisma.utilisateur.findMany({
-      where: { role: { in: ['admin', 'superadmin'] }, estBanni: false },
+      where: { role: { in: GLOBAL_ADMIN_ROLES as Role[] }, estBanni: false },
       select: { id: true },
       take: 50,
     });

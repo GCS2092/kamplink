@@ -8,10 +8,10 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { SanitizationService } from '../common/services/sanitization.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { GLOBAL_ADMIN_ROLES } from '../common/services/canal-access.service';
 import { ApplyDto } from './dto/candidature.dto';
 
 type Actor = { id: string; role: string };
-const ADMINS = ['admin', 'superadmin'];
 
 function paginate(page: number, limit: number) {
   const p = Math.max(1, page || 1);
@@ -75,7 +75,7 @@ export class CandidaturesService {
   async listForOpportunite(user: Actor, opportuniteId: string, page = 1, limit = 20) {
     const opp = await this.prisma.opportunite.findUnique({ where: { id: opportuniteId } });
     if (!opp || opp.deletedAt) throw new NotFoundException('Opportunité introuvable');
-    if (opp.auteurId !== user.id && !ADMINS.includes(user.role)) {
+    if (opp.auteurId !== user.id && !GLOBAL_ADMIN_ROLES.includes(user.role)) {
       throw new ForbiddenException('Réservé à l\'auteur de l\'opportunité');
     }
     const { p, l, skip } = paginate(page, limit);
@@ -127,7 +127,7 @@ export class CandidaturesService {
       include: { opportunite: { select: { auteurId: true, titre: true } } },
     });
     if (!c) throw new NotFoundException('Candidature introuvable');
-    if (c.opportunite.auteurId !== user.id && !ADMINS.includes(user.role)) {
+    if (c.opportunite.auteurId !== user.id && !GLOBAL_ADMIN_ROLES.includes(user.role)) {
       throw new ForbiddenException('Réservé à l\'auteur de l\'opportunité');
     }
     if (c.statut === 'retiree') throw new ConflictException('Candidature retirée par le candidat');

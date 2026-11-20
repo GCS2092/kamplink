@@ -6,12 +6,11 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CanalAccessService } from '../common/services/canal-access.service';
+import { CanalAccessService, GLOBAL_ADMIN_ROLES } from '../common/services/canal-access.service';
 import { CreateCanalDto } from './dto/create-canal.dto';
 import { UpdateCanalDto } from './dto/update-canal.dto';
 
 type Actor = { id: string; role: string };
-const GLOBAL_ADMINS = ['admin', 'superadmin'];
 
 @Injectable()
 export class CanauxService {
@@ -25,7 +24,7 @@ export class CanauxService {
     if (!espace) throw new NotFoundException('Espace introuvable');
 
     // Canaux prives: visibles seulement par leurs membres et les admins
-    const visibilite = GLOBAL_ADMINS.includes(user.role)
+    const visibilite = GLOBAL_ADMIN_ROLES.includes(user.role)
       ? {}
       : { OR: [{ estPublic: true }, { membres: { some: { utilisateurId: user.id } } }] };
 
@@ -81,7 +80,7 @@ export class CanauxService {
     const espace = await this.prisma.espace.findUnique({ where: { id: dto.espaceId } });
     if (!espace || !espace.estActif) throw new NotFoundException('Espace introuvable');
 
-    if (!GLOBAL_ADMINS.includes(user.role)) {
+    if (!GLOBAL_ADMIN_ROLES.includes(user.role)) {
       const m = await this.prisma.espaceMembre.findUnique({
         where: { espaceId_utilisateurId: { espaceId: dto.espaceId, utilisateurId: user.id } },
       });
@@ -110,7 +109,7 @@ export class CanauxService {
     if (!canal) throw new NotFoundException('Canal introuvable');
     await this.canalAccess.assertCanModerate(user, canalId);
 
-    const isAdmin = GLOBAL_ADMINS.includes(user.role);
+    const isAdmin = GLOBAL_ADMIN_ROLES.includes(user.role);
     return this.prisma.canal.update({
       where: { id: canalId },
       data: {
@@ -151,7 +150,7 @@ export class CanauxService {
     const canal = await this.prisma.canal.findUnique({ where: { id: canalId } });
     if (!canal) throw new NotFoundException('Canal introuvable');
     await this.canalAccess.assertCanAdminCanal(user, canalId);
-    if (targetId === user.id && !GLOBAL_ADMINS.includes(user.role)) {
+    if (targetId === user.id && !GLOBAL_ADMIN_ROLES.includes(user.role)) {
       throw new BadRequestException('Vous ne pouvez pas modifier votre propre rôle');
     }
     const target = await this.prisma.utilisateur.findUnique({

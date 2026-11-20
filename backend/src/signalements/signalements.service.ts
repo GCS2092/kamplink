@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { GLOBAL_ADMIN_ROLES } from '../common/services/canal-access.service';
 import { CreateSignalementDto } from './dto/create-signalement.dto';
 import { UpdateSignalementDto } from './dto/update-signalement.dto';
 
@@ -17,7 +18,7 @@ export class SignalementsService {
 
   // Un delegue ne voit que les signalements des canaux ou il est admin/moderateur
   private async scopeFor(actor: Actor): Promise<any> {
-    if (['admin', 'superadmin'].includes(actor.role)) return {};
+    if (GLOBAL_ADMIN_ROLES.includes(actor.role)) return {};
     const canaux = await this.prisma.canalMembre.findMany({
       where: { utilisateurId: actor.id, role: { in: ['admin', 'moderateur'] }, estArchive: false },
       select: { canalId: true },

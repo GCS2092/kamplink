@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -16,7 +17,7 @@ export class OpportunitesService {
   ) {}
 
   // ─────────────────────────────────────────
-  // LECTURE PUBLIQUE
+  // LECTURE (authentification requise)
   // ─────────────────────────────────────────
 
   async getAllOpportunites(
@@ -83,7 +84,7 @@ export class OpportunitesService {
     };
   }
 
-  async getOpportuniteById(opportuniteId: string) {
+  async getOpportuniteById(opportuniteId: string, countView: boolean = true) {
     const opportunite = await this.prisma.opportunite.findUnique({
       where: { id: opportuniteId },
       include: {
@@ -113,16 +114,19 @@ export class OpportunitesService {
 
     if (opportunite.estMasque) throw new NotFoundException('Opportunité introuvable');
 
-    // Incrémenter les vues
-    await this.prisma.opportunite.update({
-      where: { id: opportuniteId },
-      data: { nbVues: { increment: 1 } },
-    });
+    // Incrémenter les vues (uniquement sur lecture publique, pas après create/update)
+    if (countView) {
+      await this.prisma.opportunite.update({
+        where: { id: opportuniteId },
+        data: { nbVues: { increment: 1 } },
+      });
+    }
 
     return opportunite;
   }
 
   async searchOpportunites(query: string, page: number = 1, limit: number = 20) {
+    if (!query || !query.trim()) throw new BadRequestException('Paramètre q requis');
     page = Math.max(1, page || 1);
     limit = Math.min(Math.max(1, limit || 20), 100);
     const skip = (page - 1) * limit;
@@ -132,9 +136,9 @@ export class OpportunitesService {
       estMasque: false,
       deletedAt: null,
       OR: [
-        { titre: { contains: query, mode: 'insensitive' } },
-        { description: { contains: query, mode: 'insensitive' } },
-        { entreprise: { contains: query, mode: 'insensitive' } },
+        { titre: { contains: query.trim(), mode: 'insensitive' } },
+        { description: { contains: query.trim(), mode: 'insensitive' } },
+        { entreprise: { contains: query.trim(), mode: 'insensitive' } },
       ],
     };
 
@@ -225,50 +229,54 @@ export class OpportunitesService {
       select: { id: true, nom: true },
     });
 
-    const opportunite = await this.prisma.opportunite.create({
-      data: {
-        auteurId: userId,
-        entrepriseId: ent?.id,
-        titre: dto.titre,
-        description: dto.description,
-        entreprise: dto.entreprise,
-        typeOffre: dto.typeOffre,
-        domaine: dto.domaine,
-        niveauRequis: dto.niveauRequis,
-        dateLimite: dto.dateLimite ? new Date(dto.dateLimite) : null,
-        localisation: dto.localisation,
-        urlExterne: dto.urlExterne,
-      },
-      include: {
-        auteur: {
-          select: {
-            id: true,
-            profil: {
-              select: {
-                prenom: true,
-                nom: true,
+    // Opportunité + tags dans la même transaction (pas d'état intermédiaire)
+    const opportunite = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.opportunite.create({
+        data: {
+          auteurId: userId,
+          entrepriseId: ent?.id,
+          titre: dto.titre,
+          description: dto.description,
+          entreprise: dto.entreprise,
+          typeOffre: dto.typeOffre,
+          domaine: dto.domaine,
+          niveauRequis: dto.niveauRequis,
+          dateLimite: dto.dateLimite ? new Date(dto.dateLimite) : null,
+          localisation: dto.localisation,
+          urlExterne: dto.urlExterne,
+        },
+        include: {
+          auteur: {
+            select: {
+              id: true,
+              profil: {
+                select: {
+                  prenom: true,
+                  nom: true,
+                },
               },
             },
           },
         },
-      },
+      });
+
+      if (dto.tags && dto.tags.length > 0) {
+        await Promise.all(
+          dto.tags.map((tag) =>
+            tx.opportuniteTag.create({
+              data: {
+                opportuniteId: created.id,
+                tag: tag.toLowerCase().trim(),
+              },
+            }),
+          ),
+        );
+      }
+
+      return created;
     });
 
-    // Créer les tags si fournis
-    if (dto.tags && dto.tags.length > 0) {
-      await Promise.all(
-        dto.tags.map((tag) =>
-          this.prisma.opportuniteTag.create({
-            data: {
-              opportuniteId: opportunite.id,
-              tag: tag.toLowerCase().trim(),
-            },
-          }),
-        ),
-      );
-    }
-
-    return this.getOpportuniteById(opportunite.id);
+    return this.getOpportuniteById(opportunite.id, false);
   }
 
   async updateOpportunite(userId: string, opportuniteId: string, dto: UpdateOpportuniteDto) {
@@ -284,45 +292,44 @@ export class OpportunitesService {
       throw new ForbiddenException('Vous ne pouvez modifier que vos propres opportunités');
     }
 
-    const updated = await this.prisma.opportunite.update({
-      where: { id: opportuniteId },
-      data: {
-        ...(dto.titre && { titre: dto.titre }),
-        ...(dto.description && { description: dto.description }),
-        ...(dto.entreprise !== undefined && { entreprise: dto.entreprise }),
-        ...(dto.typeOffre && { typeOffre: dto.typeOffre }),
-        ...(dto.domaine !== undefined && { domaine: dto.domaine }),
-        ...(dto.niveauRequis && { niveauRequis: dto.niveauRequis }),
-        ...(dto.dateLimite && { dateLimite: new Date(dto.dateLimite) }),
-        ...(dto.localisation !== undefined && { localisation: dto.localisation }),
-        ...(dto.urlExterne !== undefined && { urlExterne: dto.urlExterne }),
-        ...(dto.estActive !== undefined && { estActive: dto.estActive }),
-      },
-    });
-
-    // Mettre à jour les tags si fournis
-    if (dto.tags) {
-      // Supprimer les anciens tags
-      await this.prisma.opportuniteTag.deleteMany({
-        where: { opportuniteId },
+    // Mise à jour + remplacement des tags dans la même transaction
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const opp = await tx.opportunite.update({
+        where: { id: opportuniteId },
+        data: {
+          ...(dto.titre && { titre: dto.titre }),
+          ...(dto.description && { description: dto.description }),
+          ...(dto.entreprise !== undefined && { entreprise: dto.entreprise }),
+          ...(dto.typeOffre && { typeOffre: dto.typeOffre }),
+          ...(dto.domaine !== undefined && { domaine: dto.domaine }),
+          ...(dto.niveauRequis && { niveauRequis: dto.niveauRequis }),
+          ...(dto.dateLimite && { dateLimite: new Date(dto.dateLimite) }),
+          ...(dto.localisation !== undefined && { localisation: dto.localisation }),
+          ...(dto.urlExterne !== undefined && { urlExterne: dto.urlExterne }),
+          ...(dto.estActive !== undefined && { estActive: dto.estActive }),
+        },
       });
 
-      // Créer les nouveaux
-      if (dto.tags.length > 0) {
-        await Promise.all(
-          dto.tags.map((tag) =>
-            this.prisma.opportuniteTag.create({
-              data: {
-                opportuniteId,
-                tag: tag.toLowerCase().trim(),
-              },
-            }),
-          ),
-        );
+      if (dto.tags) {
+        await tx.opportuniteTag.deleteMany({ where: { opportuniteId } });
+        if (dto.tags.length > 0) {
+          await Promise.all(
+            dto.tags.map((tag) =>
+              tx.opportuniteTag.create({
+                data: {
+                  opportuniteId,
+                  tag: tag.toLowerCase().trim(),
+                },
+              }),
+            ),
+          );
+        }
       }
-    }
 
-    return this.getOpportuniteById(updated.id);
+      return opp;
+    });
+
+    return this.getOpportuniteById(updated.id, false);
   }
 
   async deleteOpportunite(userId: string, opportuniteId: string) {
