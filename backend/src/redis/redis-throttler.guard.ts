@@ -9,6 +9,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { RedisService } from './redis.service';
+import { SecurityService } from '../security/security.service';
 
 export interface ThrottleOptions {
   ttl: number;        // Time window in seconds
@@ -37,6 +38,7 @@ export class RedisThrottlerGuard implements CanActivate {
   constructor(
     private redisService: RedisService,
     private reflector: Reflector,
+    private securityService: SecurityService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -87,6 +89,13 @@ export class RedisThrottlerGuard implements CanActivate {
         // Clean up counter
         await this.redisService.del(counterKey);
 
+        // Enregistrer l'IP comme suspecte : a 10 occurrences elle est bloquee 1h
+        try {
+          await this.securityService.recordSuspiciousIp(this.getClientIp(request), 'rate_limit');
+        } catch {
+          // ne jamais bloquer la reponse 429 a cause de la télémétrie
+        }
+
         throw new HttpException(
           {
             success: false,
@@ -129,11 +138,17 @@ export class RedisThrottlerGuard implements CanActivate {
   }
 
   private getClientIp(request: Request): string {
-    const forwarded = request.headers['x-forwarded-for'];
-    const ip = forwarded 
-      ? request.ip || 'unknown'
-      : request.ip || request.connection.remoteAddress || 'unknown';
-    return ip;
+    // X-Forwarded-For n'est fiable que derrière un proxy de confiance (TRUST_PROXY=1),
+    // sinon un client pourrait tourner les IPs pour contourner le rate-limit.
+    if (process.env.TRUST_PROXY) {
+      const forwarded = request.headers['x-forwarded-for'];
+      if (forwarded) {
+        return String(forwarded).split(',')[0].trim();
+      }
+      const realIp = request.headers['x-real-ip'];
+      if (realIp) return String(realIp);
+    }
+    return request.ip || request.socket?.remoteAddress || 'unknown';
   }
 }
 

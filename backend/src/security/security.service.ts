@@ -199,23 +199,21 @@ export class SecurityService {
     });
 
     if (existing) {
+      const nbRequetes = existing.nbRequetes + 1;
+      // (Re)bloquer 1h a chaque palier de 10 requetes suspectes, fenetre recreee a chaque fois
+      const shouldBlock = nbRequetes >= 10;
       await this.prisma.ipBloquee.update({
         where: { ip },
         data: {
           nbRequetes: { increment: 1 },
           derniereRequete: new Date(),
           raison,
+          ...(shouldBlock ? { expireLe: new Date(Date.now() + 60 * 60 * 1000) } : {}),
         }
       });
-      
-      // Bloquer automatiquement après 10 requêtes suspectes
-      if (existing.nbRequetes + 1 >= 10 && !existing.expireLe) {
-        await this.prisma.ipBloquee.update({
-          where: { ip },
-          data: { expireLe: new Date(Date.now() + 60 * 60 * 1000) } // 1h
-        });
-        
-        this.logger.error(`IP automatiquement bloquée: ${ip}`);
+
+      if (shouldBlock) {
+        this.logger.error(`IP bloquée (seuil de requêtes suspectes): ${ip}`);
       }
     } else {
       await this.prisma.ipBloquee.create({

@@ -22,17 +22,19 @@ export class IpBlockerGuard implements CanActivate {
   }
 
   private getClientIp(request: any): string {
-    // Priorité aux headers de proxy/load balancer
-    const forwarded = request.headers['x-forwarded-for'];
-    if (forwarded) {
-      return forwarded.split(',')[0].trim();
+    // X-Forwarded-For n'est fiable que derrière un proxy de confiance (TRUST_PROXY=1).
+    // Sinon un client peut usurper l'IP d'une victime en envoyant le header.
+    if (process.env.TRUST_PROXY) {
+      const forwarded = request.headers['x-forwarded-for'];
+      if (forwarded) {
+        return String(forwarded).split(',')[0].trim();
+      }
+      const realIp = request.headers['x-real-ip'];
+      if (realIp) {
+        return realIp;
+      }
     }
-    
-    const realIp = request.headers['x-real-ip'];
-    if (realIp) {
-      return realIp;
-    }
-    
-    return request.ip || request.connection?.remoteAddress || 'unknown';
+
+    return request.ip || request.socket?.remoteAddress || 'unknown';
   }
 }
