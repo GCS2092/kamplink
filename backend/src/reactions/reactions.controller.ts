@@ -2,6 +2,7 @@ import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Controller, Get, Post, Body, Param, Request } from '@nestjs/common';
 import { ReactionsService } from './reactions.service';
 import { ToggleReactionDto } from './dto/reaction.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 @ApiTags('reactions')
 @ApiBearerAuth()
@@ -10,16 +11,16 @@ export class ReactionsController {
   constructor(private reactionsService: ReactionsService) {}
 
   @Get()
-  list(@Request() req, @Param('id') messageId: string) {
-    return this.reactionsService.list(req.user, messageId);
+  list(@CurrentUser() user: AuthUser, @Param('id') messageId: string) {
+    return this.reactionsService.list(user, messageId);
   }
 
   @Post()
   toggle(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') messageId: string,
     @Body() dto: ToggleReactionDto,
   ) {
-    return this.reactionsService.toggle(req.user, messageId, dto.emoji);
+    return this.reactionsService.toggle(user, messageId, dto.emoji);
   }
 }

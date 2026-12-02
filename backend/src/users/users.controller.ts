@@ -6,7 +6,6 @@ import {
   Patch,
   Body,
   Param,
-  Request,
   UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
@@ -19,6 +18,7 @@ import { RejectVerificationDto } from './dto/reject-verification.dto';
 import { BanUserDto } from './dto/ban-user.dto';
 import { SetRoleDto } from './dto/set-role.dto';
 import { Public } from '../common/decorators/public.decorator';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 // ─────────────────────────────────────────
 // ROUTES PUBLIQUES (pas besoin d'être connecté)
@@ -55,32 +55,32 @@ export class UsersController {
 
   // Mon profil complet
   @Get('me')
-  getMyProfile(@Request() req) {
-    return this.usersService.getProfile(req.user.id);
+  getMyProfile(@CurrentUser() user: AuthUser) {
+    return this.usersService.getProfile(user.id);
   }
 
   // Créer mon profil académique (après première connexion)
   @Post('me/profile')
-  createProfile(@Request() req, @Body() dto: CreateProfileDto) {
-    return this.usersService.createProfile(req.user.id, dto);
+  createProfile(@CurrentUser() user: AuthUser, @Body() dto: CreateProfileDto) {
+    return this.usersService.createProfile(user.id, dto);
   }
 
   // Modifier mon profil
   @Patch('me/profile')
-  updateProfile(@Request() req, @Body() dto: UpdateProfileDto) {
-    return this.usersService.updateProfile(req.user.id, dto);
+  updateProfile(@CurrentUser() user: AuthUser, @Body() dto: UpdateProfileDto) {
+    return this.usersService.updateProfile(user.id, dto);
   }
 
   // Soumettre ma carte étudiante pour vérification (UC-03)
   @Post('me/verification')
-  submitVerification(@Request() req, @Body() dto: SubmitVerificationDto) {
-    return this.usersService.submitVerification(req.user.id, dto);
+  submitVerification(@CurrentUser() user: AuthUser, @Body() dto: SubmitVerificationDto) {
+    return this.usersService.submitVerification(user.id, dto);
   }
 
   // Voir le statut de ma vérification
   @Get('me/verification')
-  getVerificationStatus(@Request() req) {
-    return this.usersService.getVerificationStatus(req.user.id);
+  getVerificationStatus(@CurrentUser() user: AuthUser) {
+    return this.usersService.getVerificationStatus(user.id);
   }
 
   // ─────────────────────────────────────────
@@ -99,8 +99,8 @@ export class UsersController {
   @Patch('admin/verifications/:id/approve')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  approveVerification(@Param('id') id: string, @Request() req) {
-    return this.usersService.approveVerification(id, req.user.id);
+  approveVerification(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    return this.usersService.approveVerification(id, user.id);
   }
 
   // Rejeter une vérification avec motif
@@ -109,12 +109,12 @@ export class UsersController {
   @Roles('admin', 'superadmin')
   rejectVerification(
     @Param('id') id: string,
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Body() dto: RejectVerificationDto,
   ) {
     return this.usersService.rejectVerification(
       id,
-      req.user.id,
+      user.id,
       dto.motifRejet,
     );
   }
@@ -125,10 +125,10 @@ export class UsersController {
   @Roles('admin', 'superadmin')
   banUser(
     @Param('id') userId: string,
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Body() dto: BanUserDto,
   ) {
-    return this.usersService.banUser(userId, req.user, dto.raison);
+    return this.usersService.banUser(userId, user, dto.raison);
   }
 
   // Attribuer un rôle (superadmin uniquement)
@@ -137,17 +137,17 @@ export class UsersController {
   @Roles('superadmin')
   setRole(
     @Param('id') userId: string,
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Body() dto: SetRoleDto,
   ) {
-    return this.usersService.setRole(userId, dto.role, req.user);
+    return this.usersService.setRole(userId, dto.role, user);
   }
 
   // Débannir un utilisateur
   @Patch('admin/:id/unban')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  unbanUser(@Param('id') userId: string, @Request() req) {
-    return this.usersService.unbanUser(userId, req.user);
+  unbanUser(@Param('id') userId: string, @CurrentUser() user: AuthUser) {
+    return this.usersService.unbanUser(userId, user);
   }
 }

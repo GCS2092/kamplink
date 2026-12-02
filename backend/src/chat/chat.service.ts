@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { TypeMessage } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { SanitizationService } from '../common/services/sanitization.service';
 
@@ -53,7 +54,7 @@ export class ChatService {
         canalId: dto.canalId,
         auteurId: dto.auteurId,
         contenu: sanitizedContent,
-        type: dto.type as any,
+        type: dto.type as TypeMessage,
         parentId: dto.parentId,
       },
       include: {
@@ -73,7 +74,7 @@ export class ChatService {
     });
   }
 
-  async markMessagesAsRead(messageIds: string[], userId: string) {
+  markMessagesAsRead(messageIds: string[], userId: string) {
     // Implementation depends on your read receipt logic
     this.logger.log(
       `Messages ${messageIds.join(', ')} marked as read by ${userId}`,
@@ -100,7 +101,7 @@ export class ChatService {
 
   getOnlineUsersInCanal(canalId: string): string[] {
     const users: string[] = [];
-    for (const [_, rooms] of this.userRooms) {
+    for (const rooms of this.userRooms.values()) {
       if (rooms.has(canalId)) {
         users.push(rooms.get(canalId)!);
       }

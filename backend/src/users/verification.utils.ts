@@ -1,6 +1,6 @@
 // Numero de carte: majuscules, sans espaces ni separateurs
 export function normaliserCarte(v: string): string {
-  return (v || '').toUpperCase().replace(/[\s\-_.\/]/g, '');
+  return (v || '').toUpperCase().replace(/[\s_./-]/g, '');
 }
 
 // Nom/prenom: sans accents, minuscules, espaces simplifies

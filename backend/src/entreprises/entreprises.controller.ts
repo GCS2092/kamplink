@@ -7,7 +7,6 @@ import {
   Body,
   Param,
   Query,
-  Request,
   UseGuards,
 } from '@nestjs/common';
 import { RolesGuard } from '../auth/roles.guard';
@@ -18,6 +17,7 @@ import {
   UpdateEntrepriseDto,
   EntrepriseDecisionDto,
 } from './dto/entreprise.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 // L'ordre des routes compte: les chemins fixes (me, admin/...) avant ':id'
 @ApiTags('entreprises')
@@ -40,18 +40,18 @@ export class EntreprisesController {
   }
 
   @Get('me')
-  me(@Request() req) {
-    return this.service.me(req.user);
+  me(@CurrentUser() user: AuthUser) {
+    return this.service.me(user);
   }
 
   @Post()
-  create(@Request() req, @Body() dto: CreateEntrepriseDto) {
-    return this.service.create(req.user, dto);
+  create(@CurrentUser() user: AuthUser, @Body() dto: CreateEntrepriseDto) {
+    return this.service.create(user, dto);
   }
 
   @Patch('me')
-  updateMe(@Request() req, @Body() dto: UpdateEntrepriseDto) {
-    return this.service.updateMe(req.user, dto);
+  updateMe(@CurrentUser() user: AuthUser, @Body() dto: UpdateEntrepriseDto) {
+    return this.service.updateMe(user, dto);
   }
 
   @Get('admin/list')
@@ -72,30 +72,30 @@ export class EntreprisesController {
   @Patch('admin/:id/approve')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  approve(@Request() req, @Param('id') id: string) {
-    return this.service.decide(id, req.user, 'approve');
+  approve(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.service.decide(id, user, 'approve');
   }
 
   @Patch('admin/:id/reject')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
   reject(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Body() dto: EntrepriseDecisionDto,
   ) {
-    return this.service.decide(id, req.user, 'reject', dto.commentaireAdmin);
+    return this.service.decide(id, user, 'reject', dto.commentaireAdmin);
   }
 
   @Patch('admin/:id/suspend')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
   suspend(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Body() dto: EntrepriseDecisionDto,
   ) {
-    return this.service.decide(id, req.user, 'suspend', dto.commentaireAdmin);
+    return this.service.decide(id, user, 'suspend', dto.commentaireAdmin);
   }
 
   @Get(':id')

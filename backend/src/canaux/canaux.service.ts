@@ -6,6 +6,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { CanalRole } from '@prisma/client';
 import {
   CanalAccessService,
   GLOBAL_ADMIN_ROLES,
@@ -200,7 +201,7 @@ export class CanauxService {
     user: Actor,
     canalId: string,
     targetId: string,
-    role: string,
+    role: CanalRole,
   ) {
     const canal = await this.prisma.canal.findUnique({
       where: { id: canalId },
@@ -220,8 +221,8 @@ export class CanauxService {
 
     return this.prisma.canalMembre.upsert({
       where: { canalId_utilisateurId: { canalId, utilisateurId: targetId } },
-      update: { role: role as any, estArchive: false },
-      create: { canalId, utilisateurId: targetId, role: role as any },
+      update: { role, estArchive: false },
+      create: { canalId, utilisateurId: targetId, role },
     });
   }
 }

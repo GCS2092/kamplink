@@ -7,10 +7,10 @@ import {
   Body,
   Param,
   Query,
-  Request,
 } from '@nestjs/common';
 import { FavorisService } from './favoris.service';
 import { AddFavoriDto } from './dto/favori.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 @ApiTags('favoris')
 @ApiBearerAuth()
@@ -20,13 +20,13 @@ export class FavorisController {
 
   @Get()
   list(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Query('type') type?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     return this.favorisService.list(
-      req.user,
+      user,
       type,
       page ? parseInt(page) : 1,
       limit ? parseInt(limit) : 20,
@@ -34,16 +34,16 @@ export class FavorisController {
   }
 
   @Post()
-  add(@Request() req, @Body() dto: AddFavoriDto) {
-    return this.favorisService.add(req.user, dto);
+  add(@CurrentUser() user: AuthUser, @Body() dto: AddFavoriDto) {
+    return this.favorisService.add(user, dto);
   }
 
   @Delete(':type/:ressourceId')
   remove(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('type') type: string,
     @Param('ressourceId') ressourceId: string,
   ) {
-    return this.favorisService.remove(req.user.id, type, ressourceId);
+    return this.favorisService.remove(user.id, type, ressourceId);
   }
 }

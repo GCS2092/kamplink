@@ -7,7 +7,6 @@ import {
   Delete,
   Body,
   Param,
-  Request,
   UseGuards,
   Query,
 } from '@nestjs/common';
@@ -16,6 +15,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { CreateEspaceDto } from './dto/create-espace.dto';
 import { UpdateEspaceDto } from './dto/update-espace.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 @ApiTags('espaces')
 @ApiBearerAuth()
@@ -42,18 +42,18 @@ export class EspacesController {
   // ─────────────────────────────────────────
 
   @Get('me/list')
-  getMyEspaces(@Request() req) {
-    return this.espacesService.getMyEspaces(req.user.id);
+  getMyEspaces(@CurrentUser() user: AuthUser) {
+    return this.espacesService.getMyEspaces(user.id);
   }
 
   @Post(':id/join')
-  joinEspace(@Param('id') espaceId: string, @Request() req) {
-    return this.espacesService.joinEspace(req.user, espaceId);
+  joinEspace(@Param('id') espaceId: string, @CurrentUser() user: AuthUser) {
+    return this.espacesService.joinEspace(user, espaceId);
   }
 
   @Post(':id/leave')
-  leaveEspace(@Param('id') espaceId: string, @Request() req) {
-    return this.espacesService.leaveEspace(req.user.id, espaceId);
+  leaveEspace(@Param('id') espaceId: string, @CurrentUser() user: AuthUser) {
+    return this.espacesService.leaveEspace(user.id, espaceId);
   }
 
   // ─────────────────────────────────────────
@@ -63,8 +63,8 @@ export class EspacesController {
   @Post()
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  createEspace(@Request() req, @Body() dto: CreateEspaceDto) {
-    return this.espacesService.createEspace(req.user.id, dto);
+  createEspace(@CurrentUser() user: AuthUser, @Body() dto: CreateEspaceDto) {
+    return this.espacesService.createEspace(user.id, dto);
   }
 
   @Patch(':id')

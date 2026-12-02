@@ -30,8 +30,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
         message = res;
         error = exception.name;
       } else {
-        const r = res as any;
-        message = r.message ?? exception.message;
+        const r = res as {
+          message?: unknown;
+          error?: string;
+          retryAfter?: unknown;
+        };
+        message =
+          (r.message as string | string[] | undefined) ?? exception.message;
         error = r.error ?? exception.name;
         if (r.retryAfter !== undefined) extra = { retryAfter: r.retryAfter };
       }

@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { TypeFichier } from '@prisma/client';
 import { CanalAccessService } from '../common/services/canal-access.service';
 import { classerType, LIBELLES_TYPE } from '../documents/document-classifier';
 import { CreateDossierDto, UpdateDossierDto } from './dto/dossier.dto';
@@ -241,7 +242,7 @@ export class DocumentDossiersService {
       );
       const r = await this.prisma.document.updateMany({
         where: { id: { in: ids } },
-        data: { dossierId, typeFichier: type as any },
+        data: { dossierId, typeFichier: type as TypeFichier },
       });
       deplaces += r.count;
     }

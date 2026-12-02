@@ -6,7 +6,6 @@ import {
   Delete,
   Body,
   Param,
-  Request,
   UseGuards,
   Query,
 } from '@nestjs/common';
@@ -25,6 +24,7 @@ import { Roles } from '../auth/roles.decorator';
 import { CreateMessageDto } from './dto/create-message.dto';
 import { UpdateMessageDto } from './dto/update-message.dto';
 import { VoteMessageDto } from './dto/vote-message.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 // Toutes les routes exigent d'etre connecte (le garde de classe s'execute avant RolesGuard)
 @ApiTags('Messages')
@@ -52,13 +52,13 @@ export class MessagesController {
   @ApiResponse({ status: 403, description: 'Canal privé' })
   @ApiResponse({ status: 404, description: 'Canal introuvable' })
   getMessagesByCanal(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') canalId: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     return this.messagesService.getMessagesByCanal(
-      req.user,
+      user,
       canalId,
       page ? parseInt(page) : 1,
       limit ? parseInt(limit) : 50,
@@ -70,25 +70,25 @@ export class MessagesController {
   @ApiParam({ name: 'id', description: 'ID du message' })
   @ApiResponse({ status: 200, description: 'Message trouvé' })
   @ApiResponse({ status: 404, description: 'Message introuvable' })
-  getMessageById(@Request() req, @Param('id') messageId: string) {
-    return this.messagesService.getMessageById(req.user, messageId);
+  getMessageById(@CurrentUser() user: AuthUser, @Param('id') messageId: string) {
+    return this.messagesService.getMessageById(user, messageId);
   }
 
   @Get(':id/reponses')
-  getReponses(@Request() req, @Param('id') messageId: string) {
-    return this.messagesService.getReponses(req.user, messageId);
+  getReponses(@CurrentUser() user: AuthUser, @Param('id') messageId: string) {
+    return this.messagesService.getReponses(user, messageId);
   }
 
   @Get('canal/:id/search')
   searchMessages(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') canalId: string,
     @Query('q') query: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     return this.messagesService.searchMessages(
-      req.user,
+      user,
       canalId,
       query,
       page ? parseInt(page) : 1,
@@ -102,37 +102,37 @@ export class MessagesController {
   @ApiResponse({ status: 201, description: 'Message créé' })
   @ApiResponse({ status: 401, description: 'Non authentifié' })
   @ApiResponse({ status: 403, description: 'Accès interdit au canal' })
-  createMessage(@Request() req, @Body() dto: CreateMessageDto) {
-    return this.messagesService.createMessage(req.user, dto);
+  createMessage(@CurrentUser() user: AuthUser, @Body() dto: CreateMessageDto) {
+    return this.messagesService.createMessage(user, dto);
   }
 
   @Patch(':id')
   updateMessage(
     @Param('id') messageId: string,
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Body() dto: UpdateMessageDto,
   ) {
-    return this.messagesService.updateMessage(req.user, messageId, dto);
+    return this.messagesService.updateMessage(user, messageId, dto);
   }
 
   @Delete(':id')
-  deleteMessage(@Param('id') messageId: string, @Request() req) {
-    return this.messagesService.deleteMessage(req.user, messageId);
+  deleteMessage(@Param('id') messageId: string, @CurrentUser() user: AuthUser) {
+    return this.messagesService.deleteMessage(user, messageId);
   }
 
   @Post(':id/vote')
   @UseGuards(VerifiedGuard)
   voteMessage(
     @Param('id') messageId: string,
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Body() dto: VoteMessageDto,
   ) {
-    return this.messagesService.voteMessage(req.user, messageId, dto.vote);
+    return this.messagesService.voteMessage(user, messageId, dto.vote);
   }
 
   // Droits verifies dans le service: admin global ou moderateur/admin du canal
   @Post(':id/epingle')
-  toggleEpingle(@Request() req, @Param('id') messageId: string) {
-    return this.messagesService.toggleEpingle(req.user, messageId);
+  toggleEpingle(@CurrentUser() user: AuthUser, @Param('id') messageId: string) {
+    return this.messagesService.toggleEpingle(user, messageId);
   }
 }

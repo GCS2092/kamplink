@@ -5,13 +5,13 @@ import {
   Post,
   Body,
   Param,
-  Request,
   UseGuards,
 } from '@nestjs/common';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { ListeEtudiantsService } from './liste-etudiants.service';
 import { ImportListeDto } from './dto/liste.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 // Donnees personnelles: administrateurs uniquement
 @UseGuards(RolesGuard)
@@ -24,11 +24,11 @@ export class ListeEtudiantsController {
 
   @Post(':universiteId')
   importer(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('universiteId') universiteId: string,
     @Body() dto: ImportListeDto,
   ) {
-    return this.service.importer(req.user.id, universiteId, dto.rows);
+    return this.service.importer(user.id, universiteId, dto.rows);
   }
 
   @Get(':universiteId/count')

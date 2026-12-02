@@ -8,12 +8,12 @@ import {
   Body,
   Param,
   Query,
-  Request,
   UseGuards,
 } from '@nestjs/common';
 import { VerifiedGuard } from '../common/guards/verified.guard';
 import { CandidaturesService } from './candidatures.service';
 import { ApplyDto, SetStatutCandidatureDto } from './dto/candidature.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 @ApiTags('candidatures')
 @ApiBearerAuth()
@@ -24,22 +24,22 @@ export class CandidaturesController {
   @Post('opportunites/:id/candidatures')
   @UseGuards(VerifiedGuard)
   apply(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') opportuniteId: string,
     @Body() dto: ApplyDto,
   ) {
-    return this.candidaturesService.apply(req.user, opportuniteId, dto);
+    return this.candidaturesService.apply(user, opportuniteId, dto);
   }
 
   @Get('opportunites/:id/candidatures')
   listForOpportunite(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') opportuniteId: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     return this.candidaturesService.listForOpportunite(
-      req.user,
+      user,
       opportuniteId,
       page ? parseInt(page) : 1,
       limit ? parseInt(limit) : 20,
@@ -48,12 +48,12 @@ export class CandidaturesController {
 
   @Get('candidatures/me')
   mine(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     return this.candidaturesService.mine(
-      req.user,
+      user,
       page ? parseInt(page) : 1,
       limit ? parseInt(limit) : 20,
     );
@@ -61,15 +61,15 @@ export class CandidaturesController {
 
   @Patch('candidatures/:id/statut')
   setStatut(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Body() dto: SetStatutCandidatureDto,
   ) {
-    return this.candidaturesService.setStatut(req.user, id, dto.statut);
+    return this.candidaturesService.setStatut(user, id, dto.statut);
   }
 
   @Delete('candidatures/:id')
-  withdraw(@Request() req, @Param('id') id: string) {
-    return this.candidaturesService.withdraw(req.user, id);
+  withdraw(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.candidaturesService.withdraw(user, id);
   }
 }

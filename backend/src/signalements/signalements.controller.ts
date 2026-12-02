@@ -6,7 +6,6 @@ import {
   Patch,
   Body,
   Param,
-  Request,
   UseGuards,
   Query,
 } from '@nestjs/common';
@@ -15,6 +14,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { CreateSignalementDto } from './dto/create-signalement.dto';
 import { UpdateSignalementDto } from './dto/update-signalement.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 @ApiTags('signalements')
 @ApiBearerAuth()
@@ -23,18 +23,18 @@ export class SignalementsController {
   constructor(private signalementsService: SignalementsService) {}
 
   @Post()
-  createSignalement(@Request() req, @Body() dto: CreateSignalementDto) {
-    return this.signalementsService.createSignalement(req.user.id, dto);
+  createSignalement(@CurrentUser() user: AuthUser, @Body() dto: CreateSignalementDto) {
+    return this.signalementsService.createSignalement(user.id, dto);
   }
 
   @Get('me')
   getMySignalements(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     return this.signalementsService.getMySignalements(
-      req.user.id,
+      user.id,
       page ? parseInt(page) : 1,
       limit ? parseInt(limit) : 20,
     );
@@ -44,13 +44,13 @@ export class SignalementsController {
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'delegate')
   getAllSignalements(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Query('statut') statut?: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     return this.signalementsService.getAllSignalements(
-      req.user,
+      user,
       statut,
       page ? parseInt(page) : 1,
       limit ? parseInt(limit) : 20,
@@ -67,8 +67,8 @@ export class SignalementsController {
   @Get(':id')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'delegate')
-  getSignalementById(@Request() req, @Param('id') signalementId: string) {
-    return this.signalementsService.getSignalementById(req.user, signalementId);
+  getSignalementById(@CurrentUser() user: AuthUser, @Param('id') signalementId: string) {
+    return this.signalementsService.getSignalementById(user, signalementId);
   }
 
   @Patch(':id')
@@ -76,14 +76,14 @@ export class SignalementsController {
   @Roles('admin', 'superadmin', 'delegate')
   updateSignalement(
     @Param('id') signalementId: string,
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Body() dto: UpdateSignalementDto,
   ) {
     return this.signalementsService.updateSignalement(
       signalementId,
       dto,
-      req.user.id,
-      req.user.role,
+      user.id,
+      user.role,
     );
   }
 }

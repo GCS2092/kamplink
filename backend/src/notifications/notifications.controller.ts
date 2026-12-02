@@ -6,7 +6,6 @@ import {
   Delete,
   Body,
   Param,
-  Request,
   Query,
 } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
@@ -14,6 +13,7 @@ import {
   RegisterDeviceTokenDto,
   UnregisterDeviceTokenDto,
 } from './dto/device-token.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 @ApiTags('notifications')
 @ApiBearerAuth()
@@ -23,27 +23,27 @@ export class NotificationsController {
 
   @Get()
   getMyNotifications(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     return this.notificationsService.getMyNotifications(
-      req.user.id,
+      user.id,
       page ? parseInt(page) : 1,
       limit ? parseInt(limit) : 20,
     );
   }
 
   @Get('unread-count')
-  getUnreadCount(@Request() req) {
-    return this.notificationsService.getUnreadCount(req.user.id);
+  getUnreadCount(@CurrentUser() user: AuthUser) {
+    return this.notificationsService.getUnreadCount(user.id);
   }
 
   // Enregistrer l'appareil pour recevoir les notifications push
   @Post('device-token')
-  registerDeviceToken(@Request() req, @Body() dto: RegisterDeviceTokenDto) {
+  registerDeviceToken(@CurrentUser() user: AuthUser, @Body() dto: RegisterDeviceTokenDto) {
     return this.notificationsService.registerDeviceToken(
-      req.user.id,
+      user.id,
       dto.token,
       dto.plateforme,
     );
@@ -51,33 +51,33 @@ export class NotificationsController {
 
   // A declarer AVANT @Delete(':id'), sinon "device-token" serait pris pour un id
   @Delete('device-token')
-  unregisterDeviceToken(@Request() req, @Body() dto: UnregisterDeviceTokenDto) {
+  unregisterDeviceToken(@CurrentUser() user: AuthUser, @Body() dto: UnregisterDeviceTokenDto) {
     return this.notificationsService.unregisterDeviceToken(
-      req.user.id,
+      user.id,
       dto.token,
     );
   }
 
   @Post('read-all')
-  markAllAsRead(@Request() req) {
-    return this.notificationsService.markAllAsRead(req.user.id);
+  markAllAsRead(@CurrentUser() user: AuthUser) {
+    return this.notificationsService.markAllAsRead(user.id);
   }
 
   @Post(':id/read')
-  markAsRead(@Param('id') notificationId: string, @Request() req) {
-    return this.notificationsService.markAsRead(req.user.id, notificationId);
+  markAsRead(@Param('id') notificationId: string, @CurrentUser() user: AuthUser) {
+    return this.notificationsService.markAsRead(user.id, notificationId);
   }
 
   @Delete(':id')
-  deleteNotification(@Param('id') notificationId: string, @Request() req) {
+  deleteNotification(@Param('id') notificationId: string, @CurrentUser() user: AuthUser) {
     return this.notificationsService.deleteNotification(
-      req.user.id,
+      user.id,
       notificationId,
     );
   }
 
   @Delete()
-  deleteAllNotifications(@Request() req) {
-    return this.notificationsService.deleteAllNotifications(req.user.id);
+  deleteAllNotifications(@CurrentUser() user: AuthUser) {
+    return this.notificationsService.deleteAllNotifications(user.id);
   }
 }

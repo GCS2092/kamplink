@@ -6,6 +6,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { Niveau } from '@prisma/client';
 import {
   CanalAccessService,
   MODERATOR_ROLES,
@@ -80,11 +81,11 @@ export class DocumentsService {
 
   // Condition Prisma: document public, ou restreint mais autorise pour ce lecteur
   private restrictionFilter(vp: {
-    niveau: string | null;
+    niveau: Niveau | null;
     filiereId: string | null;
   }) {
     const niveauOk: any[] = [{ allowedNiveaux: { isEmpty: true } }];
-    if (vp.niveau) niveauOk.push({ allowedNiveaux: { has: vp.niveau as any } });
+    if (vp.niveau) niveauOk.push({ allowedNiveaux: { has: vp.niveau } });
     const filiereOk: any[] = [{ allowedFiliereIds: { isEmpty: true } }];
     if (vp.filiereId)
       filiereOk.push({ allowedFiliereIds: { has: vp.filiereId } });
@@ -98,7 +99,7 @@ export class DocumentsService {
 
   private canSeeRestricted(
     doc: any,
-    vp: { niveau: string | null; filiereId: string | null },
+    vp: { niveau: Niveau | null; filiereId: string | null },
   ): boolean {
     if (doc.accessScope !== 'restricted') return true;
     const niveauOk =
@@ -471,7 +472,7 @@ export class DocumentsService {
           subcategoryId,
           dossierId,
           accessScope: restricted ? 'restricted' : 'public',
-          allowedNiveaux: niveaux as any,
+          allowedNiveaux: niveaux,
           allowedFiliereIds: filieres,
         },
         include: {

@@ -320,4 +320,33 @@ describe('CampusLink API (e2e, providers mockes)', () => {
     expect(res.status).toBe(200);
     expect(prisma.ipBloquee.deleteMany).toHaveBeenCalledWith({ where: { ip: '1.2.3.4' } });
   });
+
+  // ─────────────────────────────────────────
+  // ACCES CROISE ENTRE UTILISATEURS
+  // ─────────────────────────────────────────
+
+  it('modifier l opportunite d un autre utilisateur = 403', async () => {
+    prisma.opportunite.findUnique.mockResolvedValue({
+      id: 'opp1',
+      auteurId: 'autre-user',
+      deletedAt: null,
+    });
+    const res = await request(server)
+      .patch('/api/v1/opportunites/opp1')
+      .set(auth)
+      .send({ titre: 'Detournement' });
+    expect(res.status).toBe(403);
+  });
+
+  it('supprimer l opportunite d un autre utilisateur = 403', async () => {
+    prisma.opportunite.findUnique.mockResolvedValue({
+      id: 'opp1',
+      auteurId: 'autre-user',
+      deletedAt: null,
+    });
+    const res = await request(server)
+      .delete('/api/v1/opportunites/opp1')
+      .set(auth);
+    expect(res.status).toBe(403);
+  });
 });

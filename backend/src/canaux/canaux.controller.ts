@@ -7,7 +7,6 @@ import {
   Delete,
   Body,
   Param,
-  Request,
   UseGuards,
 } from '@nestjs/common';
 import { CanauxService } from './canaux.service';
@@ -16,6 +15,7 @@ import { Roles } from '../auth/roles.decorator';
 import { CreateCanalDto } from './dto/create-canal.dto';
 import { UpdateCanalDto } from './dto/update-canal.dto';
 import { SetCanalMemberRoleDto } from './dto/set-member-role.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 // Les droits fins (moderateur/admin de canal) sont verifies dans le service
 @ApiTags('canaux')
@@ -25,46 +25,46 @@ export class CanauxController {
   constructor(private canauxService: CanauxService) {}
 
   @Get('espace/:id')
-  getCanauxByEspace(@Request() req, @Param('id') espaceId: string) {
-    return this.canauxService.getCanauxByEspace(req.user, espaceId);
+  getCanauxByEspace(@CurrentUser() user: AuthUser, @Param('id') espaceId: string) {
+    return this.canauxService.getCanauxByEspace(user, espaceId);
   }
 
   @Get(':id/membres')
-  getCanalMembers(@Request() req, @Param('id') canalId: string) {
-    return this.canauxService.getCanalMembers(req.user, canalId);
+  getCanalMembers(@CurrentUser() user: AuthUser, @Param('id') canalId: string) {
+    return this.canauxService.getCanalMembers(user, canalId);
   }
 
   @Get(':id')
-  getCanalById(@Request() req, @Param('id') canalId: string) {
-    return this.canauxService.getCanalById(req.user, canalId);
+  getCanalById(@CurrentUser() user: AuthUser, @Param('id') canalId: string) {
+    return this.canauxService.getCanalById(user, canalId);
   }
 
   @Post(':id/join')
-  joinCanal(@Param('id') canalId: string, @Request() req) {
-    return this.canauxService.joinCanal(req.user.id, canalId);
+  joinCanal(@Param('id') canalId: string, @CurrentUser() user: AuthUser) {
+    return this.canauxService.joinCanal(user.id, canalId);
   }
 
   @Post(':id/leave')
-  leaveCanal(@Param('id') canalId: string, @Request() req) {
-    return this.canauxService.leaveCanal(req.user.id, canalId);
+  leaveCanal(@Param('id') canalId: string, @CurrentUser() user: AuthUser) {
+    return this.canauxService.leaveCanal(user.id, canalId);
   }
 
   @Post()
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'delegate')
-  createCanal(@Request() req, @Body() dto: CreateCanalDto) {
-    return this.canauxService.createCanal(req.user, dto);
+  createCanal(@CurrentUser() user: AuthUser, @Body() dto: CreateCanalDto) {
+    return this.canauxService.createCanal(user, dto);
   }
 
   @Patch(':id/membres/:userId/role')
   setMemberRole(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') canalId: string,
     @Param('userId') userId: string,
     @Body() dto: SetCanalMemberRoleDto,
   ) {
     return this.canauxService.setMemberRole(
-      req.user,
+      user,
       canalId,
       userId,
       dto.role,
@@ -73,15 +73,15 @@ export class CanauxController {
 
   @Patch(':id')
   updateCanal(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') canalId: string,
     @Body() dto: UpdateCanalDto,
   ) {
-    return this.canauxService.updateCanal(req.user, canalId, dto);
+    return this.canauxService.updateCanal(user, canalId, dto);
   }
 
   @Delete(':id')
-  deleteCanal(@Request() req, @Param('id') canalId: string) {
-    return this.canauxService.deleteCanal(req.user, canalId);
+  deleteCanal(@CurrentUser() user: AuthUser, @Param('id') canalId: string) {
+    return this.canauxService.deleteCanal(user, canalId);
   }
 }

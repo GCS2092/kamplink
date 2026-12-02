@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { TypeFavori } from '@prisma/client';
 import { CanalAccessService } from '../common/services/canal-access.service';
 import { AddFavoriDto } from './dto/favori.dto';
 
@@ -51,14 +52,14 @@ export class FavorisService {
       where: {
         utilisateurId_type_ressourceId: {
           utilisateurId: user.id,
-          type: dto.type as any,
+          type: dto.type,
           ressourceId: dto.ressourceId,
         },
       },
       update: {},
       create: {
         utilisateurId: user.id,
-        type: dto.type as any,
+        type: dto.type,
         ressourceId: dto.ressourceId,
       },
     });
@@ -67,7 +68,11 @@ export class FavorisService {
   async remove(userId: string, type: string, ressourceId: string) {
     if (!TYPES.includes(type)) throw new BadRequestException('Type invalide');
     await this.prisma.favori.deleteMany({
-      where: { utilisateurId: userId, type: type as any, ressourceId },
+      where: {
+        utilisateurId: userId,
+        type: type as TypeFavori,
+        ressourceId,
+      },
     });
     return { message: 'Favori retiré' };
   }
@@ -79,7 +84,7 @@ export class FavorisService {
     const l = Math.min(Math.max(1, limit || 20), 100);
     const where = {
       utilisateurId: user.id,
-      ...(type ? { type: type as any } : {}),
+      ...(type ? { type: type as TypeFavori } : {}),
     };
 
     const [rows, total] = await Promise.all([

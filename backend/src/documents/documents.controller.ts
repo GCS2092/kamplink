@@ -7,7 +7,6 @@ import {
   Delete,
   Body,
   Param,
-  Request,
   Res,
   UploadedFile,
   UseGuards,
@@ -21,6 +20,7 @@ import { Throttle } from '../redis/redis-throttler.decorator';
 import { CreateDocumentDto } from './dto/create-document.dto';
 import { UpdateDocumentDto } from './dto/update-document.dto';
 import { MoveDocumentDto } from '../document-dossiers/dto/dossier.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 // Toutes les routes exigent d'etre connecte. Les droits de moderation (canal) sont verifies dans le service.
 @ApiTags('documents')
@@ -32,7 +32,7 @@ export class DocumentsController {
   // Tri: sort = recent (defaut) | titre | populaire | taille; filtres: categoryId, dossierId (ou "racine"), type
   @Get('canal/:id')
   getDocumentsByCanal(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') canalId: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
@@ -42,7 +42,7 @@ export class DocumentsController {
     @Query('sort') sort?: string,
   ) {
     return this.documentsService.getDocumentsByCanal(
-      req.user,
+      user,
       canalId,
       page ? parseInt(page) : 1,
       limit ? parseInt(limit) : 20,
@@ -53,12 +53,12 @@ export class DocumentsController {
 
   @Get('user/me')
   getMyDocuments(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     return this.documentsService.getDocumentsByUser(
-      req.user.id,
+      user.id,
       page ? parseInt(page) : 1,
       limit ? parseInt(limit) : 20,
     );
@@ -88,13 +88,13 @@ export class DocumentsController {
       limits: { fileSize: 25 * 1024 * 1024, files: 1 },
     }),
   )
-  upload(@Request() req, @UploadedFile() file: any) {
-    return this.documentsService.televerser(req.user, file);
+  upload(@CurrentUser() user: AuthUser, @UploadedFile() file: any) {
+    return this.documentsService.televerser(user, file);
   }
 
   @Get(':id/fichier')
-  async telecharger(@Request() req, @Param('id') id: string, @Res() res: any) {
-    const f = await this.documentsService.telecharger(req.user, id);
+  async telecharger(@CurrentUser() user: AuthUser, @Param('id') id: string, @Res() res: any) {
+    const f = await this.documentsService.telecharger(user, id);
     res.set({
       'Content-Type': f.mime,
       'Content-Length': String(f.buffer.length),
@@ -106,25 +106,25 @@ export class DocumentsController {
   }
 
   @Get(':id')
-  getDocumentById(@Request() req, @Param('id') documentId: string) {
-    return this.documentsService.getDocumentById(req.user, documentId);
+  getDocumentById(@CurrentUser() user: AuthUser, @Param('id') documentId: string) {
+    return this.documentsService.getDocumentById(user, documentId);
   }
 
   // Etape 2: creer le document avec la reference du fichier
   @Post()
   @UseGuards(VerifiedGuard)
-  createDocument(@Request() req, @Body() dto: CreateDocumentDto) {
-    return this.documentsService.createDocument(req.user, dto);
+  createDocument(@CurrentUser() user: AuthUser, @Body() dto: CreateDocumentDto) {
+    return this.documentsService.createDocument(user, dto);
   }
 
   @Patch(':id/deplacer')
   deplacer(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') documentId: string,
     @Body() dto: MoveDocumentDto,
   ) {
     return this.documentsService.deplacerDocument(
-      req.user,
+      user,
       documentId,
       dto.dossierId,
     );
@@ -134,24 +134,24 @@ export class DocumentsController {
   @Patch(':id')
   updateDocument(
     @Param('id') documentId: string,
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Body() dto: UpdateDocumentDto,
   ) {
-    return this.documentsService.updateDocument(req.user.id, documentId, dto);
+    return this.documentsService.updateDocument(user.id, documentId, dto);
   }
 
   @Delete(':id')
-  deleteDocument(@Param('id') documentId: string, @Request() req) {
-    return this.documentsService.deleteDocument(req.user.id, documentId);
+  deleteDocument(@Param('id') documentId: string, @CurrentUser() user: AuthUser) {
+    return this.documentsService.deleteDocument(user.id, documentId);
   }
 
   @Post(':id/hide')
-  hideDocument(@Request() req, @Param('id') documentId: string) {
-    return this.documentsService.hideDocument(req.user, documentId);
+  hideDocument(@CurrentUser() user: AuthUser, @Param('id') documentId: string) {
+    return this.documentsService.hideDocument(user, documentId);
   }
 
   @Post(':id/unhide')
-  unhideDocument(@Request() req, @Param('id') documentId: string) {
-    return this.documentsService.unhideDocument(req.user, documentId);
+  unhideDocument(@CurrentUser() user: AuthUser, @Param('id') documentId: string) {
+    return this.documentsService.unhideDocument(user, documentId);
   }
 }

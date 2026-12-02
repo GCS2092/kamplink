@@ -7,7 +7,6 @@ import {
   Delete,
   Body,
   Param,
-  Request,
   UseGuards,
   Query,
 } from '@nestjs/common';
@@ -17,6 +16,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { CreateOpportuniteDto } from './dto/create-opportunite.dto';
 import { UpdateOpportuniteDto } from './dto/update-opportunite.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 @ApiTags('opportunites')
 @ApiBearerAuth()
@@ -73,12 +73,12 @@ export class OpportunitesController {
 
   @Get('me/list')
   getMyOpportunites(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
     return this.opportunitesService.getMyOpportunites(
-      req.user.id,
+      user.id,
       page ? parseInt(page) : 1,
       limit ? parseInt(limit) : 20,
     );
@@ -86,27 +86,27 @@ export class OpportunitesController {
 
   @Post()
   @UseGuards(VerifiedGuard)
-  createOpportunite(@Request() req, @Body() dto: CreateOpportuniteDto) {
-    return this.opportunitesService.createOpportunite(req.user.id, dto);
+  createOpportunite(@CurrentUser() user: AuthUser, @Body() dto: CreateOpportuniteDto) {
+    return this.opportunitesService.createOpportunite(user.id, dto);
   }
 
   @Patch(':id')
   updateOpportunite(
     @Param('id') opportuniteId: string,
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Body() dto: UpdateOpportuniteDto,
   ) {
     return this.opportunitesService.updateOpportunite(
-      req.user.id,
+      user.id,
       opportuniteId,
       dto,
     );
   }
 
   @Delete(':id')
-  deleteOpportunite(@Param('id') opportuniteId: string, @Request() req) {
+  deleteOpportunite(@Param('id') opportuniteId: string, @CurrentUser() user: AuthUser) {
     return this.opportunitesService.deleteOpportunite(
-      req.user.id,
+      user.id,
       opportuniteId,
     );
   }

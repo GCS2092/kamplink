@@ -4,7 +4,6 @@ import {
   Get,
   Post,
   Param,
-  Request,
   Res,
   UploadedFile,
   UseGuards,
@@ -17,6 +16,7 @@ import { Roles } from '../auth/roles.decorator';
 import { PrismaService } from '../prisma/prisma.service';
 import { Throttle } from '../redis/redis-throttler.decorator';
 import { UploadsService } from './uploads.service';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 @ApiTags('uploads')
 @ApiBearerAuth()
@@ -36,8 +36,8 @@ export class UploadsController {
       limits: { fileSize: 5 * 1024 * 1024, files: 1 },
     }),
   )
-  async uploadCarte(@Request() req, @UploadedFile() file: any) {
-    const ref = await this.uploads.saveCarte(req.user.id, file);
+  async uploadCarte(@CurrentUser() user: AuthUser, @UploadedFile() file: any) {
+    const ref = await this.uploads.saveCarte(user.id, file);
     return { photoCarteUrl: ref };
   }
 
@@ -45,14 +45,14 @@ export class UploadsController {
   @Get('admin/verification/:id')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  async viewCarte(@Request() req, @Param('id') id: string, @Res() res: any) {
+  async viewCarte(@CurrentUser() user: AuthUser, @Param('id') id: string, @Res() res: any) {
     const v = await this.prisma.verification.findUnique({ where: { id } });
     if (!v) throw new NotFoundException('Vérification introuvable');
     const { buffer, mime } = await this.uploads.read(v.photoCarteUrl);
 
     await this.prisma.auditLog.create({
       data: {
-        utilisateurId: req.user.id,
+        utilisateurId: user.id,
         action: 'VIEW_CARTE_PHOTO',
         ressource: 'verification',
         ressourceId: id,

@@ -8,7 +8,6 @@ import {
   Body,
   Param,
   Query,
-  Request,
 } from '@nestjs/common';
 import { DocumentDossiersService } from './document-dossiers.service';
 import {
@@ -16,6 +15,7 @@ import {
   CreateDossierDto,
   UpdateDossierDto,
 } from './dto/dossier.dto';
+import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
 
 @ApiTags('document-dossiers')
 @ApiBearerAuth()
@@ -25,31 +25,31 @@ export class DocumentDossiersController {
 
   // Sans canalId: mes dossiers personnels. Avec canalId: dossiers de ce canal.
   @Get()
-  list(@Request() req, @Query('canalId') canalId?: string) {
-    return this.service.list(req.user, canalId);
+  list(@CurrentUser() user: AuthUser, @Query('canalId') canalId?: string) {
+    return this.service.list(user, canalId);
   }
 
   @Post()
-  create(@Request() req, @Body() dto: CreateDossierDto) {
-    return this.service.create(req.user, dto);
+  create(@CurrentUser() user: AuthUser, @Body() dto: CreateDossierDto) {
+    return this.service.create(user, dto);
   }
 
   @Post('auto-classer')
-  autoClasser(@Request() req, @Body() dto: AutoClasserDto) {
-    return this.service.autoClasser(req.user, dto.canalId);
+  autoClasser(@CurrentUser() user: AuthUser, @Body() dto: AutoClasserDto) {
+    return this.service.autoClasser(user, dto.canalId);
   }
 
   @Patch(':id')
   update(
-    @Request() req,
+    @CurrentUser() user: AuthUser,
     @Param('id') id: string,
     @Body() dto: UpdateDossierDto,
   ) {
-    return this.service.update(req.user, id, dto);
+    return this.service.update(user, id, dto);
   }
 
   @Delete(':id')
-  remove(@Request() req, @Param('id') id: string) {
-    return this.service.remove(req.user, id);
+  remove(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.service.remove(user, id);
   }
 }

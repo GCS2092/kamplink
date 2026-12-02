@@ -14,6 +14,10 @@ import { ChatService } from './chat.service';
 import { FirebaseService } from '../firebase/firebase.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { PRIVILEGED_ROLES } from '../common/services/canal-access.service';
+import { AuthUser } from '../common/decorators/current-user.decorator';
+
+// Socket dont l'utilisateur a ete authentifie au handshake (middleware afterInit)
+type AuthenticatedSocket = Socket & { user: AuthUser };
 
 const MESSAGE_TYPES = ['annonce', 'question', 'ressource', 'discussion'];
 const MAX_CONTENT = 5000;
@@ -40,29 +44,36 @@ export class ChatGateway
     private prisma: PrismaService,
   ) {}
 
-  // Authentification une seule fois, a la connexion (un socket non authentifie est refuse)
-  afterInit(server: any) {
-    server.use(async (socket: Socket, next: (err?: Error) => void) => {
-      try {
-        const raw =
-          socket.handshake.auth?.token || socket.handshake.query?.token;
-        if (!raw) return next(new Error('Token manquant'));
-        const token = String(raw).replace(/^Bearer\s+/i, '');
-
-        const decoded = await this.firebase.verifyToken(token);
-        const user = await this.prisma.utilisateur.findUnique({
-          where: { firebaseUid: decoded.uid },
-          include: { profil: true },
-        });
-        if (!user || user.estBanni || user.deletedAt) {
-          return next(new Error('Authentification échouée'));
-        }
-        (socket as any).user = user;
-        next();
-      } catch {
-        next(new Error('Authentification échouée'));
-      }
+  afterInit(server: Server) {
+    server.use((socket: Socket, next: (err?: Error) => void) => {
+      void this.authenticate(socket, next);
     });
+  }
+
+  // Authentification une seule fois, a la connexion (un socket non authentifie est refuse)
+  private async authenticate(
+    socket: Socket,
+    next: (err?: Error) => void,
+  ): Promise<void> {
+    try {
+      const auth = socket.handshake.auth as Record<string, unknown> | undefined;
+      const raw = auth?.token ?? socket.handshake.query?.token;
+      if (!raw) return next(new Error('Token manquant'));
+      const token = String(raw).replace(/^Bearer\s+/i, '');
+
+      const decoded = await this.firebase.verifyToken(token);
+      const user = await this.prisma.utilisateur.findUnique({
+        where: { firebaseUid: decoded.uid },
+        include: { profil: true },
+      });
+      if (!user || user.estBanni || user.deletedAt) {
+        return next(new Error('Authentification échouée'));
+      }
+      (socket as AuthenticatedSocket).user = user;
+      next();
+    } catch {
+      next(new Error('Authentification échouée'));
+    }
   }
 
   handleConnection(client: Socket) {
@@ -86,9 +97,9 @@ export class ChatGateway
   @SubscribeMessage('join-canal')
   async handleJoinCanal(
     @MessageBody() data: { canalId: string },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: AuthenticatedSocket,
   ) {
-    const user = (client as any).user;
+    const user = client.user;
     if (!data || typeof data.canalId !== 'string') {
       client.emit('error', { message: 'canalId invalide' });
       return;
@@ -103,7 +114,7 @@ export class ChatGateway
       return;
     }
 
-    client.join(`canal:${data.canalId}`);
+    await client.join(`canal:${data.canalId}`);
     this.chatService.addUserToRoom(client.id, data.canalId, user.id);
     client.emit('joined', { canalId: data.canalId });
     client.to(`canal:${data.canalId}`).emit('user-joined', {
@@ -113,12 +124,12 @@ export class ChatGateway
   }
 
   @SubscribeMessage('leave-canal')
-  handleLeaveCanal(
+  async handleLeaveCanal(
     @MessageBody() data: { canalId: string },
     @ConnectedSocket() client: Socket,
   ) {
     if (!data || typeof data.canalId !== 'string') return;
-    client.leave(`canal:${data.canalId}`);
+    await client.leave(`canal:${data.canalId}`);
     this.chatService.removeUserFromRoom(client.id, data.canalId);
     client.emit('left', { canalId: data.canalId });
   }
@@ -126,9 +137,9 @@ export class ChatGateway
   @SubscribeMessage('send-message')
   async handleMessage(
     @MessageBody() data: { canalId: string; content: string; type?: string },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: AuthenticatedSocket,
   ) {
-    const user = (client as any).user;
+    const user = client.user;
 
     if (
       process.env.ENFORCE_VERIFICATION === 'true' &&
@@ -185,7 +196,7 @@ export class ChatGateway
         createdAt: message.createdAt,
         type: message.type,
       });
-    } catch (error) {
+    } catch {
       client.emit('error', { message: "Erreur lors de l'envoi du message" });
     }
   }
@@ -193,9 +204,9 @@ export class ChatGateway
   @SubscribeMessage('typing')
   handleTyping(
     @MessageBody() data: { canalId: string; isTyping: boolean },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: AuthenticatedSocket,
   ) {
-    const user = (client as any).user;
+    const user = client.user;
     if (!data || typeof data.canalId !== 'string') return;
     if (!client.rooms.has(`canal:${data.canalId}`)) return;
 
@@ -209,9 +220,9 @@ export class ChatGateway
   @SubscribeMessage('mark-read')
   async handleMarkRead(
     @MessageBody() data: { messageIds: string[] },
-    @ConnectedSocket() client: Socket,
+    @ConnectedSocket() client: AuthenticatedSocket,
   ) {
-    const user = (client as any).user;
+    const user = client.user;
     if (
       !data ||
       !Array.isArray(data.messageIds) ||

@@ -129,7 +129,7 @@ export class RedisThrottlerGuard implements CanActivate {
    */
   private getKey(request: Request): string {
     const ip = this.getClientIp(request);
-    const userId = (request as any).user?.id;
+    const userId = (request as Request & { user?: { id: string } }).user?.id;
 
     // If authenticated, use userId (more precise)
     // Otherwise use IP

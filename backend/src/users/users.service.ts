@@ -6,6 +6,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { Role } from '@prisma/client';
 import { CreateProfileDto } from './dto/create-profile.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { SubmitVerificationDto } from './dto/submit-verification.dto';
@@ -462,7 +463,7 @@ export class UsersService {
 
   async setRole(
     targetId: string,
-    role: string,
+    role: Role,
     actor: { id: string; role: string },
   ) {
     if (targetId === actor.id)
@@ -476,7 +477,7 @@ export class UsersService {
     if (!target) throw new NotFoundException('Utilisateur introuvable');
     const updated = await this.prisma.utilisateur.update({
       where: { id: targetId },
-      data: { role: role as any },
+      data: { role },
     });
     await this.prisma.auditLog.create({
       data: {
