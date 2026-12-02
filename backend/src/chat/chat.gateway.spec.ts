@@ -19,6 +19,7 @@ function setup({ verifyResult, user }: any = {}) {
   };
   const firebase = { verifyToken: jest.fn() };
   const prisma = { utilisateur: { findUnique: jest.fn() } };
+  const securityService = { isIpBlocked: jest.fn().mockResolvedValue(false) };
 
   if (verifyResult instanceof Error) {
     firebase.verifyToken.mockRejectedValue(verifyResult);
@@ -27,27 +28,36 @@ function setup({ verifyResult, user }: any = {}) {
   }
   prisma.utilisateur.findUnique.mockResolvedValue(user ?? null);
 
-  const gateway = new ChatGateway(chatService as any, firebase as any, prisma as any);
+  const gateway = new ChatGateway(
+    chatService as any,
+    firebase as any,
+    prisma as any,
+    securityService as any,
+  );
 
   let middleware: any;
   const server = { use: jest.fn((mw: any) => (middleware = mw)) };
   gateway.afterInit(server as any);
 
   const makeSocket = (auth: any, query: any = {}) =>
-    ({ id: 'sock1', handshake: { auth, query } }) as any;
+    ({
+      id: 'sock1',
+      handshake: { auth, query, address: '9.9.9.9', headers: {} },
+    }) as any;
 
   const run = (socket: any) =>
     new Promise<{ err?: Error }>((resolve) => {
       middleware(socket, (err?: Error) => resolve({ err }));
     });
 
-  return { gateway, firebase, prisma, chatService, makeSocket, run };
+  return { gateway, firebase, prisma, securityService, chatService, makeSocket, run };
 }
 
 const validUser = {
   id: 'u1',
   firebaseUid: 'fb1',
   role: 'student',
+  estActif: true,
   estBanni: false,
   deletedAt: null,
   profil: { prenom: 'Awa', statutVerification: 'verified' },
@@ -85,6 +95,24 @@ describe('ChatGateway - authentification WebSocket', () => {
     const { err } = await run(socket);
     expect(err).toBeInstanceOf(Error);
     expect(err!.message).toBe('Authentification échouée');
+  });
+
+  it('refuse un compte desactive (estActif=false)', async () => {
+    const { makeSocket, run } = setup({ user: { ...validUser, estActif: false } });
+    const socket = makeSocket({ token: 'tok' }, {});
+    const { err } = await run(socket);
+    expect(err).toBeInstanceOf(Error);
+    expect(err!.message).toBe('Authentification échouée');
+  });
+
+  it('refuse une IP bloquee', async () => {
+    const { makeSocket, run, securityService } = setup({ user: validUser });
+    securityService.isIpBlocked.mockResolvedValue(true);
+    const socket = makeSocket({ token: 'tok' }, {});
+    const { err } = await run(socket);
+    expect(err).toBeInstanceOf(Error);
+    expect(err!.message).toBe('Accès interdit');
+    expect(securityService.isIpBlocked).toHaveBeenCalledWith('9.9.9.9');
   });
 
   it('accepte un token valide et attache user au socket', async () => {

@@ -13,6 +13,7 @@ import { Logger } from '@nestjs/common';
 import { ChatService } from './chat.service';
 import { FirebaseService } from '../firebase/firebase.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { SecurityService } from '../security/security.service';
 import { PRIVILEGED_ROLES } from '../common/services/canal-access.service';
 import { AuthUser } from '../common/decorators/current-user.decorator';
 
@@ -42,6 +43,7 @@ export class ChatGateway
     private chatService: ChatService,
     private firebase: FirebaseService,
     private prisma: PrismaService,
+    private securityService: SecurityService,
   ) {}
 
   afterInit(server: Server) {
@@ -61,12 +63,18 @@ export class ChatGateway
       if (!raw) return next(new Error('Token manquant'));
       const token = String(raw).replace(/^Bearer\s+/i, '');
 
+      // Meme politique que AuthGuard HTTP + blocage IP (HTTP only sinon)
+      const ipBlocked = await this.securityService.isIpBlocked(
+        this.getClientIp(socket),
+      );
+      if (ipBlocked) return next(new Error('Accès interdit'));
+
       const decoded = await this.firebase.verifyToken(token);
       const user = await this.prisma.utilisateur.findUnique({
         where: { firebaseUid: decoded.uid },
         include: { profil: true },
       });
-      if (!user || user.estBanni || user.deletedAt) {
+      if (!user || user.estBanni || !user.estActif || user.deletedAt) {
         return next(new Error('Authentification échouée'));
       }
       (socket as AuthenticatedSocket).user = user;
@@ -74,6 +82,17 @@ export class ChatGateway
     } catch {
       next(new Error('Authentification échouée'));
     }
+  }
+
+  // Meme regle que les guards HTTP : X-Forwarded-For seulement si TRUST_PROXY
+  private getClientIp(socket: Socket): string {
+    if (process.env.TRUST_PROXY) {
+      const forwarded = socket.handshake.headers['x-forwarded-for'];
+      if (forwarded) return String(forwarded).split(',')[0].trim();
+      const realIp = socket.handshake.headers['x-real-ip'];
+      if (realIp) return String(realIp);
+    }
+    return socket.handshake.address || 'unknown';
   }
 
   handleConnection(client: Socket) {
