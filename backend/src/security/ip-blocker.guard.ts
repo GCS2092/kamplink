@@ -1,4 +1,10 @@
-import { CanActivate, ExecutionContext, Injectable, Logger, ForbiddenException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  Logger,
+  ForbiddenException,
+} from '@nestjs/common';
 import { SecurityService } from './security.service';
 
 @Injectable()
@@ -12,7 +18,7 @@ export class IpBlockerGuard implements CanActivate {
     const ip = this.getClientIp(request);
 
     const isBlocked = await this.securityService.isIpBlocked(ip);
-    
+
     if (isBlocked) {
       this.logger.warn(`Requête bloquée - IP interdite: ${ip}`);
       throw new ForbiddenException('Accès interdit');

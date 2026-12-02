@@ -28,7 +28,11 @@ export class SignalementsController {
   }
 
   @Get('me')
-  getMySignalements(@Request() req, @Query('page') page?: string, @Query('limit') limit?: string) {
+  getMySignalements(
+    @Request() req,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
     return this.signalementsService.getMySignalements(
       req.user.id,
       page ? parseInt(page) : 1,
@@ -70,7 +74,16 @@ export class SignalementsController {
   @Patch(':id')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'delegate')
-  updateSignalement(@Param('id') signalementId: string, @Request() req, @Body() dto: UpdateSignalementDto) {
-    return this.signalementsService.updateSignalement(signalementId, dto, req.user.id, req.user.role);
+  updateSignalement(
+    @Param('id') signalementId: string,
+    @Request() req,
+    @Body() dto: UpdateSignalementDto,
+  ) {
+    return this.signalementsService.updateSignalement(
+      signalementId,
+      dto,
+      req.user.id,
+      req.user.role,
+    );
   }
 }

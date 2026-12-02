@@ -75,7 +75,9 @@ export class ChatService {
 
   async markMessagesAsRead(messageIds: string[], userId: string) {
     // Implementation depends on your read receipt logic
-    this.logger.log(`Messages ${messageIds.join(', ')} marked as read by ${userId}`);
+    this.logger.log(
+      `Messages ${messageIds.join(', ')} marked as read by ${userId}`,
+    );
   }
 
   addUserToRoom(socketId: string, canalId: string, userId: string) {

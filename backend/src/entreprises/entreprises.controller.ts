@@ -1,9 +1,23 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
-import { Controller, Get, Post, Patch, Body, Param, Query, Request, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Body,
+  Param,
+  Query,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { EntreprisesService } from './entreprises.service';
-import { CreateEntrepriseDto, UpdateEntrepriseDto, EntrepriseDecisionDto } from './dto/entreprise.dto';
+import {
+  CreateEntrepriseDto,
+  UpdateEntrepriseDto,
+  EntrepriseDecisionDto,
+} from './dto/entreprise.dto';
 
 // L'ordre des routes compte: les chemins fixes (me, admin/...) avant ':id'
 @ApiTags('entreprises')
@@ -13,8 +27,16 @@ export class EntreprisesController {
   constructor(private service: EntreprisesService) {}
 
   @Get()
-  list(@Query('q') q?: string, @Query('page') page?: string, @Query('limit') limit?: string) {
-    return this.service.listActives(q, page ? parseInt(page) : 1, limit ? parseInt(limit) : 20);
+  list(
+    @Query('q') q?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.service.listActives(
+      q,
+      page ? parseInt(page) : 1,
+      limit ? parseInt(limit) : 20,
+    );
   }
 
   @Get('me')
@@ -40,7 +62,11 @@ export class EntreprisesController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    return this.service.adminList(statut, page ? parseInt(page) : 1, limit ? parseInt(limit) : 20);
+    return this.service.adminList(
+      statut,
+      page ? parseInt(page) : 1,
+      limit ? parseInt(limit) : 20,
+    );
   }
 
   @Patch('admin/:id/approve')
@@ -53,14 +79,22 @@ export class EntreprisesController {
   @Patch('admin/:id/reject')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  reject(@Request() req, @Param('id') id: string, @Body() dto: EntrepriseDecisionDto) {
+  reject(
+    @Request() req,
+    @Param('id') id: string,
+    @Body() dto: EntrepriseDecisionDto,
+  ) {
     return this.service.decide(id, req.user, 'reject', dto.commentaireAdmin);
   }
 
   @Patch('admin/:id/suspend')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  suspend(@Request() req, @Param('id') id: string, @Body() dto: EntrepriseDecisionDto) {
+  suspend(
+    @Request() req,
+    @Param('id') id: string,
+    @Body() dto: EntrepriseDecisionDto,
+  ) {
     return this.service.decide(id, req.user, 'suspend', dto.commentaireAdmin);
   }
 

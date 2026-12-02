@@ -1,5 +1,16 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, Request, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  Query,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { VerifiedGuard } from '../common/guards/verified.guard';
 import { CandidaturesService } from './candidatures.service';
 import { ApplyDto, SetStatutCandidatureDto } from './dto/candidature.dto';
@@ -12,7 +23,11 @@ export class CandidaturesController {
 
   @Post('opportunites/:id/candidatures')
   @UseGuards(VerifiedGuard)
-  apply(@Request() req, @Param('id') opportuniteId: string, @Body() dto: ApplyDto) {
+  apply(
+    @Request() req,
+    @Param('id') opportuniteId: string,
+    @Body() dto: ApplyDto,
+  ) {
     return this.candidaturesService.apply(req.user, opportuniteId, dto);
   }
 
@@ -32,7 +47,11 @@ export class CandidaturesController {
   }
 
   @Get('candidatures/me')
-  mine(@Request() req, @Query('page') page?: string, @Query('limit') limit?: string) {
+  mine(
+    @Request() req,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
     return this.candidaturesService.mine(
       req.user,
       page ? parseInt(page) : 1,
@@ -41,7 +60,11 @@ export class CandidaturesController {
   }
 
   @Patch('candidatures/:id/statut')
-  setStatut(@Request() req, @Param('id') id: string, @Body() dto: SetStatutCandidatureDto) {
+  setStatut(
+    @Request() req,
+    @Param('id') id: string,
+    @Body() dto: SetStatutCandidatureDto,
+  ) {
     return this.candidaturesService.setStatut(req.user, id, dto.statut);
   }
 

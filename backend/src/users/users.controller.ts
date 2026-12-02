@@ -112,7 +112,11 @@ export class UsersController {
     @Request() req,
     @Body() dto: RejectVerificationDto,
   ) {
-    return this.usersService.rejectVerification(id, req.user.id, dto.motifRejet);
+    return this.usersService.rejectVerification(
+      id,
+      req.user.id,
+      dto.motifRejet,
+    );
   }
 
   // Bannir un utilisateur (UC-24)
@@ -131,7 +135,11 @@ export class UsersController {
   @Patch('admin/:id/role')
   @UseGuards(RolesGuard)
   @Roles('superadmin')
-  setRole(@Param('id') userId: string, @Request() req, @Body() dto: SetRoleDto) {
+  setRole(
+    @Param('id') userId: string,
+    @Request() req,
+    @Body() dto: SetRoleDto,
+  ) {
     return this.usersService.setRole(userId, dto.role, req.user);
   }
 

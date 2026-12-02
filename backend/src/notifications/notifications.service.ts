@@ -2,7 +2,13 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { FirebaseService } from '../firebase/firebase.service';
 
-export type NotifType = 'opportunite' | 'message' | 'document' | 'mention' | 'systeme' | 'moderation';
+export type NotifType =
+  | 'opportunite'
+  | 'message'
+  | 'document'
+  | 'mention'
+  | 'systeme'
+  | 'moderation';
 
 @Injectable()
 export class NotificationsService {
@@ -15,7 +21,11 @@ export class NotificationsService {
 
   // ---------- Lecture ----------
 
-  async getMyNotifications(userId: string, page: number = 1, limit: number = 20) {
+  async getMyNotifications(
+    userId: string,
+    page: number = 1,
+    limit: number = 20,
+  ) {
     page = Math.max(1, page || 1);
     limit = Math.min(Math.max(1, limit || 20), 100);
     const skip = (page - 1) * limit;
@@ -28,12 +38,20 @@ export class NotificationsService {
         take: limit,
       }),
       this.prisma.notification.count({ where: { utilisateurId: userId } }),
-      this.prisma.notification.count({ where: { utilisateurId: userId, estLue: false } }),
+      this.prisma.notification.count({
+        where: { utilisateurId: userId, estLue: false },
+      }),
     ]);
 
     return {
       data: notifications,
-      meta: { total, nonLues, page, limit, totalPages: Math.ceil(total / limit) },
+      meta: {
+        total,
+        nonLues,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
     };
   }
 
@@ -55,7 +73,13 @@ export class NotificationsService {
     donnees?: Record<string, any>,
   ) {
     const notification = await this.prisma.notification.create({
-      data: { utilisateurId: userId, type, titre, corps, donnees: donnees || {} },
+      data: {
+        utilisateurId: userId,
+        type,
+        titre,
+        corps,
+        donnees: donnees || {},
+      },
     });
     void this.sendPush(userId, titre, corps, donnees);
     return notification;
@@ -74,7 +98,12 @@ export class NotificationsService {
     );
   }
 
-  private async sendPush(userId: string, titre: string, corps: string, donnees?: Record<string, any>) {
+  private async sendPush(
+    userId: string,
+    titre: string,
+    corps: string,
+    donnees?: Record<string, any>,
+  ) {
     try {
       const tokens = await this.prisma.tokenAppareil.findMany({
         where: { utilisateurId: userId, estActif: true },
@@ -86,7 +115,12 @@ export class NotificationsService {
       for (const [k, v] of Object.entries(donnees || {})) data[k] = String(v);
 
       const list = tokens.map((t) => t.token);
-      const res = await this.firebase.sendMulticast({ tokens: list, title: titre, body: corps, data });
+      const res = await this.firebase.sendMulticast({
+        tokens: list,
+        title: titre,
+        body: corps,
+        data,
+      });
 
       // Desactive les appareils refuses par FCM (application desinstallee, token expire)
       const dead: string[] = [];
@@ -124,14 +158,18 @@ export class NotificationsService {
   }
 
   async unregisterDeviceToken(userId: string, token: string) {
-    await this.prisma.tokenAppareil.deleteMany({ where: { token, utilisateurId: userId } });
+    await this.prisma.tokenAppareil.deleteMany({
+      where: { token, utilisateurId: userId },
+    });
     return { message: 'Appareil supprimé' };
   }
 
   // ---------- Mise a jour / suppression ----------
 
   async markAsRead(userId: string, notificationId: string) {
-    const notification = await this.prisma.notification.findUnique({ where: { id: notificationId } });
+    const notification = await this.prisma.notification.findUnique({
+      where: { id: notificationId },
+    });
     if (!notification || notification.utilisateurId !== userId) {
       throw new NotFoundException('Notification introuvable');
     }
@@ -150,7 +188,9 @@ export class NotificationsService {
   }
 
   async deleteNotification(userId: string, notificationId: string) {
-    const notification = await this.prisma.notification.findUnique({ where: { id: notificationId } });
+    const notification = await this.prisma.notification.findUnique({
+      where: { id: notificationId },
+    });
     if (!notification || notification.utilisateurId !== userId) {
       throw new NotFoundException('Notification introuvable');
     }
@@ -158,7 +198,9 @@ export class NotificationsService {
   }
 
   async deleteAllNotifications(userId: string) {
-    await this.prisma.notification.deleteMany({ where: { utilisateurId: userId } });
+    await this.prisma.notification.deleteMany({
+      where: { utilisateurId: userId },
+    });
     return { message: 'Toutes les notifications supprimées' };
   }
 }

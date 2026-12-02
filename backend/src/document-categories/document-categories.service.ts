@@ -37,7 +37,9 @@ export class DocumentCategoriesService {
   }
 
   async createSubcategory(categoryId: string, dto: CreateCategoryDto) {
-    const c = await this.prisma.documentCategory.findUnique({ where: { id: categoryId } });
+    const c = await this.prisma.documentCategory.findUnique({
+      where: { id: categoryId },
+    });
     if (!c) throw new NotFoundException('Catégorie introuvable');
     return this.prisma.documentSubcategory.create({
       data: { categoryId, nom: dto.nom.trim(), description: dto.description },
@@ -45,7 +47,9 @@ export class DocumentCategoriesService {
   }
 
   async updateSubcategory(id: string, dto: UpdateCategoryDto) {
-    const s = await this.prisma.documentSubcategory.findUnique({ where: { id } });
+    const s = await this.prisma.documentSubcategory.findUnique({
+      where: { id },
+    });
     if (!s) throw new NotFoundException('Sous-catégorie introuvable');
     return this.prisma.documentSubcategory.update({
       where: { id },

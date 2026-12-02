@@ -3,7 +3,18 @@ import DOMPurify from 'isomorphic-dompurify';
 
 @Injectable()
 export class SanitizationService {
-  private readonly allowedTags = ['b', 'i', 'em', 'strong', 'p', 'br', 'ul', 'ol', 'li', 'a'];
+  private readonly allowedTags = [
+    'b',
+    'i',
+    'em',
+    'strong',
+    'p',
+    'br',
+    'ul',
+    'ol',
+    'li',
+    'a',
+  ];
   private readonly allowedAttributes = ['href', 'title'];
 
   /**
@@ -11,7 +22,7 @@ export class SanitizationService {
    */
   sanitizeHtml(dirty: string): string {
     if (!dirty) return '';
-    
+
     return DOMPurify.sanitize(dirty, {
       ALLOWED_TAGS: this.allowedTags,
       ALLOWED_ATTR: this.allowedAttributes,
@@ -23,7 +34,7 @@ export class SanitizationService {
    */
   sanitizePlainText(dirty: string): string {
     if (!dirty) return '';
-    
+
     return DOMPurify.sanitize(dirty, {
       ALLOWED_TAGS: [],
       ALLOWED_ATTR: [],
@@ -35,10 +46,10 @@ export class SanitizationService {
    */
   sanitizeObject(obj: Record<string, any>): Record<string, any> {
     const sanitized: Record<string, any> = {};
-    
+
     for (const key of Object.keys(obj)) {
       const value = obj[key];
-      
+
       if (typeof value === 'string') {
         // Sanitize string fields that might contain HTML
         if (this.isHtmlField(key)) {
@@ -48,12 +59,12 @@ export class SanitizationService {
         }
       } else if (typeof value === 'object' && value !== null) {
         if (Array.isArray(value)) {
-          sanitized[key] = value.map(item => 
-            typeof item === 'string' 
+          sanitized[key] = value.map((item) =>
+            typeof item === 'string'
               ? this.sanitizePlainText(item)
               : typeof item === 'object' && item !== null
                 ? this.sanitizeObject(item)
-                : item
+                : item,
           );
         } else {
           sanitized[key] = this.sanitizeObject(value);
@@ -62,14 +73,12 @@ export class SanitizationService {
         sanitized[key] = value;
       }
     }
-    
+
     return sanitized;
   }
 
   private isHtmlField(fieldName: string): boolean {
     const htmlFields = ['contenu', 'description', 'content', 'body', 'message'];
-    return htmlFields.some(field => 
-      fieldName.toLowerCase().includes(field)
-    );
+    return htmlFields.some((field) => fieldName.toLowerCase().includes(field));
   }
 }

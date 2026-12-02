@@ -8,7 +8,9 @@ export class ListeEtudiantsService {
   constructor(private prisma: PrismaService) {}
 
   async importer(adminId: string, universiteId: string, rows: ListeRowDto[]) {
-    const uni = await this.prisma.universite.findUnique({ where: { id: universiteId } });
+    const uni = await this.prisma.universite.findUnique({
+      where: { id: universiteId },
+    });
     if (!uni) throw new NotFoundException('Université introuvable');
 
     // Un seul enregistrement par numero de carte (le dernier gagne)
@@ -24,8 +26,15 @@ export class ListeEtudiantsService {
       await this.prisma.$transaction(
         chunk.map(([num, r]) =>
           this.prisma.listeEtudiant.upsert({
-            where: { universiteId_numeroCarte: { universiteId, numeroCarte: num } },
-            update: { nom: r.nom.trim(), prenom: r.prenom.trim(), filiere: r.filiere, niveau: r.niveau },
+            where: {
+              universiteId_numeroCarte: { universiteId, numeroCarte: num },
+            },
+            update: {
+              nom: r.nom.trim(),
+              prenom: r.prenom.trim(),
+              filiere: r.filiere,
+              niveau: r.niveau,
+            },
             create: {
               universiteId,
               numeroCarte: num,
@@ -49,11 +58,17 @@ export class ListeEtudiantsService {
       },
     });
 
-    return { recus: rows.length, importes: entries.length, ignores: rows.length - entries.length };
+    return {
+      recus: rows.length,
+      importes: entries.length,
+      ignores: rows.length - entries.length,
+    };
   }
 
   async compter(universiteId: string) {
-    const total = await this.prisma.listeEtudiant.count({ where: { universiteId } });
+    const total = await this.prisma.listeEtudiant.count({
+      where: { universiteId },
+    });
     return { universiteId, total };
   }
 }

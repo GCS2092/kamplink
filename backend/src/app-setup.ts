@@ -1,4 +1,8 @@
-import { INestApplication, ValidationPipe, VersioningType } from '@nestjs/common';
+import {
+  INestApplication,
+  ValidationPipe,
+  VersioningType,
+} from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -11,16 +15,24 @@ export function configureApplication(app: INestApplication) {
   // Derriere un reverse proxy (Render, Railway, Nginx...), definir TRUST_PROXY=1 dans .env
   // pour que req.ip soit la vraie IP du client (sinon toutes les requetes partagent l'IP du proxy)
   if (process.env.TRUST_PROXY) {
-    app.getHttpAdapter().getInstance().set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
+    app
+      .getHttpAdapter()
+      .getInstance()
+      .set(
+        'trust proxy',
+        Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY,
+      );
   }
 
   // ─────────────────────────────────────────
   // SÉCURITÉ
   // ─────────────────────────────────────────
-  app.use(helmet({
-    contentSecurityPolicy: false,
-    crossOriginEmbedderPolicy: false,
-  }));
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+      crossOriginEmbedderPolicy: false,
+    }),
+  );
 
   // CORS configuré pour le frontend
   app.enableCors({
@@ -73,7 +85,10 @@ export function configureApplication(app: INestApplication) {
   // Desactivee en production : evite d'exposer la surface complete de
   // l'API publiquement. Definir ENABLE_SWAGGER=1 pour la forcer.
   // ─────────────────────────────────────────
-  if (process.env.NODE_ENV === 'production' && process.env.ENABLE_SWAGGER !== '1') {
+  if (
+    process.env.NODE_ENV === 'production' &&
+    process.env.ENABLE_SWAGGER !== '1'
+  ) {
     return;
   }
 

@@ -125,7 +125,9 @@ export class UsersService {
         where: { id: dto.filiereId, universiteId: dto.universiteId },
       });
       if (!filiere) {
-        throw new BadRequestException('Filière incompatible avec cette université');
+        throw new BadRequestException(
+          'Filière incompatible avec cette université',
+        );
       }
     }
 
@@ -156,20 +158,31 @@ export class UsersService {
   // Soumet une demande de vérification (UC-03): photo + numéro de carte
   async submitVerification(userId: string, dto: SubmitVerificationDto) {
     const numeroCarte = normaliserCarte(dto.numeroCarte);
-    if (numeroCarte.length < 4) throw new BadRequestException('Numéro de carte invalide');
+    if (numeroCarte.length < 4)
+      throw new BadRequestException('Numéro de carte invalide');
 
-    const profil = await this.prisma.profil.findUnique({ where: { utilisateurId: userId } });
+    const profil = await this.prisma.profil.findUnique({
+      where: { utilisateurId: userId },
+    });
     if (!profil) {
-      throw new BadRequestException('Complétez votre profil avant de soumettre votre carte');
+      throw new BadRequestException(
+        'Complétez votre profil avant de soumettre votre carte',
+      );
     }
 
-    const existing = await this.prisma.verification.findUnique({ where: { utilisateurId: userId } });
-    if (existing?.statut === 'verified') throw new ConflictException('Compte déjà vérifié');
-    if (existing?.statut === 'pending') throw new ConflictException('Une demande est déjà en attente');
+    const existing = await this.prisma.verification.findUnique({
+      where: { utilisateurId: userId },
+    });
+    if (existing?.statut === 'verified')
+      throw new ConflictException('Compte déjà vérifié');
+    if (existing?.statut === 'pending')
+      throw new ConflictException('Une demande est déjà en attente');
 
     // La photo doit avoir ete televersee par cet utilisateur
     if (!this.uploads.ownsCarte(userId, dto.photoCarteUrl)) {
-      throw new BadRequestException("Photo de carte introuvable : téléversez-la d'abord");
+      throw new BadRequestException(
+        "Photo de carte introuvable : téléversez-la d'abord",
+      );
     }
 
     // Une carte = un compte
@@ -179,19 +192,30 @@ export class UsersService {
         select: { id: true },
       }),
       this.prisma.verification.findFirst({
-        where: { numeroCarte, statut: 'pending', utilisateurId: { not: userId } },
+        where: {
+          numeroCarte,
+          statut: 'pending',
+          utilisateurId: { not: userId },
+        },
         select: { id: true },
       }),
     ]);
     if (pris || enAttente) {
-      throw new ConflictException('Ce numéro de carte est déjà utilisé par un autre compte');
+      throw new ConflictException(
+        'Ce numéro de carte est déjà utilisé par un autre compte',
+      );
     }
 
     // Correspondance avec la liste officielle de l'université (information pour l'admin)
     let correspondanceListe = false;
     if (profil.universiteId) {
       const entree = await this.prisma.listeEtudiant.findUnique({
-        where: { universiteId_numeroCarte: { universiteId: profil.universiteId, numeroCarte } },
+        where: {
+          universiteId_numeroCarte: {
+            universiteId: profil.universiteId,
+            numeroCarte,
+          },
+        },
       });
       if (entree) {
         correspondanceListe =
@@ -211,11 +235,20 @@ export class UsersService {
       motifRejet: null,
     };
     const verification = existing
-      ? await this.prisma.verification.update({ where: { utilisateurId: userId }, data })
-      : await this.prisma.verification.create({ data: { utilisateurId: userId, ...data } });
+      ? await this.prisma.verification.update({
+          where: { utilisateurId: userId },
+          data,
+        })
+      : await this.prisma.verification.create({
+          data: { utilisateurId: userId, ...data },
+        });
 
     // Le resultat de la correspondance n'est pas renvoye a l'etudiant
-    return { id: verification.id, statut: verification.statut, soumisLe: verification.soumisLe };
+    return {
+      id: verification.id,
+      statut: verification.statut,
+      soumisLe: verification.soumisLe,
+    };
   }
   // Récupère le statut de vérification de l'utilisateur connecté
   async getVerificationStatus(userId: string) {
@@ -295,9 +328,12 @@ export class UsersService {
 
   // Approuve une vérification
   async approveVerification(verificationId: string, adminId: string) {
-    const verif = await this.prisma.verification.findUnique({ where: { id: verificationId } });
+    const verif = await this.prisma.verification.findUnique({
+      where: { id: verificationId },
+    });
     if (!verif) throw new NotFoundException('Vérification introuvable');
-    if (verif.statut !== 'pending') throw new ConflictException('Demande déjà traitée');
+    if (verif.statut !== 'pending')
+      throw new ConflictException('Demande déjà traitée');
 
     // Verification, profil, numero de carte (unique) et audit dans une seule transaction
     const ops: any[] = [
@@ -343,10 +379,17 @@ export class UsersService {
     return updated;
   }
   // Rejette une verification avec motif
-  async rejectVerification(verificationId: string, adminId: string, motifRejet: string) {
-    const verif = await this.prisma.verification.findUnique({ where: { id: verificationId } });
+  async rejectVerification(
+    verificationId: string,
+    adminId: string,
+    motifRejet: string,
+  ) {
+    const verif = await this.prisma.verification.findUnique({
+      where: { id: verificationId },
+    });
     if (!verif) throw new NotFoundException('Vérification introuvable');
-    if (verif.statut !== 'pending') throw new ConflictException('Demande déjà traitée');
+    if (verif.statut !== 'pending')
+      throw new ConflictException('Demande déjà traitée');
 
     const [updated] = await this.prisma.$transaction([
       this.prisma.verification.update({
@@ -384,30 +427,74 @@ export class UsersService {
   // ADMIN - Suspendre / Bannir un compte  // UC-24
   // ─────────────────────────────────────────
 
-  private readonly ROLE_RANK: Record<string, number> = { student: 0, company: 0, delegate: 1, content_admin: 1, admin: 2, superadmin: 3 };
+  private readonly ROLE_RANK: Record<string, number> = {
+    student: 0,
+    company: 0,
+    delegate: 1,
+    content_admin: 1,
+    admin: 2,
+    superadmin: 3,
+  };
 
   // Un moderateur ne peut agir ni sur lui-meme ni sur un utilisateur de rang egal ou superieur
-  private async assertCanModerate(targetId: string, actor: { id: string; role: string }) {
-    if (targetId === actor.id) throw new BadRequestException('Action impossible sur votre propre compte');
-    const target = await this.prisma.utilisateur.findUnique({ where: { id: targetId }, select: { role: true } });
+  private async assertCanModerate(
+    targetId: string,
+    actor: { id: string; role: string },
+  ) {
+    if (targetId === actor.id)
+      throw new BadRequestException(
+        'Action impossible sur votre propre compte',
+      );
+    const target = await this.prisma.utilisateur.findUnique({
+      where: { id: targetId },
+      select: { role: true },
+    });
     if (!target) throw new NotFoundException('Utilisateur introuvable');
-    if (actor.role !== 'superadmin' && this.ROLE_RANK[target.role] >= this.ROLE_RANK[actor.role]) {
-      throw new ForbiddenException('Permissions insuffisantes sur cet utilisateur');
+    if (
+      actor.role !== 'superadmin' &&
+      this.ROLE_RANK[target.role] >= this.ROLE_RANK[actor.role]
+    ) {
+      throw new ForbiddenException(
+        'Permissions insuffisantes sur cet utilisateur',
+      );
     }
   }
 
-  async setRole(targetId: string, role: string, actor: { id: string; role: string }) {
-    if (targetId === actor.id) throw new BadRequestException('Vous ne pouvez pas modifier votre propre rôle');
-    const target = await this.prisma.utilisateur.findUnique({ where: { id: targetId }, select: { id: true } });
+  async setRole(
+    targetId: string,
+    role: string,
+    actor: { id: string; role: string },
+  ) {
+    if (targetId === actor.id)
+      throw new BadRequestException(
+        'Vous ne pouvez pas modifier votre propre rôle',
+      );
+    const target = await this.prisma.utilisateur.findUnique({
+      where: { id: targetId },
+      select: { id: true },
+    });
     if (!target) throw new NotFoundException('Utilisateur introuvable');
-    const updated = await this.prisma.utilisateur.update({ where: { id: targetId }, data: { role: role as any } });
+    const updated = await this.prisma.utilisateur.update({
+      where: { id: targetId },
+      data: { role: role as any },
+    });
     await this.prisma.auditLog.create({
-      data: { utilisateurId: actor.id, action: 'SET_ROLE', ressource: 'utilisateur', ressourceId: targetId, metadata: { role } },
+      data: {
+        utilisateurId: actor.id,
+        action: 'SET_ROLE',
+        ressource: 'utilisateur',
+        ressourceId: targetId,
+        metadata: { role },
+      },
     });
     return updated;
   }
 
-  async banUser(userId: string, actor: { id: string; role: string }, raison: string) {
+  async banUser(
+    userId: string,
+    actor: { id: string; role: string },
+    raison: string,
+  ) {
     const adminId = actor.id;
     await this.assertCanModerate(userId, actor);
     const updated = await this.prisma.utilisateur.update({

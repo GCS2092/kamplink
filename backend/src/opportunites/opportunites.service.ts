@@ -41,7 +41,8 @@ export class OpportunitesService {
     };
 
     if (filters?.typeOffre) where.typeOffre = filters.typeOffre;
-    if (filters?.domaine) where.domaine = { contains: filters.domaine, mode: 'insensitive' };
+    if (filters?.domaine)
+      where.domaine = { contains: filters.domaine, mode: 'insensitive' };
     if (filters?.niveauRequis) where.niveauRequis = filters.niveauRequis;
     if (filters?.estExpiree === false) where.estExpiree = false;
 
@@ -112,7 +113,8 @@ export class OpportunitesService {
       throw new NotFoundException('Opportunité introuvable');
     }
 
-    if (opportunite.estMasque) throw new NotFoundException('Opportunité introuvable');
+    if (opportunite.estMasque)
+      throw new NotFoundException('Opportunité introuvable');
 
     // Incrémenter les vues (uniquement sur lecture publique, pas après create/update)
     if (countView) {
@@ -125,8 +127,13 @@ export class OpportunitesService {
     return opportunite;
   }
 
-  async searchOpportunites(query: string, page: number = 1, limit: number = 20) {
-    if (!query || !query.trim()) throw new BadRequestException('Paramètre q requis');
+  async searchOpportunites(
+    query: string,
+    page: number = 1,
+    limit: number = 20,
+  ) {
+    if (!query || !query.trim())
+      throw new BadRequestException('Paramètre q requis');
     page = Math.max(1, page || 1);
     limit = Math.min(Math.max(1, limit || 20), 100);
     const skip = (page - 1) * limit;
@@ -181,7 +188,11 @@ export class OpportunitesService {
   // MES OPPORTUNITÉS (créées par l'utilisateur)
   // ─────────────────────────────────────────
 
-  async getMyOpportunites(userId: string, page: number = 1, limit: number = 20) {
+  async getMyOpportunites(
+    userId: string,
+    page: number = 1,
+    limit: number = 20,
+  ) {
     page = Math.max(1, page || 1);
     limit = Math.min(Math.max(1, limit || 20), 100);
     const skip = (page - 1) * limit;
@@ -279,7 +290,11 @@ export class OpportunitesService {
     return this.getOpportuniteById(opportunite.id, false);
   }
 
-  async updateOpportunite(userId: string, opportuniteId: string, dto: UpdateOpportuniteDto) {
+  async updateOpportunite(
+    userId: string,
+    opportuniteId: string,
+    dto: UpdateOpportuniteDto,
+  ) {
     const opportunite = await this.prisma.opportunite.findUnique({
       where: { id: opportuniteId },
     });
@@ -289,7 +304,9 @@ export class OpportunitesService {
     }
 
     if (opportunite.auteurId !== userId) {
-      throw new ForbiddenException('Vous ne pouvez modifier que vos propres opportunités');
+      throw new ForbiddenException(
+        'Vous ne pouvez modifier que vos propres opportunités',
+      );
     }
 
     // Mise à jour + remplacement des tags dans la même transaction
@@ -304,7 +321,9 @@ export class OpportunitesService {
           ...(dto.domaine !== undefined && { domaine: dto.domaine }),
           ...(dto.niveauRequis && { niveauRequis: dto.niveauRequis }),
           ...(dto.dateLimite && { dateLimite: new Date(dto.dateLimite) }),
-          ...(dto.localisation !== undefined && { localisation: dto.localisation }),
+          ...(dto.localisation !== undefined && {
+            localisation: dto.localisation,
+          }),
           ...(dto.urlExterne !== undefined && { urlExterne: dto.urlExterne }),
           ...(dto.estActive !== undefined && { estActive: dto.estActive }),
         },
@@ -342,7 +361,9 @@ export class OpportunitesService {
     }
 
     if (opportunite.auteurId !== userId) {
-      throw new ForbiddenException('Vous ne pouvez supprimer que vos propres opportunités');
+      throw new ForbiddenException(
+        'Vous ne pouvez supprimer que vos propres opportunités',
+      );
     }
 
     // Soft delete

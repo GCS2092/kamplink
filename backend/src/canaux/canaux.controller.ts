@@ -63,11 +63,20 @@ export class CanauxController {
     @Param('userId') userId: string,
     @Body() dto: SetCanalMemberRoleDto,
   ) {
-    return this.canauxService.setMemberRole(req.user, canalId, userId, dto.role);
+    return this.canauxService.setMemberRole(
+      req.user,
+      canalId,
+      userId,
+      dto.role,
+    );
   }
 
   @Patch(':id')
-  updateCanal(@Request() req, @Param('id') canalId: string, @Body() dto: UpdateCanalDto) {
+  updateCanal(
+    @Request() req,
+    @Param('id') canalId: string,
+    @Body() dto: UpdateCanalDto,
+  ) {
     return this.canauxService.updateCanal(req.user, canalId, dto);
   }
 

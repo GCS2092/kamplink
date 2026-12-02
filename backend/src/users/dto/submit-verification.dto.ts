@@ -4,7 +4,8 @@ export class SubmitVerificationDto {
   // Reference rendue par POST /uploads/carte (pas d'URL libre)
   @IsString()
   @Matches(/^private:cartes\/[0-9a-f-]{36}_[0-9a-f-]{36}\.(jpg|png|webp)$/, {
-    message: "Photo de carte invalide : téléversez-la d'abord via POST /uploads/carte",
+    message:
+      "Photo de carte invalide : téléversez-la d'abord via POST /uploads/carte",
   })
   photoCarteUrl!: string;
 

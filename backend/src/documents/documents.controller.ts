@@ -52,7 +52,11 @@ export class DocumentsController {
   }
 
   @Get('user/me')
-  getMyDocuments(@Request() req, @Query('page') page?: string, @Query('limit') limit?: string) {
+  getMyDocuments(
+    @Request() req,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
     return this.documentsService.getDocumentsByUser(
       req.user.id,
       page ? parseInt(page) : 1,
@@ -79,7 +83,11 @@ export class DocumentsController {
   @Post('upload')
   @UseGuards(VerifiedGuard)
   @Throttle({ ttl: 60, limit: 20, blockDuration: 300 })
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 25 * 1024 * 1024, files: 1 } }))
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 25 * 1024 * 1024, files: 1 },
+    }),
+  )
   upload(@Request() req, @UploadedFile() file: any) {
     return this.documentsService.televerser(req.user, file);
   }
@@ -110,13 +118,25 @@ export class DocumentsController {
   }
 
   @Patch(':id/deplacer')
-  deplacer(@Request() req, @Param('id') documentId: string, @Body() dto: MoveDocumentDto) {
-    return this.documentsService.deplacerDocument(req.user, documentId, dto.dossierId);
+  deplacer(
+    @Request() req,
+    @Param('id') documentId: string,
+    @Body() dto: MoveDocumentDto,
+  ) {
+    return this.documentsService.deplacerDocument(
+      req.user,
+      documentId,
+      dto.dossierId,
+    );
   }
 
   // Renommer (titre), decrire, rendre prive
   @Patch(':id')
-  updateDocument(@Param('id') documentId: string, @Request() req, @Body() dto: UpdateDocumentDto) {
+  updateDocument(
+    @Param('id') documentId: string,
+    @Request() req,
+    @Body() dto: UpdateDocumentDto,
+  ) {
     return this.documentsService.updateDocument(req.user.id, documentId, dto);
   }
 

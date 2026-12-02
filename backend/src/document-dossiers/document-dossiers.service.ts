@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CanalAccessService } from '../common/services/canal-access.service';
 import { classerType, LIBELLES_TYPE } from '../documents/document-classifier';
@@ -15,9 +20,13 @@ export class DocumentDossiersService {
   ) {}
 
   // Dossier de canal: moderateurs du canal. Dossier personnel: son proprietaire.
-  private async assertManage(user: Actor, d: { canalId: string | null; proprietaireId: string }) {
+  private async assertManage(
+    user: Actor,
+    d: { canalId: string | null; proprietaireId: string },
+  ) {
     if (d.canalId) await this.canalAccess.assertCanModerate(user, d.canalId);
-    else if (d.proprietaireId !== user.id) throw new NotFoundException('Dossier introuvable');
+    else if (d.proprietaireId !== user.id)
+      throw new NotFoundException('Dossier introuvable');
   }
 
   // Nombre de niveaux de l'arbre jusqu'a ce dossier (un dossier a la racine = 1)
@@ -25,7 +34,10 @@ export class DocumentDossiersService {
     let depth = 0;
     let cur = id;
     while (cur && depth < 10) {
-      const p = await this.prisma.documentDossier.findUnique({ where: { id: cur }, select: { parentId: true } });
+      const p = await this.prisma.documentDossier.findUnique({
+        where: { id: cur },
+        select: { parentId: true },
+      });
       if (!p) break;
       depth++;
       cur = p.parentId;
@@ -35,11 +47,15 @@ export class DocumentDossiersService {
 
   async list(user: Actor, canalId?: string) {
     if (canalId) await this.canalAccess.assertCanAccess(user, canalId);
-    const where = canalId ? { canalId } : { canalId: null, proprietaireId: user.id };
+    const where = canalId
+      ? { canalId }
+      : { canalId: null, proprietaireId: user.id };
     return this.prisma.documentDossier.findMany({
       where,
       orderBy: { nom: 'asc' },
-      include: { _count: { select: { documents: { where: { deletedAt: null } } } } },
+      include: {
+        _count: { select: { documents: { where: { deletedAt: null } } } },
+      },
     });
   }
 
@@ -49,15 +65,21 @@ export class DocumentDossiersService {
     let canalId: string | null = dto.canalId ?? null;
 
     if (dto.parentId) {
-      const parent = await this.prisma.documentDossier.findUnique({ where: { id: dto.parentId } });
+      const parent = await this.prisma.documentDossier.findUnique({
+        where: { id: dto.parentId },
+      });
       if (!parent) throw new NotFoundException('Dossier parent introuvable');
       if (dto.canalId && dto.canalId !== parent.canalId) {
-        throw new BadRequestException('Le dossier parent appartient à un autre espace');
+        throw new BadRequestException(
+          'Le dossier parent appartient à un autre espace',
+        );
       }
       canalId = parent.canalId;
       await this.assertManage(user, parent);
       if ((await this.depthOf(parent.id)) >= MAX_DEPTH) {
-        throw new BadRequestException(`Profondeur maximale atteinte (${MAX_DEPTH} niveaux)`);
+        throw new BadRequestException(
+          `Profondeur maximale atteinte (${MAX_DEPTH} niveaux)`,
+        );
       }
     } else if (canalId) {
       await this.canalAccess.assertCanModerate(user, canalId);
@@ -71,10 +93,16 @@ export class DocumentDossiersService {
         ...(canalId ? {} : { proprietaireId: user.id }),
       },
     });
-    if (doublon) throw new ConflictException('Un dossier de ce nom existe déjà ici');
+    if (doublon)
+      throw new ConflictException('Un dossier de ce nom existe déjà ici');
 
     return this.prisma.documentDossier.create({
-      data: { nom, parentId: dto.parentId ?? null, canalId, proprietaireId: user.id },
+      data: {
+        nom,
+        parentId: dto.parentId ?? null,
+        canalId,
+        proprietaireId: user.id,
+      },
     });
   }
 
@@ -94,27 +122,43 @@ export class DocumentDossiersService {
       if (dto.parentId === null) {
         data.parentId = null;
       } else {
-        if (dto.parentId === id) throw new BadRequestException('Un dossier ne peut pas être son propre parent');
-        const parent = await this.prisma.documentDossier.findUnique({ where: { id: dto.parentId } });
-        if (!parent || parent.canalId !== d.canalId || (!d.canalId && parent.proprietaireId !== user.id)) {
+        if (dto.parentId === id)
+          throw new BadRequestException(
+            'Un dossier ne peut pas être son propre parent',
+          );
+        const parent = await this.prisma.documentDossier.findUnique({
+          where: { id: dto.parentId },
+        });
+        if (
+          !parent ||
+          parent.canalId !== d.canalId ||
+          (!d.canalId && parent.proprietaireId !== user.id)
+        ) {
           throw new NotFoundException('Dossier parent introuvable');
         }
         // Anti-cycle: un dossier ne peut pas aller dans l'un de ses descendants
         let cur: string | null = parent.parentId;
         for (let i = 0; cur && i < 10; i++) {
-          if (cur === id) throw new BadRequestException('Déplacement impossible : cycle');
-          const up = await this.prisma.documentDossier.findUnique({ where: { id: cur }, select: { parentId: true } });
+          if (cur === id)
+            throw new BadRequestException('Déplacement impossible : cycle');
+          const up = await this.prisma.documentDossier.findUnique({
+            where: { id: cur },
+            select: { parentId: true },
+          });
           cur = up?.parentId ?? null;
         }
         if ((await this.depthOf(parent.id)) >= MAX_DEPTH) {
-          throw new BadRequestException(`Profondeur maximale atteinte (${MAX_DEPTH} niveaux)`);
+          throw new BadRequestException(
+            `Profondeur maximale atteinte (${MAX_DEPTH} niveaux)`,
+          );
         }
         data.parentId = dto.parentId;
       }
     }
 
     const nomFinal = data.nom ?? d.nom;
-    const parentFinal = data.parentId !== undefined ? data.parentId : d.parentId;
+    const parentFinal =
+      data.parentId !== undefined ? data.parentId : d.parentId;
     const doublon = await this.prisma.documentDossier.findFirst({
       where: {
         id: { not: id },
@@ -124,7 +168,8 @@ export class DocumentDossiersService {
         ...(d.canalId ? {} : { proprietaireId: user.id }),
       },
     });
-    if (doublon) throw new ConflictException('Un dossier de ce nom existe déjà ici');
+    if (doublon)
+      throw new ConflictException('Un dossier de ce nom existe déjà ici');
 
     return this.prisma.documentDossier.update({ where: { id }, data });
   }
@@ -136,15 +181,24 @@ export class DocumentDossiersService {
     await this.assertManage(user, d);
 
     await this.prisma.$transaction([
-      this.prisma.document.updateMany({ where: { dossierId: id }, data: { dossierId: d.parentId } }),
-      this.prisma.documentDossier.updateMany({ where: { parentId: id }, data: { parentId: d.parentId } }),
+      this.prisma.document.updateMany({
+        where: { dossierId: id },
+        data: { dossierId: d.parentId },
+      }),
+      this.prisma.documentDossier.updateMany({
+        where: { parentId: id },
+        data: { parentId: d.parentId },
+      }),
       this.prisma.documentDossier.delete({ where: { id } }),
     ]);
     return { message: 'Dossier supprimé, son contenu a été conservé' };
   }
 
   // Dossier racine nomme d'apres le type (Cours, Examens, ...), cree s'il n'existe pas
-  async ensureTypeFolder(scope: { canalId: string | null; userId: string }, type: string): Promise<string> {
+  async ensureTypeFolder(
+    scope: { canalId: string | null; userId: string },
+    type: string,
+  ): Promise<string> {
     const nom = LIBELLES_TYPE[type] ?? LIBELLES_TYPE.autre;
     const where: any = { nom, parentId: null, canalId: scope.canalId };
     if (!scope.canalId) where.proprietaireId = scope.userId;
@@ -174,13 +228,17 @@ export class DocumentDossiersService {
 
     const parType = new Map<string, string[]>();
     for (const doc of docs) {
-      const type = doc.typeFichier !== 'autre' ? doc.typeFichier : classerType(doc.titre);
+      const type =
+        doc.typeFichier !== 'autre' ? doc.typeFichier : classerType(doc.titre);
       parType.set(type, [...(parType.get(type) ?? []), doc.id]);
     }
 
     let deplaces = 0;
     for (const [type, ids] of parType) {
-      const dossierId = await this.ensureTypeFolder({ canalId: canalId ?? null, userId: user.id }, type);
+      const dossierId = await this.ensureTypeFolder(
+        { canalId: canalId ?? null, userId: user.id },
+        type,
+      );
       const r = await this.prisma.document.updateMany({
         where: { id: { in: ids } },
         data: { dossierId, typeFichier: type as any },

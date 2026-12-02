@@ -20,10 +20,19 @@ export function normaliser(s: string): string {
 
 // Regles sur le nom: la premiere qui correspond l'emporte
 const REGLES: [TypeFichier, RegExp][] = [
-  ['exam', /\b(exam|examen|examens|partiel|rattrapage|ds|devoir surveille|controle|epreuve|annale|annales)\b/],
-  ['exercice', /\b(td|tp|exercice|exercices|exo|exos|serie|series|correction|corrige|corriges)\b/],
+  [
+    'exam',
+    /\b(exam|examen|examens|partiel|rattrapage|ds|devoir surveille|controle|epreuve|annale|annales)\b/,
+  ],
+  [
+    'exercice',
+    /\b(td|tp|exercice|exercices|exo|exos|serie|series|correction|corrige|corriges)\b/,
+  ],
   ['resume', /\b(resume|resumes|fiche|fiches|synthese|memo|formulaire)\b/],
-  ['cours', /\b(cours|chapitre|chap|cm|polycopie|poly|support|slides|presentation)\b/],
+  [
+    'cours',
+    /\b(cours|chapitre|chap|cm|polycopie|poly|support|slides|presentation)\b/,
+  ],
 ];
 
 export function classerType(nom: string): TypeFichier {
@@ -33,15 +42,26 @@ export function classerType(nom: string): TypeFichier {
 }
 
 export function suggererTitre(nomOriginal: string): string {
-  const base = (nomOriginal || '').replace(/\.[A-Za-z0-9]{2,5}$/, '').replace(/[_\-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const base = (nomOriginal || '')
+    .replace(/\.[A-Za-z0-9]{2,5}$/, '')
+    .replace(/[_\-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!base) return 'Document';
   return (base.charAt(0).toUpperCase() + base.slice(1)).slice(0, 150);
 }
 
-type Cat = { id: string; nom: string; subcategories: { id: string; nom: string }[] };
+type Cat = {
+  id: string;
+  nom: string;
+  subcategories: { id: string; nom: string }[];
+};
 
 // Retrouve une categorie ou sous-categorie dont le nom apparait dans le nom du fichier
-export function suggererCategorie(nom: string, categories: Cat[]): { categoryId?: string; subcategoryId?: string } {
+export function suggererCategorie(
+  nom: string,
+  categories: Cat[],
+): { categoryId?: string; subcategoryId?: string } {
   const n = ` ${normaliser(nom)} `;
   const contient = (x: string) => {
     const c = normaliser(x);
@@ -49,7 +69,8 @@ export function suggererCategorie(nom: string, categories: Cat[]): { categoryId?
   };
   for (const cat of categories) {
     for (const sub of cat.subcategories) {
-      if (contient(sub.nom)) return { categoryId: cat.id, subcategoryId: sub.id };
+      if (contient(sub.nom))
+        return { categoryId: cat.id, subcategoryId: sub.id };
     }
   }
   for (const cat of categories) {

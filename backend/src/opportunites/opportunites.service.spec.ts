@@ -38,10 +38,16 @@ const dtoCreate: any = {
 describe('OpportunitesService.searchOpportunites', () => {
   it('rejette une recherche sans query', async () => {
     const { svc } = setup();
-    await expect(svc.searchOpportunites('', 1, 20)).rejects.toThrow(BadRequestException);
-    await expect(svc.searchOpportunites('   ', 1, 20)).rejects.toThrow(BadRequestException);
+    await expect(svc.searchOpportunites('', 1, 20)).rejects.toThrow(
+      BadRequestException,
+    );
+    await expect(svc.searchOpportunites('   ', 1, 20)).rejects.toThrow(
+      BadRequestException,
+    );
     // @ts-expect-error query absente
-    await expect(svc.searchOpportunites(undefined, 1, 20)).rejects.toThrow(BadRequestException);
+    await expect(svc.searchOpportunites(undefined, 1, 20)).rejects.toThrow(
+      BadRequestException,
+    );
   });
 
   it('cherche sur titre, description et entreprise avec la query trimée', async () => {
@@ -91,11 +97,21 @@ describe('OpportunitesService.getOpportuniteById', () => {
 
   it('introuvable si supprimee ou masquee', async () => {
     const { svc, prisma } = setup();
-    prisma.opportunite.findUnique.mockResolvedValue({ ...base, deletedAt: new Date() });
-    await expect(svc.getOpportuniteById('o1')).rejects.toThrow(NotFoundException);
+    prisma.opportunite.findUnique.mockResolvedValue({
+      ...base,
+      deletedAt: new Date(),
+    });
+    await expect(svc.getOpportuniteById('o1')).rejects.toThrow(
+      NotFoundException,
+    );
 
-    prisma.opportunite.findUnique.mockResolvedValue({ ...base, estMasque: true });
-    await expect(svc.getOpportuniteById('o1')).rejects.toThrow(NotFoundException);
+    prisma.opportunite.findUnique.mockResolvedValue({
+      ...base,
+      estMasque: true,
+    });
+    await expect(svc.getOpportuniteById('o1')).rejects.toThrow(
+      NotFoundException,
+    );
   });
 });
 
@@ -142,8 +158,13 @@ describe('OpportunitesService.updateOpportunite', () => {
 
   it('interdit de modifier la opportunite d un autre', async () => {
     const { svc, prisma } = setup();
-    prisma.opportunite.findUnique.mockResolvedValue({ ...existing, auteurId: 'u2' });
-    await expect(svc.updateOpportunite('u1', 'o1', {})).rejects.toThrow(ForbiddenException);
+    prisma.opportunite.findUnique.mockResolvedValue({
+      ...existing,
+      auteurId: 'u2',
+    });
+    await expect(svc.updateOpportunite('u1', 'o1', {})).rejects.toThrow(
+      ForbiddenException,
+    );
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
@@ -153,12 +174,19 @@ describe('OpportunitesService.updateOpportunite', () => {
     prisma.opportunite.update.mockResolvedValue({ id: 'o1' });
     prisma.opportunite.findUnique
       .mockResolvedValueOnce(existing) // check auteur
-      .mockResolvedValue({ id: 'o1', deletedAt: null, estMasque: false, auteurId: 'u1' }); // getById
+      .mockResolvedValue({
+        id: 'o1',
+        deletedAt: null,
+        estMasque: false,
+        auteurId: 'u1',
+      }); // getById
 
     await svc.updateOpportunite('u1', 'o1', { tags: ['data'] });
 
     expect(prisma.$transaction).toHaveBeenCalled();
-    expect(prisma.opportuniteTag.deleteMany).toHaveBeenCalledWith({ where: { opportuniteId: 'o1' } });
+    expect(prisma.opportuniteTag.deleteMany).toHaveBeenCalledWith({
+      where: { opportuniteId: 'o1' },
+    });
     expect(prisma.opportuniteTag.create).toHaveBeenCalledWith({
       data: { opportuniteId: 'o1', tag: 'data' },
     });
@@ -168,10 +196,20 @@ describe('OpportunitesService.updateOpportunite', () => {
 describe('OpportunitesService.deleteOpportunite', () => {
   it('soft delete uniquement par l auteur', async () => {
     const { svc, prisma } = setup();
-    prisma.opportunite.findUnique.mockResolvedValue({ id: 'o1', auteurId: 'u2', deletedAt: null });
-    await expect(svc.deleteOpportunite('u1', 'o1')).rejects.toThrow(ForbiddenException);
+    prisma.opportunite.findUnique.mockResolvedValue({
+      id: 'o1',
+      auteurId: 'u2',
+      deletedAt: null,
+    });
+    await expect(svc.deleteOpportunite('u1', 'o1')).rejects.toThrow(
+      ForbiddenException,
+    );
 
-    prisma.opportunite.findUnique.mockResolvedValue({ id: 'o1', auteurId: 'u1', deletedAt: null });
+    prisma.opportunite.findUnique.mockResolvedValue({
+      id: 'o1',
+      auteurId: 'u1',
+      deletedAt: null,
+    });
     prisma.opportunite.update.mockResolvedValue({});
     await svc.deleteOpportunite('u1', 'o1');
     expect(prisma.opportunite.update).toHaveBeenCalledWith(

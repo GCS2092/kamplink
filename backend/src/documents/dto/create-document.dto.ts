@@ -33,9 +33,13 @@ export class CreateDocumentDto {
 
   // Reference rendue par POST /documents/upload (pas d'URL libre)
   @IsString()
-  @Matches(/^private:documents\/[0-9a-f-]{36}_[0-9a-f-]{36}\.(pdf|docx|pptx|xlsx|doc|ppt|xls|txt|jpg|png|webp)$/, {
-    message: "Fichier invalide : téléversez-le d'abord via POST /documents/upload",
-  })
+  @Matches(
+    /^private:documents\/[0-9a-f-]{36}_[0-9a-f-]{36}\.(pdf|docx|pptx|xlsx|doc|ppt|xls|txt|jpg|png|webp)$/,
+    {
+      message:
+        "Fichier invalide : téléversez-le d'abord via POST /documents/upload",
+    },
+  )
   fichier!: string;
 
   @IsOptional()

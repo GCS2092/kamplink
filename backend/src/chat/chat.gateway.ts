@@ -25,7 +25,9 @@ const MAX_CONTENT = 5000;
     credentials: true,
   },
 })
-export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
+export class ChatGateway
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
+{
   @WebSocketServer()
   server: Server;
 
@@ -42,7 +44,8 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
   afterInit(server: any) {
     server.use(async (socket: Socket, next: (err?: Error) => void) => {
       try {
-        const raw = socket.handshake.auth?.token || socket.handshake.query?.token;
+        const raw =
+          socket.handshake.auth?.token || socket.handshake.query?.token;
         if (!raw) return next(new Error('Token manquant'));
         const token = String(raw).replace(/^Bearer\s+/i, '');
 
@@ -91,7 +94,10 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
       return;
     }
 
-    const canAccess = await this.chatService.canAccessCanal(user.id, data.canalId);
+    const canAccess = await this.chatService.canAccessCanal(
+      user.id,
+      data.canalId,
+    );
     if (!canAccess) {
       client.emit('error', { message: 'Accès interdit à ce canal' });
       return;
@@ -154,7 +160,9 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
     }
     // Il faut avoir rejoint le canal (acces deja verifie par join-canal)
     if (!client.rooms.has(`canal:${data.canalId}`)) {
-      client.emit('error', { message: "Rejoignez le canal avant d'envoyer un message" });
+      client.emit('error', {
+        message: "Rejoignez le canal avant d'envoyer un message",
+      });
       return;
     }
 
@@ -204,7 +212,12 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
     @ConnectedSocket() client: Socket,
   ) {
     const user = (client as any).user;
-    if (!data || !Array.isArray(data.messageIds) || data.messageIds.length > 100) return;
+    if (
+      !data ||
+      !Array.isArray(data.messageIds) ||
+      data.messageIds.length > 100
+    )
+      return;
 
     await this.chatService.markMessagesAsRead(data.messageIds, user.id);
     client.emit('messages-read', { messageIds: data.messageIds });

@@ -1,7 +1,21 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, Request, } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  Query,
+  Request,
+} from '@nestjs/common';
 import { DocumentDossiersService } from './document-dossiers.service';
-import { AutoClasserDto, CreateDossierDto, UpdateDossierDto } from './dto/dossier.dto';
+import {
+  AutoClasserDto,
+  CreateDossierDto,
+  UpdateDossierDto,
+} from './dto/dossier.dto';
 
 @ApiTags('document-dossiers')
 @ApiBearerAuth()
@@ -26,7 +40,11 @@ export class DocumentDossiersController {
   }
 
   @Patch(':id')
-  update(@Request() req, @Param('id') id: string, @Body() dto: UpdateDossierDto) {
+  update(
+    @Request() req,
+    @Param('id') id: string,
+    @Body() dto: UpdateDossierDto,
+  ) {
     return this.service.update(req.user, id, dto);
   }
 

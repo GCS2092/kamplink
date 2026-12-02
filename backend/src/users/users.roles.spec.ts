@@ -1,10 +1,16 @@
-import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
 
 function setup(targetRole: string | null) {
   const prisma: any = {
     utilisateur: {
-      findUnique: jest.fn().mockResolvedValue(targetRole ? { id: 't1', role: targetRole } : null),
+      findUnique: jest
+        .fn()
+        .mockResolvedValue(targetRole ? { id: 't1', role: targetRole } : null),
       update: jest.fn().mockResolvedValue({ id: 't1' }),
     },
     auditLog: { create: jest.fn().mockResolvedValue({}) },
@@ -27,13 +33,17 @@ describe('UsersService.banUser (hierarchie)', () => {
 
   it('un admin ne peut pas bannir un autre admin', async () => {
     const { svc, prisma } = setup('admin');
-    await expect(svc.banUser('t1', admin, 'x')).rejects.toThrow(ForbiddenException);
+    await expect(svc.banUser('t1', admin, 'x')).rejects.toThrow(
+      ForbiddenException,
+    );
     expect(prisma.utilisateur.update).not.toHaveBeenCalled();
   });
 
   it('un admin ne peut pas bannir un superadmin', async () => {
     const { svc } = setup('superadmin');
-    await expect(svc.banUser('t1', admin, 'x')).rejects.toThrow(ForbiddenException);
+    await expect(svc.banUser('t1', admin, 'x')).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 
   it('un superadmin peut bannir un admin', async () => {
@@ -44,24 +54,32 @@ describe('UsersService.banUser (hierarchie)', () => {
 
   it('on ne se bannit pas soi-meme', async () => {
     const { svc } = setup('student');
-    await expect(svc.banUser('a1', admin, 'x')).rejects.toThrow(BadRequestException);
+    await expect(svc.banUser('a1', admin, 'x')).rejects.toThrow(
+      BadRequestException,
+    );
   });
 
   it('utilisateur inconnu: introuvable', async () => {
     const { svc } = setup(null);
-    await expect(svc.banUser('t1', admin, 'x')).rejects.toThrow(NotFoundException);
+    await expect(svc.banUser('t1', admin, 'x')).rejects.toThrow(
+      NotFoundException,
+    );
   });
 
   it('un etudiant ne peut pas bannir un admin', async () => {
     const { svc } = setup('admin');
-    await expect(svc.banUser('t1', student, 'x')).rejects.toThrow(ForbiddenException);
+    await expect(svc.banUser('t1', student, 'x')).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 });
 
 describe('UsersService.unbanUser (hierarchie)', () => {
   it('un admin ne peut pas debannir un admin', async () => {
     const { svc } = setup('admin');
-    await expect(svc.unbanUser('t1', admin)).rejects.toThrow(ForbiddenException);
+    await expect(svc.unbanUser('t1', admin)).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 
   it('un admin debannit un etudiant', async () => {
@@ -74,12 +92,16 @@ describe('UsersService.unbanUser (hierarchie)', () => {
 describe('UsersService.setRole', () => {
   it('refuse de modifier son propre role', async () => {
     const { svc } = setup('student');
-    await expect(svc.setRole('sa1', 'admin', superadmin)).rejects.toThrow(BadRequestException);
+    await expect(svc.setRole('sa1', 'admin', superadmin)).rejects.toThrow(
+      BadRequestException,
+    );
   });
 
   it('utilisateur inconnu: introuvable', async () => {
     const { svc } = setup(null);
-    await expect(svc.setRole('t1', 'admin', superadmin)).rejects.toThrow(NotFoundException);
+    await expect(svc.setRole('t1', 'admin', superadmin)).rejects.toThrow(
+      NotFoundException,
+    );
   });
 
   it('attribue le role et ecrit la trace SET_ROLE', async () => {
@@ -89,7 +111,9 @@ describe('UsersService.setRole', () => {
       expect.objectContaining({ data: { role: 'delegate' } }),
     );
     expect(prisma.auditLog.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ action: 'SET_ROLE' }) }),
+      expect.objectContaining({
+        data: expect.objectContaining({ action: 'SET_ROLE' }),
+      }),
     );
   });
 });

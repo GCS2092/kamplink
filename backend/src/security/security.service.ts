@@ -24,20 +24,17 @@ export class SecurityService {
     userId?: string,
   ): Promise<void> {
     const statut = success ? 'reussi' : 'echoue';
-    
+
     if (success && userId) {
       // Réinitialiser les échecs après connexion réussie
       await this.prisma.tentativeConnexion.updateMany({
-        where: { 
-          OR: [
-            { utilisateurId: userId },
-            { telephone }
-          ],
-          statut: { in: ['echoue', 'bloque'] }
+        where: {
+          OR: [{ utilisateurId: userId }, { telephone }],
+          statut: { in: ['echoue', 'bloque'] },
         },
-        data: { nbEchecs: 0, bloqueJusqua: null, statut: 'reussi' }
+        data: { nbEchecs: 0, bloqueJusqua: null, statut: 'reussi' },
       });
-      
+
       this.logger.log(`Connexion réussie - User: ${userId}, IP: ${ip}`);
       return;
     }
@@ -45,21 +42,20 @@ export class SecurityService {
     // Compter les échecs récents
     const recentFailures = await this.prisma.tentativeConnexion.findFirst({
       where: {
-        OR: [
-          { telephone },
-          { ip }
-        ],
+        OR: [{ telephone }, { ip }],
         statut: { in: ['echoue', 'bloque'] },
-        updatedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } // 24h
+        updatedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) }, // 24h
       },
-      orderBy: { updatedAt: 'desc' }
+      orderBy: { updatedAt: 'desc' },
     });
 
     const nbEchecs = recentFailures ? recentFailures.nbEchecs + 1 : 1;
-    
+
     if (nbEchecs >= this.MAX_ATTEMPTS) {
-      const bloqueJusqua = new Date(Date.now() + this.BLOCK_DURATION_MINUTES * 60 * 1000);
-      
+      const bloqueJusqua = new Date(
+        Date.now() + this.BLOCK_DURATION_MINUTES * 60 * 1000,
+      );
+
       await this.prisma.tentativeConnexion.create({
         data: {
           telephone,
@@ -68,15 +64,15 @@ export class SecurityService {
           statut: 'bloque',
           nbEchecs,
           bloqueJusqua,
-        }
+        },
       });
-      
+
       this.logger.warn(
-        `Compte bloqué - Téléphone: ${telephone}, IP: ${ip}, Échecs: ${nbEchecs}, Jusqu'à: ${bloqueJusqua}`
+        `Compte bloqué - Téléphone: ${telephone}, IP: ${ip}, Échecs: ${nbEchecs}, Jusqu'à: ${bloqueJusqua}`,
       );
-      
+
       throw new ForbiddenException(
-        `Compte temporairement bloqué. Réessayez après ${this.BLOCK_DURATION_MINUTES} minutes.`
+        `Compte temporairement bloqué. Réessayez après ${this.BLOCK_DURATION_MINUTES} minutes.`,
       );
     }
 
@@ -87,11 +83,11 @@ export class SecurityService {
         userAgent,
         statut: 'echoue',
         nbEchecs,
-      }
+      },
     });
 
     this.logger.warn(
-      `Échec connexion - Téléphone: ${telephone}, IP: ${ip}, Échecs: ${nbEchecs}/${this.MAX_ATTEMPTS}`
+      `Échec connexion - Téléphone: ${telephone}, IP: ${ip}, Échecs: ${nbEchecs}/${this.MAX_ATTEMPTS}`,
     );
   }
 
@@ -100,16 +96,16 @@ export class SecurityService {
       where: {
         OR: [{ telephone }, { ip }],
         statut: 'bloque',
-        bloqueJusqua: { gt: new Date() }
-      }
+        bloqueJusqua: { gt: new Date() },
+      },
     });
 
     if (block) {
       const minutesRemaining = Math.ceil(
-        (block.bloqueJusqua!.getTime() - Date.now()) / 60000
+        (block.bloqueJusqua!.getTime() - Date.now()) / 60000,
       );
       throw new ForbiddenException(
-        `Compte bloqué. Réessayez dans ${minutesRemaining} minutes.`
+        `Compte bloqué. Réessayez dans ${minutesRemaining} minutes.`,
       );
     }
 
@@ -139,7 +135,7 @@ export class SecurityService {
     // Invalider les anciens tokens
     await this.prisma.tokenResetPassword.updateMany({
       where: { utilisateurId: userId, utiliseLe: null },
-      data: { utiliseLe: new Date() }
+      data: { utiliseLe: new Date() },
     });
 
     await this.prisma.tokenResetPassword.create({
@@ -147,7 +143,7 @@ export class SecurityService {
         utilisateurId: userId,
         token,
         expireLe,
-      }
+      },
     });
 
     this.logger.log(`Token reset créé - User: ${userId}`);
@@ -156,7 +152,7 @@ export class SecurityService {
 
   async validatePasswordResetToken(token: string): Promise<string | null> {
     const record = await this.prisma.tokenResetPassword.findUnique({
-      where: { token }
+      where: { token },
     });
 
     if (!record) return null;
@@ -169,9 +165,9 @@ export class SecurityService {
   async invalidatePasswordResetToken(token: string): Promise<void> {
     await this.prisma.tokenResetPassword.update({
       where: { token },
-      data: { utiliseLe: new Date() }
+      data: { utiliseLe: new Date() },
     });
-    
+
     this.logger.log(`Token reset invalidé`);
   }
 
@@ -183,11 +179,8 @@ export class SecurityService {
     const blocked = await this.prisma.ipBloquee.findFirst({
       where: {
         ip,
-        OR: [
-          { expireLe: null },
-          { expireLe: { gt: new Date() } }
-        ]
-      }
+        OR: [{ expireLe: null }, { expireLe: { gt: new Date() } }],
+      },
     });
 
     return !!blocked;
@@ -195,7 +188,7 @@ export class SecurityService {
 
   async recordSuspiciousIp(ip: string, raison: string): Promise<void> {
     const existing = await this.prisma.ipBloquee.findUnique({
-      where: { ip }
+      where: { ip },
     });
 
     if (existing) {
@@ -208,8 +201,10 @@ export class SecurityService {
           nbRequetes: { increment: 1 },
           derniereRequete: new Date(),
           raison,
-          ...(shouldBlock ? { expireLe: new Date(Date.now() + 60 * 60 * 1000) } : {}),
-        }
+          ...(shouldBlock
+            ? { expireLe: new Date(Date.now() + 60 * 60 * 1000) }
+            : {}),
+        },
       });
 
       if (shouldBlock) {
@@ -217,7 +212,7 @@ export class SecurityService {
       }
     } else {
       await this.prisma.ipBloquee.create({
-        data: { ip, raison }
+        data: { ip, raison },
       });
     }
   }
@@ -225,20 +220,17 @@ export class SecurityService {
   async listBlockedIps() {
     return this.prisma.ipBloquee.findMany({
       where: {
-        OR: [
-          { expireLe: null },
-          { expireLe: { gt: new Date() } }
-        ]
+        OR: [{ expireLe: null }, { expireLe: { gt: new Date() } }],
       },
-      orderBy: { derniereRequete: 'desc' }
+      orderBy: { derniereRequete: 'desc' },
     });
   }
 
   async unblockIp(ip: string): Promise<void> {
     await this.prisma.ipBloquee.deleteMany({
-      where: { ip }
+      where: { ip },
     });
-    
+
     this.logger.log(`IP débloquée: ${ip}`);
   }
 }

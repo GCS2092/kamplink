@@ -1,4 +1,12 @@
-import { IsString, IsOptional, IsUUID, IsBoolean, IsIn, IsNotEmpty, MaxLength } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsUUID,
+  IsBoolean,
+  IsIn,
+  IsNotEmpty,
+  MaxLength,
+} from 'class-validator';
 
 export class CreateMessageDto {
   @IsUUID()

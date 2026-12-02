@@ -17,38 +17,52 @@ const privateCanal = { id: 'c1', estActif: true, estPublic: false };
 describe('CanalAccessService.assertCanAccess', () => {
   it('refuse un canal introuvable', async () => {
     const { svc } = setup(null);
-    await expect(svc.assertCanAccess(etudiant, 'c1')).rejects.toThrow(NotFoundException);
+    await expect(svc.assertCanAccess(etudiant, 'c1')).rejects.toThrow(
+      NotFoundException,
+    );
   });
 
   it('refuse un canal desactive', async () => {
     const { svc } = setup({ ...publicCanal, estActif: false });
-    await expect(svc.assertCanAccess(etudiant, 'c1')).rejects.toThrow(NotFoundException);
+    await expect(svc.assertCanAccess(etudiant, 'c1')).rejects.toThrow(
+      NotFoundException,
+    );
   });
 
   it('autorise tout utilisateur sur un canal public', async () => {
     const { svc } = setup(publicCanal);
-    await expect(svc.assertCanAccess(etudiant, 'c1')).resolves.toEqual(publicCanal);
+    await expect(svc.assertCanAccess(etudiant, 'c1')).resolves.toEqual(
+      publicCanal,
+    );
   });
 
   it('refuse un non-membre sur un canal prive', async () => {
     const { svc } = setup(privateCanal, null);
-    await expect(svc.assertCanAccess(etudiant, 'c1')).rejects.toThrow(ForbiddenException);
+    await expect(svc.assertCanAccess(etudiant, 'c1')).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 
   it('autorise un membre sur un canal prive', async () => {
     const { svc } = setup(privateCanal, { role: 'membre' });
-    await expect(svc.assertCanAccess(etudiant, 'c1')).resolves.toEqual(privateCanal);
+    await expect(svc.assertCanAccess(etudiant, 'c1')).resolves.toEqual(
+      privateCanal,
+    );
   });
 
   it('autorise un admin sans verifier l appartenance', async () => {
     const { svc, prisma } = setup(privateCanal, null);
-    await expect(svc.assertCanAccess(admin, 'c1')).resolves.toEqual(privateCanal);
+    await expect(svc.assertCanAccess(admin, 'c1')).resolves.toEqual(
+      privateCanal,
+    );
     expect(prisma.canalMembre.findUnique).not.toHaveBeenCalled();
   });
 
   it('un delegue n a pas d acces special a un canal prive', async () => {
     const { svc } = setup(privateCanal, null);
-    await expect(svc.assertCanAccess({ id: 'd1', role: 'delegate' }, 'c1')).rejects.toThrow(ForbiddenException);
+    await expect(
+      svc.assertCanAccess({ id: 'd1', role: 'delegate' }, 'c1'),
+    ).rejects.toThrow(ForbiddenException);
   });
 });
 
@@ -90,24 +104,32 @@ describe('CanalAccessService.canModerate', () => {
 
   it('assertCanModerate leve Forbidden quand il n y a pas le droit', async () => {
     const { svc } = setup(null, { role: 'membre', estArchive: false });
-    await expect(svc.assertCanModerate(etudiant, 'c1')).rejects.toThrow(ForbiddenException);
+    await expect(svc.assertCanModerate(etudiant, 'c1')).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 });
 
 describe('CanalAccessService.assertCanAdminCanal', () => {
   it('un moderateur n administre pas le canal', async () => {
     const { svc } = setup(null, { role: 'moderateur', estArchive: false });
-    await expect(svc.assertCanAdminCanal(etudiant, 'c1')).rejects.toThrow(ForbiddenException);
+    await expect(svc.assertCanAdminCanal(etudiant, 'c1')).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 
   it('un admin du canal l administre', async () => {
     const { svc } = setup(null, { role: 'admin', estArchive: false });
-    await expect(svc.assertCanAdminCanal(etudiant, 'c1')).resolves.toBeUndefined();
+    await expect(
+      svc.assertCanAdminCanal(etudiant, 'c1'),
+    ).resolves.toBeUndefined();
   });
 
   it('un admin archive ne l administre plus', async () => {
     const { svc } = setup(null, { role: 'admin', estArchive: true });
-    await expect(svc.assertCanAdminCanal(etudiant, 'c1')).rejects.toThrow(ForbiddenException);
+    await expect(svc.assertCanAdminCanal(etudiant, 'c1')).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 
   it('un admin global administre tout canal', async () => {

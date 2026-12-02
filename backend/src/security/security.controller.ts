@@ -1,11 +1,5 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
-import {
-  Controller,
-  Get,
-  Delete,
-  Param,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Get, Delete, Param, UseGuards } from '@nestjs/common';
 import { SecurityService } from './security.service';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';

@@ -35,7 +35,9 @@ describe('VerifiedGuard', () => {
       'role privilegie %s exempte',
       (role) => {
         expect(
-          guard.canActivate(ctx({ id: 'u', role, profil: { statutVerification: 'pending' } })),
+          guard.canActivate(
+            ctx({ id: 'u', role, profil: { statutVerification: 'pending' } }),
+          ),
         ).toBe(true);
       },
     );
@@ -43,7 +45,11 @@ describe('VerifiedGuard', () => {
     it('etudiant verifie = autorise', () => {
       expect(
         guard.canActivate(
-          ctx({ id: 'u', role: 'student', profil: { statutVerification: 'verified' } }),
+          ctx({
+            id: 'u',
+            role: 'student',
+            profil: { statutVerification: 'verified' },
+          }),
         ),
       ).toBe(true);
     });
@@ -51,15 +57,19 @@ describe('VerifiedGuard', () => {
     it('etudiant non verifie = refuse', () => {
       expect(() =>
         guard.canActivate(
-          ctx({ id: 'u', role: 'student', profil: { statutVerification: 'pending' } }),
+          ctx({
+            id: 'u',
+            role: 'student',
+            profil: { statutVerification: 'pending' },
+          }),
         ),
       ).toThrow(ForbiddenException);
     });
 
     it('etudiant sans profil = refuse', () => {
-      expect(() => guard.canActivate(ctx({ id: 'u', role: 'student', profil: null }))).toThrow(
-        ForbiddenException,
-      );
+      expect(() =>
+        guard.canActivate(ctx({ id: 'u', role: 'student', profil: null })),
+      ).toThrow(ForbiddenException);
     });
   });
 });

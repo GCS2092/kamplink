@@ -1,5 +1,13 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
-import { Controller, Get, Post, Body, Param, Request, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Request,
+  UseGuards,
+} from '@nestjs/common';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { ListeEtudiantsService } from './liste-etudiants.service';
@@ -15,7 +23,11 @@ export class ListeEtudiantsController {
   constructor(private service: ListeEtudiantsService) {}
 
   @Post(':universiteId')
-  importer(@Request() req, @Param('universiteId') universiteId: string, @Body() dto: ImportListeDto) {
+  importer(
+    @Request() req,
+    @Param('universiteId') universiteId: string,
+    @Body() dto: ImportListeDto,
+  ) {
     return this.service.importer(req.user.id, universiteId, dto.rows);
   }
 

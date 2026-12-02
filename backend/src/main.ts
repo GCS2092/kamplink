@@ -24,7 +24,7 @@ async function bootstrap() {
   // ─────────────────────────────────────────
   const port = process.env.PORT ?? 3000;
   await app.listen(port);
-  
+
   const logger = new Logger('Bootstrap');
   logger.log(`🚀 CampusLink API démarrée sur http://localhost:${port}`);
   logger.log(`📚 Documentation Swagger: http://localhost:${port}/api/docs`);

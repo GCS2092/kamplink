@@ -10,7 +10,10 @@ import {
   Query,
 } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
-import { RegisterDeviceTokenDto, UnregisterDeviceTokenDto } from './dto/device-token.dto';
+import {
+  RegisterDeviceTokenDto,
+  UnregisterDeviceTokenDto,
+} from './dto/device-token.dto';
 
 @ApiTags('notifications')
 @ApiBearerAuth()
@@ -39,13 +42,20 @@ export class NotificationsController {
   // Enregistrer l'appareil pour recevoir les notifications push
   @Post('device-token')
   registerDeviceToken(@Request() req, @Body() dto: RegisterDeviceTokenDto) {
-    return this.notificationsService.registerDeviceToken(req.user.id, dto.token, dto.plateforme);
+    return this.notificationsService.registerDeviceToken(
+      req.user.id,
+      dto.token,
+      dto.plateforme,
+    );
   }
 
   // A declarer AVANT @Delete(':id'), sinon "device-token" serait pris pour un id
   @Delete('device-token')
   unregisterDeviceToken(@Request() req, @Body() dto: UnregisterDeviceTokenDto) {
-    return this.notificationsService.unregisterDeviceToken(req.user.id, dto.token);
+    return this.notificationsService.unregisterDeviceToken(
+      req.user.id,
+      dto.token,
+    );
   }
 
   @Post('read-all')
@@ -60,7 +70,10 @@ export class NotificationsController {
 
   @Delete(':id')
   deleteNotification(@Param('id') notificationId: string, @Request() req) {
-    return this.notificationsService.deleteNotification(req.user.id, notificationId);
+    return this.notificationsService.deleteNotification(
+      req.user.id,
+      notificationId,
+    );
   }
 
   @Delete()

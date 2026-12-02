@@ -1,5 +1,12 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
-import { Controller, Post, Body, Headers, Ip, ForbiddenException } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Headers,
+  Ip,
+  ForbiddenException,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SecurityService } from '../security/security.service';
 import { LoginDto } from './dto/login.dto';
@@ -33,7 +40,9 @@ export class AuthController {
     await this.securityService.isAccountBlocked(identifier, ip);
 
     try {
-      const result = await this.authService.loginWithFirebaseToken(body.idToken);
+      const result = await this.authService.loginWithFirebaseToken(
+        body.idToken,
+      );
       await this.securityService.recordLoginAttempt(
         result.user.telephone || identifier,
         ip,
@@ -43,7 +52,12 @@ export class AuthController {
       );
       return result;
     } catch (error) {
-      await this.securityService.recordLoginAttempt(identifier, ip, userAgent || 'unknown', false);
+      await this.securityService.recordLoginAttempt(
+        identifier,
+        ip,
+        userAgent || 'unknown',
+        false,
+      );
       throw error;
     }
   }

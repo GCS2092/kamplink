@@ -17,8 +17,14 @@ export interface ApiResponse<T> {
 }
 
 @Injectable()
-export class ResponseTransformInterceptor<T> implements NestInterceptor<T, ApiResponse<T>> {
-  intercept(context: ExecutionContext, next: CallHandler): Observable<ApiResponse<T>> {
+export class ResponseTransformInterceptor<T> implements NestInterceptor<
+  T,
+  ApiResponse<T>
+> {
+  intercept(
+    context: ExecutionContext,
+    next: CallHandler,
+  ): Observable<ApiResponse<T>> {
     const request = context.switchToHttp().getRequest();
     const path = request.url;
     const statusCode = context.switchToHttp().getResponse().statusCode;
@@ -26,7 +32,12 @@ export class ResponseTransformInterceptor<T> implements NestInterceptor<T, ApiRe
     return next.handle().pipe(
       map((data) => {
         // Détecter si c'est une réponse paginée
-        if (data && typeof data === 'object' && 'data' in data && 'meta' in data) {
+        if (
+          data &&
+          typeof data === 'object' &&
+          'data' in data &&
+          'meta' in data
+        ) {
           return {
             success: true,
             message: 'Opération réussie',

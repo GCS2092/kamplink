@@ -1,7 +1,12 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { RedisThrottlerGuard } from './redis-throttler.guard';
 
-function setup({ connected = true, blocked = false, count = 1, options }: any = {}) {
+function setup({
+  connected = true,
+  blocked = false,
+  count = 1,
+  options,
+}: any = {}) {
   const redisService = {
     isConnected: jest.fn().mockReturnValue(connected),
     exists: jest.fn().mockResolvedValue(blocked),
@@ -11,12 +16,18 @@ function setup({ connected = true, blocked = false, count = 1, options }: any = 
     del: jest.fn().mockResolvedValue(undefined),
   };
   const reflector = {
-    get: jest.fn().mockReturnValue(
-      options ?? { ttl: 60, limit: 5, blockDuration: 300 },
-    ),
+    get: jest
+      .fn()
+      .mockReturnValue(options ?? { ttl: 60, limit: 5, blockDuration: 300 }),
   };
-  const securityService = { recordSuspiciousIp: jest.fn().mockResolvedValue(undefined) };
-  const guard = new RedisThrottlerGuard(redisService as any, reflector as any, securityService as any);
+  const securityService = {
+    recordSuspiciousIp: jest.fn().mockResolvedValue(undefined),
+  };
+  const guard = new RedisThrottlerGuard(
+    redisService as any,
+    reflector as any,
+    securityService as any,
+  );
 
   const makeCtx = (req: any) =>
     ({
@@ -28,7 +39,11 @@ function setup({ connected = true, blocked = false, count = 1, options }: any = 
   return { guard, redisService, reflector, securityService, makeCtx };
 }
 
-const baseReq = { headers: {}, ip: '9.9.9.9', socket: { remoteAddress: '9.9.9.9' } };
+const baseReq = {
+  headers: {},
+  ip: '9.9.9.9',
+  socket: { remoteAddress: '9.9.9.9' },
+};
 
 describe('RedisThrottlerGuard', () => {
   it('laisse passer si Redis est indisponible (fail open)', async () => {
@@ -56,7 +71,9 @@ describe('RedisThrottlerGuard', () => {
       fail('aurait du lever 429');
     } catch (e) {
       expect(e).toBeInstanceOf(HttpException);
-      expect((e as HttpException).getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+      expect((e as HttpException).getStatus()).toBe(
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
     expect(redisService.set).toHaveBeenCalledWith('block:ip:9.9.9.9', '1', 300);
     expect(redisService.del).toHaveBeenCalledWith('rate:ip:9.9.9.9');
@@ -64,8 +81,13 @@ describe('RedisThrottlerGuard', () => {
 
   it('enregistre l IP comme suspecte quand la limite est depassee', async () => {
     const { guard, makeCtx, securityService } = setup({ count: 6 });
-    await expect(guard.canActivate(makeCtx(baseReq))).rejects.toBeInstanceOf(HttpException);
-    expect(securityService.recordSuspiciousIp).toHaveBeenCalledWith('9.9.9.9', 'rate_limit');
+    await expect(guard.canActivate(makeCtx(baseReq))).rejects.toBeInstanceOf(
+      HttpException,
+    );
+    expect(securityService.recordSuspiciousIp).toHaveBeenCalledWith(
+      '9.9.9.9',
+      'rate_limit',
+    );
   });
 
   it('utilise le user.id quand la requete est authentifiee', async () => {

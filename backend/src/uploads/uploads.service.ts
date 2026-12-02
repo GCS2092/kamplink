@@ -1,11 +1,18 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { promises as fs, existsSync } from 'fs';
 import { dirname, join } from 'path';
 
 const UUID = '[0-9a-f-]{36}';
 // References stockees en base: "private:cartes/<userId>_<uuid>.<ext>" ou "private:documents/<userId>_<uuid>.<ext>"
-const REF_CARTE = new RegExp(`^private:(cartes/(${UUID})_${UUID}\\.(jpg|png|webp))$`);
+const REF_CARTE = new RegExp(
+  `^private:(cartes/(${UUID})_${UUID}\\.(jpg|png|webp))$`,
+);
 const REF_DOC = new RegExp(
   `^private:(documents/(${UUID})_${UUID}\\.(pdf|docx|pptx|xlsx|doc|ppt|xls|txt|jpg|png|webp))$`,
 );
@@ -28,9 +35,21 @@ const MIMES: Record<string, string> = {
 
 // Type reel d'une image d'apres son contenu
 function detectExt(b: Buffer): 'jpg' | 'png' | 'webp' | null {
-  if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpg';
-  if (b.length > 12 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
-  if (b.length > 12 && b.subarray(0, 4).toString('ascii') === 'RIFF' && b.subarray(8, 12).toString('ascii') === 'WEBP') return 'webp';
+  if (b.length > 12 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)
+    return 'jpg';
+  if (
+    b.length > 12 &&
+    b
+      .subarray(0, 8)
+      .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  )
+    return 'png';
+  if (
+    b.length > 12 &&
+    b.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    b.subarray(8, 12).toString('ascii') === 'WEBP'
+  )
+    return 'webp';
   return null;
 }
 
@@ -43,12 +62,24 @@ function extOf(name: string): string {
 function detectDoc(b: Buffer, name: string): string | null {
   const img = detectExt(b);
   if (img) return img;
-  if (b.length > 5 && b.subarray(0, 5).toString('ascii') === '%PDF-') return 'pdf';
+  if (b.length > 5 && b.subarray(0, 5).toString('ascii') === '%PDF-')
+    return 'pdf';
   const ext = extOf(name);
-  if (b.length > 4 && b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04) {
+  if (
+    b.length > 4 &&
+    b[0] === 0x50 &&
+    b[1] === 0x4b &&
+    b[2] === 0x03 &&
+    b[3] === 0x04
+  ) {
     return ['docx', 'pptx', 'xlsx'].includes(ext) ? ext : null;
   }
-  if (b.length > 8 && b.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]))) {
+  if (
+    b.length > 8 &&
+    b
+      .subarray(0, 8)
+      .equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]))
+  ) {
     return ['doc', 'ppt', 'xls'].includes(ext) ? ext : null;
   }
   if (ext === 'txt') {
@@ -75,7 +106,10 @@ function fixName(n: string | undefined): string {
 @Injectable()
 export class UploadsService {
   private readonly logger = new Logger(UploadsService.name);
-  private readonly root = join(process.env.UPLOAD_DIR || join(process.cwd(), 'storage'), 'private');
+  private readonly root = join(
+    process.env.UPLOAD_DIR || join(process.cwd(), 'storage'),
+    'private',
+  );
 
   private async write(key: string, buffer: Buffer) {
     const full = join(this.root, key);
@@ -85,11 +119,19 @@ export class UploadsService {
 
   // ---------- Cartes etudiantes ----------
 
-  async saveCarte(userId: string, file: { buffer?: Buffer } | undefined): Promise<string> {
-    if (!file || !file.buffer || !file.buffer.length) throw new BadRequestException('Fichier manquant (champ "file")');
-    if (file.buffer.length > MAX_CARTE) throw new BadRequestException('Fichier trop volumineux (5 Mo max)');
+  async saveCarte(
+    userId: string,
+    file: { buffer?: Buffer } | undefined,
+  ): Promise<string> {
+    if (!file || !file.buffer || !file.buffer.length)
+      throw new BadRequestException('Fichier manquant (champ "file")');
+    if (file.buffer.length > MAX_CARTE)
+      throw new BadRequestException('Fichier trop volumineux (5 Mo max)');
     const ext = detectExt(file.buffer);
-    if (!ext) throw new BadRequestException('Format non supporté (JPEG, PNG ou WebP uniquement)');
+    if (!ext)
+      throw new BadRequestException(
+        'Format non supporté (JPEG, PNG ou WebP uniquement)',
+      );
 
     const key = `cartes/${userId}_${randomUUID()}.${ext}`;
     await this.write(key, file.buffer);
@@ -109,7 +151,9 @@ export class UploadsService {
       const buffer = await fs.readFile(join(this.root, m[1]));
       return { buffer, mime: MIMES[m[3]] };
     } catch {
-      throw new NotFoundException('Fichier introuvable (déjà supprimé après décision)');
+      throw new NotFoundException(
+        'Fichier introuvable (déjà supprimé après décision)',
+      );
     }
   }
 
@@ -118,18 +162,32 @@ export class UploadsService {
   async saveDocument(
     userId: string,
     file: { buffer?: Buffer; originalname?: string } | undefined,
-  ): Promise<{ reference: string; nomOriginal: string; mimeType: string; tailleOctets: number }> {
-    if (!file || !file.buffer || !file.buffer.length) throw new BadRequestException('Fichier manquant (champ "file")');
-    if (file.buffer.length > MAX_DOC) throw new BadRequestException('Fichier trop volumineux (25 Mo max)');
+  ): Promise<{
+    reference: string;
+    nomOriginal: string;
+    mimeType: string;
+    tailleOctets: number;
+  }> {
+    if (!file || !file.buffer || !file.buffer.length)
+      throw new BadRequestException('Fichier manquant (champ "file")');
+    if (file.buffer.length > MAX_DOC)
+      throw new BadRequestException('Fichier trop volumineux (25 Mo max)');
     const nom = fixName(file.originalname);
     const ext = detectDoc(file.buffer, nom);
     if (!ext) {
-      throw new BadRequestException('Format non supporté (PDF, Word, PowerPoint, Excel, texte ou image)');
+      throw new BadRequestException(
+        'Format non supporté (PDF, Word, PowerPoint, Excel, texte ou image)',
+      );
     }
 
     const key = `documents/${userId}_${randomUUID()}.${ext}`;
     await this.write(key, file.buffer);
-    return { reference: `private:${key}`, nomOriginal: nom, mimeType: MIMES[ext], tailleOctets: file.buffer.length };
+    return {
+      reference: `private:${key}`,
+      nomOriginal: nom,
+      mimeType: MIMES[ext],
+      tailleOctets: file.buffer.length,
+    };
   }
 
   ownsDocument(userId: string, ref: string): boolean {
@@ -149,7 +207,9 @@ export class UploadsService {
     }
   }
 
-  async readDocument(ref: string): Promise<{ buffer: Buffer; mime: string; ext: string }> {
+  async readDocument(
+    ref: string,
+  ): Promise<{ buffer: Buffer; mime: string; ext: string }> {
     const m = REF_DOC.exec(ref || '');
     if (!m) throw new NotFoundException('Fichier introuvable');
     try {

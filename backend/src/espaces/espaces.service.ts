@@ -91,7 +91,8 @@ export class EspacesService {
     const espace = await this.prisma.espace.findUnique({
       where: { id: espaceId },
     });
-    if (!espace || !espace.estActif) throw new NotFoundException('Espace introuvable');
+    if (!espace || !espace.estActif)
+      throw new NotFoundException('Espace introuvable');
     if (!espace.estPublic && !GLOBAL_ADMIN_ROLES.includes(user.role)) {
       throw new ForbiddenException('Espace privé - adhésion sur invitation');
     }
@@ -129,7 +130,7 @@ export class EspacesService {
     });
 
     if (!membre) {
-      throw new NotFoundException('Vous n\'êtes pas membre de cet espace');
+      throw new NotFoundException("Vous n'êtes pas membre de cet espace");
     }
 
     return this.prisma.espaceMembre.delete({

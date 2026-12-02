@@ -1,7 +1,4 @@
-import {
-  ForbiddenException,
-  NotFoundException,
-} from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 
 // isomorphic-dompurify tire jsdom (ESM) que jest ne transforme pas : on mocke le service
 jest.mock('../common/services/sanitization.service', () => ({
@@ -35,7 +32,12 @@ function setup() {
   };
   const sanitization = { sanitizeHtml: jest.fn((s: string) => s) };
   const notifications = { notifySafe: jest.fn() };
-  const svc = new MessagesService(prisma, canalAccess as any, sanitization as any, notifications as any);
+  const svc = new MessagesService(
+    prisma,
+    canalAccess as any,
+    sanitization as any,
+    notifications as any,
+  );
   return { svc, prisma, canalAccess, notifications };
 }
 
@@ -52,19 +54,28 @@ describe('MessagesService.voteMessage', () => {
   it('message introuvable', async () => {
     const { svc, prisma } = setup();
     prisma.message.findUnique.mockResolvedValue(null);
-    await expect(svc.voteMessage(voter, 'm1', 'up')).rejects.toThrow(NotFoundException);
+    await expect(svc.voteMessage(voter, 'm1', 'up')).rejects.toThrow(
+      NotFoundException,
+    );
   });
 
   it('message supprime = introuvable', async () => {
     const { svc, prisma } = setup();
-    prisma.message.findUnique.mockResolvedValue({ ...target, deletedAt: new Date() });
-    await expect(svc.voteMessage(voter, 'm1', 'up')).rejects.toThrow(NotFoundException);
+    prisma.message.findUnique.mockResolvedValue({
+      ...target,
+      deletedAt: new Date(),
+    });
+    await expect(svc.voteMessage(voter, 'm1', 'up')).rejects.toThrow(
+      NotFoundException,
+    );
   });
 
   it('interdit de voter pour son propre message', async () => {
     const { svc, prisma } = setup();
     prisma.message.findUnique.mockResolvedValue({ ...target, auteurId: 'v1' });
-    await expect(svc.voteMessage(voter, 'm1', 'up')).rejects.toThrow(ForbiddenException);
+    await expect(svc.voteMessage(voter, 'm1', 'up')).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 
   it('premier vote up: cree le vote, +1 vote positif et +1 reputation', async () => {
@@ -106,12 +117,17 @@ describe('MessagesService.voteMessage', () => {
 
   it('renvoyer le meme vote l annule', async () => {
     const { svc, prisma } = setup();
-    prisma.message.findUnique.mockResolvedValue({ ...target, votesPositifs: 3 });
+    prisma.message.findUnique.mockResolvedValue({
+      ...target,
+      votesPositifs: 3,
+    });
     prisma.voteMessage.findUnique.mockResolvedValue({ id: 'vm1', valeur: 1 });
 
     const res = await svc.voteMessage(voter, 'm1', 'up');
 
-    expect(prisma.voteMessage.delete).toHaveBeenCalledWith({ where: { id: 'vm1' } });
+    expect(prisma.voteMessage.delete).toHaveBeenCalledWith({
+      where: { id: 'vm1' },
+    });
     expect(prisma.profil.updateMany).toHaveBeenCalledWith({
       where: { utilisateurId: 'a1' },
       data: { scoreReputation: { increment: -1 } },
@@ -125,7 +141,10 @@ describe('MessagesService.voteMessage', () => {
 
   it('changer de vote met a jour la valeur et ajuste les positifs', async () => {
     const { svc, prisma } = setup();
-    prisma.message.findUnique.mockResolvedValue({ ...target, votesPositifs: 2 });
+    prisma.message.findUnique.mockResolvedValue({
+      ...target,
+      votesPositifs: 2,
+    });
     prisma.voteMessage.findUnique.mockResolvedValue({ id: 'vm1', valeur: 1 });
 
     const res = await svc.voteMessage(voter, 'm1', 'down');
@@ -148,7 +167,10 @@ describe('MessagesService.voteMessage', () => {
 
   it('down -> up : un vote positif en plus', async () => {
     const { svc, prisma } = setup();
-    prisma.message.findUnique.mockResolvedValue({ ...target, votesPositifs: 0 });
+    prisma.message.findUnique.mockResolvedValue({
+      ...target,
+      votesPositifs: 0,
+    });
     prisma.voteMessage.findUnique.mockResolvedValue({ id: 'vm1', valeur: -1 });
 
     await svc.voteMessage(voter, 'm1', 'up');
@@ -168,7 +190,9 @@ describe('MessagesService.voteMessage', () => {
     prisma.message.findUnique.mockResolvedValue(target);
     canalAccess.assertCanAccess.mockRejectedValue(new ForbiddenException('no'));
 
-    await expect(svc.voteMessage(voter, 'm1', 'up')).rejects.toThrow(ForbiddenException);
+    await expect(svc.voteMessage(voter, 'm1', 'up')).rejects.toThrow(
+      ForbiddenException,
+    );
     expect(prisma.voteMessage.create).not.toHaveBeenCalled();
   });
 });

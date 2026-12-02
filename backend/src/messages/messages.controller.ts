@@ -10,7 +10,14 @@ import {
   UseGuards,
   Query,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiParam,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { MessagesService } from './messages.service';
 import { VerifiedGuard } from '../common/guards/verified.guard';
 import { RolesGuard } from '../auth/roles.guard';
@@ -29,8 +36,18 @@ export class MessagesController {
   @Get('canal/:id')
   @ApiOperation({ summary: "Récupérer les messages d'un canal" })
   @ApiParam({ name: 'id', description: 'ID du canal' })
-  @ApiQuery({ name: 'page', required: false, description: 'Numéro de page', example: '1' })
-  @ApiQuery({ name: 'limit', required: false, description: 'Messages par page (max 100)', example: '50' })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    description: 'Numéro de page',
+    example: '1',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: 'Messages par page (max 100)',
+    example: '50',
+  })
   @ApiResponse({ status: 200, description: 'Liste des messages paginée' })
   @ApiResponse({ status: 403, description: 'Canal privé' })
   @ApiResponse({ status: 404, description: 'Canal introuvable' })

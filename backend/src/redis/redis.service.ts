@@ -83,7 +83,9 @@ export class RedisService implements OnModuleInit {
       // Optimize: don't store large objects
       const serialized = JSON.stringify(value);
       if (serialized.length > 10000) {
-        this.logger.warn(`Value too large for ${key} (${serialized.length} bytes) - skipping`);
+        this.logger.warn(
+          `Value too large for ${key} (${serialized.length} bytes) - skipping`,
+        );
         return;
       }
 
@@ -114,12 +116,12 @@ export class RedisService implements OnModuleInit {
 
     try {
       const newValue = await this.client.incr(key);
-      
+
       // Set TTL on first increment
       if (ttlSeconds && newValue === 1) {
         await this.client.expire(key, ttlSeconds);
       }
-      
+
       return newValue;
     } catch (error) {
       this.logger.warn(`Redis INCR failed for ${key}: ${error.message}`);

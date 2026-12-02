@@ -31,7 +31,11 @@ export class UploadsController {
   // dans POST /users/me/verification (champ photoCarteUrl)
   @Post('carte')
   @Throttle({ ttl: 60, limit: 10, blockDuration: 300 })
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024, files: 1 } }))
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+    }),
+  )
   async uploadCarte(@Request() req, @UploadedFile() file: any) {
     const ref = await this.uploads.saveCarte(req.user.id, file);
     return { photoCarteUrl: ref };

@@ -12,15 +12,15 @@ import { RedisService } from './redis.service';
 import { SecurityService } from '../security/security.service';
 
 export interface ThrottleOptions {
-  ttl: number;        // Time window in seconds
-  limit: number;      // Max requests per window
-  blockDuration?: number;  // Block duration after exceeding (seconds)
+  ttl: number; // Time window in seconds
+  limit: number; // Max requests per window
+  blockDuration?: number; // Block duration after exceeding (seconds)
 }
 
 const defaultOptions: ThrottleOptions = {
-  ttl: 60,      // 1 minute window
-  limit: 100,   // 100 requests per minute
-  blockDuration: 300,  // 5 minutes block
+  ttl: 60, // 1 minute window
+  limit: 100, // 100 requests per minute
+  blockDuration: 300, // 5 minutes block
 };
 
 export const THROTTLE_OPTIONS_KEY = 'throttle:options';
@@ -46,10 +46,11 @@ export class RedisThrottlerGuard implements CanActivate {
     const key = this.getKey(request);
 
     // Get options from metadata or use defaults
-    const options = this.reflector.get<ThrottleOptions>(
-      THROTTLE_OPTIONS_KEY,
-      context.getHandler(),
-    ) || defaultOptions;
+    const options =
+      this.reflector.get<ThrottleOptions>(
+        THROTTLE_OPTIONS_KEY,
+        context.getHandler(),
+      ) || defaultOptions;
 
     // If Redis is down, allow request (fail open for availability)
     if (!this.redisService.isConnected()) {
@@ -60,7 +61,7 @@ export class RedisThrottlerGuard implements CanActivate {
       // Check if currently blocked
       const blockKey = `block:${key}`;
       const isBlocked = await this.redisService.exists(blockKey);
-      
+
       if (isBlocked) {
         const ttl = await this.redisService.ttl(blockKey);
         throw new HttpException(
@@ -91,7 +92,10 @@ export class RedisThrottlerGuard implements CanActivate {
 
         // Enregistrer l'IP comme suspecte : a 10 occurrences elle est bloquee 1h
         try {
-          await this.securityService.recordSuspiciousIp(this.getClientIp(request), 'rate_limit');
+          await this.securityService.recordSuspiciousIp(
+            this.getClientIp(request),
+            'rate_limit',
+          );
         } catch {
           // ne jamais bloquer la reponse 429 a cause de la télémétrie
         }
@@ -99,7 +103,8 @@ export class RedisThrottlerGuard implements CanActivate {
         throw new HttpException(
           {
             success: false,
-            message: 'Limite de requêtes dépassée. Veuillez réessayer plus tard.',
+            message:
+              'Limite de requêtes dépassée. Veuillez réessayer plus tard.',
             retryAfter: options.blockDuration,
           },
           HttpStatus.TOO_MANY_REQUESTS,
@@ -111,7 +116,7 @@ export class RedisThrottlerGuard implements CanActivate {
       if (error instanceof HttpException) {
         throw error;
       }
-      
+
       // Redis error - log and allow (fail open)
       this.logger.warn(`Throttling check failed: ${(error as Error).message}`);
       return true;
@@ -125,13 +130,13 @@ export class RedisThrottlerGuard implements CanActivate {
   private getKey(request: Request): string {
     const ip = this.getClientIp(request);
     const userId = (request as any).user?.id;
-    
+
     // If authenticated, use userId (more precise)
     // Otherwise use IP
     if (userId) {
       return `u:${userId}`;
     }
-    
+
     // Normalize IP (handle IPv6)
     const normalizedIp = ip.replace(/:/g, '_');
     return `ip:${normalizedIp}`;
@@ -151,4 +156,3 @@ export class RedisThrottlerGuard implements CanActivate {
     return request.ip || request.socket?.remoteAddress || 'unknown';
   }
 }
-

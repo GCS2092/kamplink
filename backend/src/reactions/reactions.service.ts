@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CanalAccessService } from '../common/services/canal-access.service';
 
@@ -13,8 +17,11 @@ export class ReactionsService {
   ) {}
 
   private async assertMessage(user: Actor, messageId: string) {
-    const m = await this.prisma.message.findUnique({ where: { id: messageId } });
-    if (!m || m.deletedAt || m.estMasque) throw new NotFoundException('Message introuvable');
+    const m = await this.prisma.message.findUnique({
+      where: { id: messageId },
+    });
+    if (!m || m.deletedAt || m.estMasque)
+      throw new NotFoundException('Message introuvable');
     await this.canalAccess.assertCanAccess(user, m.canalId);
     return m;
   }
@@ -49,7 +56,13 @@ export class ReactionsService {
     if (!clean) throw new BadRequestException('Emoji invalide');
 
     const existing = await this.prisma.messageReaction.findUnique({
-      where: { messageId_auteurId_emoji: { messageId, auteurId: user.id, emoji: clean } },
+      where: {
+        messageId_auteurId_emoji: {
+          messageId,
+          auteurId: user.id,
+          emoji: clean,
+        },
+      },
     });
     if (existing) {
       await this.prisma.messageReaction.delete({ where: { id: existing.id } });

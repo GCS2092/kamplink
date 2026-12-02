@@ -1,5 +1,14 @@
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
-import { Controller, Get, Post, Delete, Body, Param, Query, Request, } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Body,
+  Param,
+  Query,
+  Request,
+} from '@nestjs/common';
 import { FavorisService } from './favoris.service';
 import { AddFavoriDto } from './dto/favori.dto';
 
@@ -30,7 +39,11 @@ export class FavorisController {
   }
 
   @Delete(':type/:ressourceId')
-  remove(@Request() req, @Param('type') type: string, @Param('ressourceId') ressourceId: string) {
+  remove(
+    @Request() req,
+    @Param('type') type: string,
+    @Param('ressourceId') ressourceId: string,
+  ) {
     return this.favorisService.remove(req.user.id, type, ressourceId);
   }
 }

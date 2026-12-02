@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { GLOBAL_ADMIN_ROLES } from '../common/services/canal-access.service';
 import { CreateSignalementDto } from './dto/create-signalement.dto';
@@ -20,18 +24,32 @@ export class SignalementsService {
   private async scopeFor(actor: Actor): Promise<any> {
     if (GLOBAL_ADMIN_ROLES.includes(actor.role)) return {};
     const canaux = await this.prisma.canalMembre.findMany({
-      where: { utilisateurId: actor.id, role: { in: ['admin', 'moderateur'] }, estArchive: false },
+      where: {
+        utilisateurId: actor.id,
+        role: { in: ['admin', 'moderateur'] },
+        estArchive: false,
+      },
       select: { canalId: true },
     });
     const ids = canaux.map((c) => c.canalId);
     return {
-      OR: [{ message: { canalId: { in: ids } } }, { document: { canalId: { in: ids } } }],
+      OR: [
+        { message: { canalId: { in: ids } } },
+        { document: { canalId: { in: ids } } },
+      ],
     };
   }
 
   async createSignalement(userId: string, dto: CreateSignalementDto) {
-    if (!dto.cibleUserId && !dto.messageId && !dto.documentId && !dto.opportuniteId) {
-      throw new BadRequestException('Vous devez spécifier une cible pour le signalement');
+    if (
+      !dto.cibleUserId &&
+      !dto.messageId &&
+      !dto.documentId &&
+      !dto.opportuniteId
+    ) {
+      throw new BadRequestException(
+        'Vous devez spécifier une cible pour le signalement',
+      );
     }
     return this.prisma.signalement.create({
       data: {
@@ -45,12 +63,19 @@ export class SignalementsService {
         statut: 'ouvert',
       },
       include: {
-        rapporteur: { select: { id: true, profil: { select: { prenom: true, nom: true } } } },
+        rapporteur: {
+          select: { id: true, profil: { select: { prenom: true, nom: true } } },
+        },
       },
     });
   }
 
-  async getAllSignalements(actor: Actor, statut?: string, page: number = 1, limit: number = 20) {
+  async getAllSignalements(
+    actor: Actor,
+    statut?: string,
+    page: number = 1,
+    limit: number = 20,
+  ) {
     const { p, l, skip } = pg(page, limit);
     const where: any = { ...(await this.scopeFor(actor)) };
     if (statut) where.statut = statut;
@@ -62,8 +87,18 @@ export class SignalementsService {
         skip,
         take: l,
         include: {
-          rapporteur: { select: { id: true, profil: { select: { prenom: true, nom: true } } } },
-          cibleUser: { select: { id: true, profil: { select: { prenom: true, nom: true } } } },
+          rapporteur: {
+            select: {
+              id: true,
+              profil: { select: { prenom: true, nom: true } },
+            },
+          },
+          cibleUser: {
+            select: {
+              id: true,
+              profil: { select: { prenom: true, nom: true } },
+            },
+          },
           message: { select: { id: true, contenu: true } },
           document: { select: { id: true, titre: true } },
           opportunite: { select: { id: true, titre: true } },
@@ -71,15 +106,22 @@ export class SignalementsService {
       }),
       this.prisma.signalement.count({ where }),
     ]);
-    return { data: signalements, meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) } };
+    return {
+      data: signalements,
+      meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) },
+    };
   }
 
   async getSignalementById(actor: Actor, signalementId: string) {
     const signalement = await this.prisma.signalement.findFirst({
       where: { id: signalementId, ...(await this.scopeFor(actor)) },
       include: {
-        rapporteur: { select: { id: true, profil: { select: { prenom: true, nom: true } } } },
-        cibleUser: { select: { id: true, profil: { select: { prenom: true, nom: true } } } },
+        rapporteur: {
+          select: { id: true, profil: { select: { prenom: true, nom: true } } },
+        },
+        cibleUser: {
+          select: { id: true, profil: { select: { prenom: true, nom: true } } },
+        },
         message: { select: { id: true, contenu: true, auteurId: true } },
         document: { select: { id: true, titre: true, uploaderId: true } },
         opportunite: { select: { id: true, titre: true, auteurId: true } },
@@ -89,7 +131,11 @@ export class SignalementsService {
     return signalement;
   }
 
-  async getMySignalements(userId: string, page: number = 1, limit: number = 20) {
+  async getMySignalements(
+    userId: string,
+    page: number = 1,
+    limit: number = 20,
+  ) {
     const { p, l, skip } = pg(page, limit);
     const where = { rapporteurId: userId };
     const [signalements, total] = await Promise.all([
@@ -99,7 +145,12 @@ export class SignalementsService {
         skip,
         take: l,
         include: {
-          cibleUser: { select: { id: true, profil: { select: { prenom: true, nom: true } } } },
+          cibleUser: {
+            select: {
+              id: true,
+              profil: { select: { prenom: true, nom: true } },
+            },
+          },
           message: { select: { id: true, contenu: true } },
           document: { select: { id: true, titre: true } },
           opportunite: { select: { id: true, titre: true } },
@@ -107,12 +158,23 @@ export class SignalementsService {
       }),
       this.prisma.signalement.count({ where }),
     ]);
-    return { data: signalements, meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) } };
+    return {
+      data: signalements,
+      meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) },
+    };
   }
 
-  async updateSignalement(signalementId: string, dto: UpdateSignalementDto, adminId: string, actorRole: string) {
+  async updateSignalement(
+    signalementId: string,
+    dto: UpdateSignalementDto,
+    adminId: string,
+    actorRole: string,
+  ) {
     const signalement = await this.prisma.signalement.findFirst({
-      where: { id: signalementId, ...(await this.scopeFor({ id: adminId, role: actorRole })) },
+      where: {
+        id: signalementId,
+        ...(await this.scopeFor({ id: adminId, role: actorRole })),
+      },
     });
     if (!signalement) throw new NotFoundException('Signalement introuvable');
 

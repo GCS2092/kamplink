@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CanalAccessService } from '../common/services/canal-access.service';
 import { AddFavoriDto } from './dto/favori.dto';
@@ -22,11 +26,17 @@ export class FavorisService {
       }
     } else if (type === 'message') {
       const m = await this.prisma.message.findUnique({ where: { id } });
-      if (!m || m.deletedAt || m.estMasque) throw new NotFoundException('Ressource introuvable');
+      if (!m || m.deletedAt || m.estMasque)
+        throw new NotFoundException('Ressource introuvable');
       await this.canalAccess.assertCanAccess(user, m.canalId);
     } else if (type === 'document') {
       const d = await this.prisma.document.findUnique({ where: { id } });
-      if (!d || d.deletedAt || d.estMasque || (!d.estPublic && d.uploaderId !== user.id)) {
+      if (
+        !d ||
+        d.deletedAt ||
+        d.estMasque ||
+        (!d.estPublic && d.uploaderId !== user.id)
+      ) {
         throw new NotFoundException('Ressource introuvable');
       }
       if (d.canalId) await this.canalAccess.assertCanAccess(user, d.canalId);
@@ -46,7 +56,11 @@ export class FavorisService {
         },
       },
       update: {},
-      create: { utilisateurId: user.id, type: dto.type as any, ressourceId: dto.ressourceId },
+      create: {
+        utilisateurId: user.id,
+        type: dto.type as any,
+        ressourceId: dto.ressourceId,
+      },
     });
   }
 
@@ -59,10 +73,14 @@ export class FavorisService {
   }
 
   async list(user: Actor, type?: string, page = 1, limit = 20) {
-    if (type && !TYPES.includes(type)) throw new BadRequestException('Type invalide');
+    if (type && !TYPES.includes(type))
+      throw new BadRequestException('Type invalide');
     const p = Math.max(1, page || 1);
     const l = Math.min(Math.max(1, limit || 20), 100);
-    const where = { utilisateurId: user.id, ...(type ? { type: type as any } : {}) };
+    const where = {
+      utilisateurId: user.id,
+      ...(type ? { type: type as any } : {}),
+    };
 
     const [rows, total] = await Promise.all([
       this.prisma.favori.findMany({
@@ -74,11 +92,22 @@ export class FavorisService {
       this.prisma.favori.count({ where }),
     ]);
 
-    const ids = (t: string) => rows.filter((r) => r.type === t).map((r) => r.ressourceId);
+    const ids = (t: string) =>
+      rows.filter((r) => r.type === t).map((r) => r.ressourceId);
     const [opps, docs] = await Promise.all([
       this.prisma.opportunite.findMany({
-        where: { id: { in: ids('opportunite') }, deletedAt: null, estMasque: false },
-        select: { id: true, titre: true, entreprise: true, typeOffre: true, dateLimite: true },
+        where: {
+          id: { in: ids('opportunite') },
+          deletedAt: null,
+          estMasque: false,
+        },
+        select: {
+          id: true,
+          titre: true,
+          entreprise: true,
+          typeOffre: true,
+          dateLimite: true,
+        },
       }),
       this.prisma.document.findMany({
         where: {
@@ -104,6 +133,9 @@ export class FavorisService {
             : null,
     }));
 
-    return { data, meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) } };
+    return {
+      data,
+      meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) },
+    };
   }
 }

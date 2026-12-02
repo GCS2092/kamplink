@@ -1,4 +1,10 @@
-import { Injectable, OnModuleInit, Logger, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  OnModuleInit,
+  Logger,
+  UnauthorizedException,
+  BadRequestException,
+} from '@nestjs/common';
 import * as admin from 'firebase-admin';
 
 @Injectable()
@@ -8,7 +14,10 @@ export class FirebaseService implements OnModuleInit {
   onModuleInit() {
     // Initialise Firebase Admin une seule fois au démarrage
     if (!admin.apps.length) {
-      const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+      const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(
+        /\\n/g,
+        '\n',
+      );
       const configured =
         process.env.FIREBASE_PROJECT_ID &&
         process.env.FIREBASE_CLIENT_EMAIL &&
@@ -21,7 +30,9 @@ export class FirebaseService implements OnModuleInit {
         if (process.env.NODE_ENV === 'production') {
           throw new Error('Configuration Firebase manquante ou invalide');
         }
-        this.logger.warn('Firebase non configuré: routes protégées indisponibles (401)');
+        this.logger.warn(
+          'Firebase non configuré: routes protégées indisponibles (401)',
+        );
         return;
       }
 
@@ -54,7 +65,9 @@ export class FirebaseService implements OnModuleInit {
     try {
       return await admin.auth().getUserByPhoneNumber(phone);
     } catch (error) {
-      this.logger.warn(`User lookup failed for phone ${phone}: ${error.message}`);
+      this.logger.warn(
+        `User lookup failed for phone ${phone}: ${error.message}`,
+      );
       throw new BadRequestException('Utilisateur Firebase introuvable');
     }
   }
@@ -79,8 +92,11 @@ export class FirebaseService implements OnModuleInit {
         },
       });
     } catch (error) {
-      this.logger.error(`Push notification failed: ${error.message}`, error.stack);
-      throw new BadRequestException('Échec de l\'envoi de la notification');
+      this.logger.error(
+        `Push notification failed: ${error.message}`,
+        error.stack,
+      );
+      throw new BadRequestException("Échec de l'envoi de la notification");
     }
   }
 
@@ -101,8 +117,11 @@ export class FirebaseService implements OnModuleInit {
         data: payload.data,
       });
     } catch (error) {
-      this.logger.error(`Multicast notification failed: ${error.message}`, error.stack);
-      throw new BadRequestException('Échec de l\'envoi des notifications');
+      this.logger.error(
+        `Multicast notification failed: ${error.message}`,
+        error.stack,
+      );
+      throw new BadRequestException("Échec de l'envoi des notifications");
     }
   }
 }

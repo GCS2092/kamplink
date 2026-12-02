@@ -96,12 +96,19 @@ export class OpportunitesController {
     @Request() req,
     @Body() dto: UpdateOpportuniteDto,
   ) {
-    return this.opportunitesService.updateOpportunite(req.user.id, opportuniteId, dto);
+    return this.opportunitesService.updateOpportunite(
+      req.user.id,
+      opportuniteId,
+      dto,
+    );
   }
 
   @Delete(':id')
   deleteOpportunite(@Param('id') opportuniteId: string, @Request() req) {
-    return this.opportunitesService.deleteOpportunite(req.user.id, opportuniteId);
+    return this.opportunitesService.deleteOpportunite(
+      req.user.id,
+      opportuniteId,
+    );
   }
 
   // ─────────────────────────────────────────

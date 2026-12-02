@@ -2,7 +2,9 @@ import { ForbiddenException } from '@nestjs/common';
 import { IpBlockerGuard } from './ip-blocker.guard';
 
 function setup(isBlocked: boolean) {
-  const securityService = { isIpBlocked: jest.fn().mockResolvedValue(isBlocked) };
+  const securityService = {
+    isIpBlocked: jest.fn().mockResolvedValue(isBlocked),
+  };
   const guard = new IpBlockerGuard(securityService as any);
 
   const makeCtx = (req: any) =>
@@ -13,7 +15,11 @@ function setup(isBlocked: boolean) {
   return { guard, securityService, makeCtx };
 }
 
-const baseReq = { headers: {}, ip: '9.9.9.9', socket: { remoteAddress: '9.9.9.9' } };
+const baseReq = {
+  headers: {},
+  ip: '9.9.9.9',
+  socket: { remoteAddress: '9.9.9.9' },
+};
 
 describe('IpBlockerGuard', () => {
   it('laisse passer une IP non bloquee', async () => {
@@ -24,7 +30,9 @@ describe('IpBlockerGuard', () => {
 
   it('rejette avec 403 une IP bloquee', async () => {
     const { guard, makeCtx } = setup(true);
-    await expect(guard.canActivate(makeCtx(baseReq))).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(guard.canActivate(makeCtx(baseReq))).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
   });
 
   it('ignore X-Forwarded-For sans TRUST_PROXY (anti-spoofing)', async () => {

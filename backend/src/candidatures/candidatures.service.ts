@@ -28,29 +28,45 @@ export class CandidaturesService {
   ) {}
 
   async apply(user: Actor, opportuniteId: string, dto: ApplyDto) {
-    const opp = await this.prisma.opportunite.findUnique({ where: { id: opportuniteId } });
-    if (!opp || opp.deletedAt || opp.estMasque || !opp.estActive || opp.estExpiree) {
+    const opp = await this.prisma.opportunite.findUnique({
+      where: { id: opportuniteId },
+    });
+    if (
+      !opp ||
+      opp.deletedAt ||
+      opp.estMasque ||
+      !opp.estActive ||
+      opp.estExpiree
+    ) {
       throw new NotFoundException('Opportunité introuvable ou fermée');
     }
     if (opp.dateLimite && opp.dateLimite < new Date()) {
       throw new BadRequestException('La date limite est dépassée');
     }
     if (opp.auteurId === user.id) {
-      throw new ForbiddenException('Vous ne pouvez pas candidater à votre propre opportunité');
+      throw new ForbiddenException(
+        'Vous ne pouvez pas candidater à votre propre opportunité',
+      );
     }
 
     // CV: celui fourni, sinon celui du profil
-    const profil = await this.prisma.profil.findUnique({ where: { utilisateurId: user.id } });
+    const profil = await this.prisma.profil.findUnique({
+      where: { utilisateurId: user.id },
+    });
     const cvUrl = dto.cvUrl ?? profil?.cvUrl ?? null;
     const lettre = dto.lettreMotivation
       ? this.sanitization.sanitizePlainText(dto.lettreMotivation)
       : null;
 
     const existing = await this.prisma.candidature.findUnique({
-      where: { opportuniteId_candidatId: { opportuniteId, candidatId: user.id } },
+      where: {
+        opportuniteId_candidatId: { opportuniteId, candidatId: user.id },
+      },
     });
     if (existing && existing.statut !== 'retiree') {
-      throw new ConflictException('Vous avez déjà candidaté à cette opportunité');
+      throw new ConflictException(
+        'Vous avez déjà candidaté à cette opportunité',
+      );
     }
 
     const candidature = existing
@@ -59,7 +75,12 @@ export class CandidaturesService {
           data: { statut: 'envoyee', cvUrl, lettreMotivation: lettre },
         })
       : await this.prisma.candidature.create({
-          data: { opportuniteId, candidatId: user.id, cvUrl, lettreMotivation: lettre },
+          data: {
+            opportuniteId,
+            candidatId: user.id,
+            cvUrl,
+            lettreMotivation: lettre,
+          },
         });
 
     this.notifications.notifySafe(
@@ -72,11 +93,19 @@ export class CandidaturesService {
     return candidature;
   }
 
-  async listForOpportunite(user: Actor, opportuniteId: string, page = 1, limit = 20) {
-    const opp = await this.prisma.opportunite.findUnique({ where: { id: opportuniteId } });
-    if (!opp || opp.deletedAt) throw new NotFoundException('Opportunité introuvable');
+  async listForOpportunite(
+    user: Actor,
+    opportuniteId: string,
+    page = 1,
+    limit = 20,
+  ) {
+    const opp = await this.prisma.opportunite.findUnique({
+      where: { id: opportuniteId },
+    });
+    if (!opp || opp.deletedAt)
+      throw new NotFoundException('Opportunité introuvable');
     if (opp.auteurId !== user.id && !GLOBAL_ADMIN_ROLES.includes(user.role)) {
-      throw new ForbiddenException('Réservé à l\'auteur de l\'opportunité');
+      throw new ForbiddenException("Réservé à l'auteur de l'opportunité");
     }
     const { p, l, skip } = paginate(page, limit);
     const where = { opportuniteId, statut: { not: 'retiree' as const } };
@@ -92,7 +121,13 @@ export class CandidaturesService {
             select: {
               id: true,
               profil: {
-                select: { prenom: true, nom: true, avatarUrl: true, niveau: true, statutVerification: true },
+                select: {
+                  prenom: true,
+                  nom: true,
+                  avatarUrl: true,
+                  niveau: true,
+                  statutVerification: true,
+                },
               },
             },
           },
@@ -100,7 +135,10 @@ export class CandidaturesService {
       }),
       this.prisma.candidature.count({ where }),
     ]);
-    return { data, meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) } };
+    return {
+      data,
+      meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) },
+    };
   }
 
   async mine(user: Actor, page = 1, limit = 20) {
@@ -113,26 +151,48 @@ export class CandidaturesService {
         skip,
         take: l,
         include: {
-          opportunite: { select: { id: true, titre: true, entreprise: true, typeOffre: true, dateLimite: true } },
+          opportunite: {
+            select: {
+              id: true,
+              titre: true,
+              entreprise: true,
+              typeOffre: true,
+              dateLimite: true,
+            },
+          },
         },
       }),
       this.prisma.candidature.count({ where }),
     ]);
-    return { data, meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) } };
+    return {
+      data,
+      meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) },
+    };
   }
 
-  async setStatut(user: Actor, id: string, statut: 'vue' | 'acceptee' | 'refusee') {
+  async setStatut(
+    user: Actor,
+    id: string,
+    statut: 'vue' | 'acceptee' | 'refusee',
+  ) {
     const c = await this.prisma.candidature.findUnique({
       where: { id },
       include: { opportunite: { select: { auteurId: true, titre: true } } },
     });
     if (!c) throw new NotFoundException('Candidature introuvable');
-    if (c.opportunite.auteurId !== user.id && !GLOBAL_ADMIN_ROLES.includes(user.role)) {
-      throw new ForbiddenException('Réservé à l\'auteur de l\'opportunité');
+    if (
+      c.opportunite.auteurId !== user.id &&
+      !GLOBAL_ADMIN_ROLES.includes(user.role)
+    ) {
+      throw new ForbiddenException("Réservé à l'auteur de l'opportunité");
     }
-    if (c.statut === 'retiree') throw new ConflictException('Candidature retirée par le candidat');
+    if (c.statut === 'retiree')
+      throw new ConflictException('Candidature retirée par le candidat');
 
-    const updated = await this.prisma.candidature.update({ where: { id }, data: { statut } });
+    const updated = await this.prisma.candidature.update({
+      where: { id },
+      data: { statut },
+    });
 
     if (statut === 'acceptee' || statut === 'refusee') {
       this.notifications.notifySafe(
@@ -148,8 +208,13 @@ export class CandidaturesService {
 
   async withdraw(user: Actor, id: string) {
     const c = await this.prisma.candidature.findUnique({ where: { id } });
-    if (!c || c.candidatId !== user.id) throw new NotFoundException('Candidature introuvable');
-    if (c.statut === 'acceptee') throw new ConflictException('Candidature déjà acceptée');
-    return this.prisma.candidature.update({ where: { id }, data: { statut: 'retiree' } });
+    if (!c || c.candidatId !== user.id)
+      throw new NotFoundException('Candidature introuvable');
+    if (c.statut === 'acceptee')
+      throw new ConflictException('Candidature déjà acceptée');
+    return this.prisma.candidature.update({
+      where: { id },
+      data: { statut: 'retiree' },
+    });
   }
 }

@@ -47,7 +47,7 @@ import { RedisModule } from './redis/redis.module';
     // Modules Globaux
     FirebaseModule,
     PrismaModule,
-    RedisModule,        // Redis Upstash - cache + sécurité
+    RedisModule, // Redis Upstash - cache + sécurité
     SecurityModule,
     CommonModule,
     // Modules Métier

@@ -38,8 +38,11 @@ export class EntreprisesService {
   // ---------- Representant ----------
 
   async create(user: Actor, dto: CreateEntrepriseDto) {
-    const existing = await this.prisma.entreprise.findUnique({ where: { representantId: user.id } });
-    if (existing) throw new ConflictException('Vous avez déjà une entreprise enregistrée');
+    const existing = await this.prisma.entreprise.findUnique({
+      where: { representantId: user.id },
+    });
+    if (existing)
+      throw new ConflictException('Vous avez déjà une entreprise enregistrée');
 
     // Les doublons d'email ou de SIRET (P2002) deviennent un 409 via le filtre global
     const entreprise = await this.prisma.entreprise.create({
@@ -75,26 +78,35 @@ export class EntreprisesService {
   }
 
   async me(user: Actor) {
-    const e = await this.prisma.entreprise.findUnique({ where: { representantId: user.id } });
+    const e = await this.prisma.entreprise.findUnique({
+      where: { representantId: user.id },
+    });
     if (!e) throw new NotFoundException('Aucune entreprise enregistrée');
     return e;
   }
 
   async updateMe(user: Actor, dto: UpdateEntrepriseDto) {
-    const e = await this.prisma.entreprise.findUnique({ where: { representantId: user.id } });
+    const e = await this.prisma.entreprise.findUnique({
+      where: { representantId: user.id },
+    });
     if (!e) throw new NotFoundException('Aucune entreprise enregistrée');
-    if (e.statut === 'suspended') throw new ForbiddenException('Entreprise suspendue');
+    if (e.statut === 'suspended')
+      throw new ForbiddenException('Entreprise suspendue');
 
     const data: any = {
       ...(dto.nom && { nom: dto.nom.trim() }),
       ...(dto.description !== undefined && { description: dto.description }),
-      ...(dto.emailContact && { emailContact: dto.emailContact.trim().toLowerCase() }),
+      ...(dto.emailContact && {
+        emailContact: dto.emailContact.trim().toLowerCase(),
+      }),
       ...(dto.telephone !== undefined && { telephone: dto.telephone }),
       ...(dto.siteWeb !== undefined && { siteWeb: dto.siteWeb }),
       ...(dto.adresse !== undefined && { adresse: dto.adresse }),
       ...(dto.siret !== undefined && { siret: dto.siret }),
       ...(dto.logoUrl !== undefined && { logoUrl: dto.logoUrl }),
-      ...(dto.documentVerif !== undefined && { documentVerif: dto.documentVerif }),
+      ...(dto.documentVerif !== undefined && {
+        documentVerif: dto.documentVerif,
+      }),
     };
     // Une demande rejetee corrigee repart en validation
     if (e.statut === 'rejected') {
@@ -121,7 +133,10 @@ export class EntreprisesService {
       }),
       this.prisma.entreprise.count({ where }),
     ]);
-    return { data, meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) } };
+    return {
+      data,
+      meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) },
+    };
   }
 
   async getActive(id: string) {
@@ -163,7 +178,10 @@ export class EntreprisesService {
       }),
       this.prisma.entreprise.count({ where }),
     ]);
-    return { data, meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) } };
+    return {
+      data,
+      meta: { total, page: p, limit: l, totalPages: Math.ceil(total / l) },
+    };
   }
 
   async decide(
@@ -175,22 +193,35 @@ export class EntreprisesService {
     const e = await this.prisma.entreprise.findUnique({ where: { id } });
     if (!e) throw new NotFoundException('Entreprise introuvable');
 
-    if (action === 'approve' && e.statut === 'active') throw new ConflictException('Déjà active');
+    if (action === 'approve' && e.statut === 'active')
+      throw new ConflictException('Déjà active');
     if (action === 'reject') {
-      if (e.statut !== 'pending') throw new ConflictException('Seule une demande en attente peut être rejetée');
-      if (!commentaire || !commentaire.trim()) throw new BadRequestException('Un motif est requis');
+      if (e.statut !== 'pending')
+        throw new ConflictException(
+          'Seule une demande en attente peut être rejetée',
+        );
+      if (!commentaire || !commentaire.trim())
+        throw new BadRequestException('Un motif est requis');
     }
     if (action === 'suspend' && e.statut !== 'active') {
-      throw new ConflictException('Seule une entreprise active peut être suspendue');
+      throw new ConflictException(
+        'Seule une entreprise active peut être suspendue',
+      );
     }
 
-    const statut = action === 'approve' ? 'active' : action === 'reject' ? 'rejected' : 'suspended';
+    const statut =
+      action === 'approve'
+        ? 'active'
+        : action === 'reject'
+          ? 'rejected'
+          : 'suspended';
     const ops: any[] = [
       this.prisma.entreprise.update({
         where: { id },
         data: {
           statut,
-          commentaireAdmin: action === 'approve' ? null : commentaire?.trim() || null,
+          commentaireAdmin:
+            action === 'approve' ? null : commentaire?.trim() || null,
           verifiedAt: action === 'approve' ? new Date() : e.verifiedAt,
           verifiedBy: action === 'approve' ? admin.id : e.verifiedBy,
         },
@@ -227,12 +258,22 @@ export class EntreprisesService {
 
     if (e.representantId) {
       const titre =
-        action === 'approve' ? 'Entreprise validée' : action === 'reject' ? 'Entreprise refusée' : 'Entreprise suspendue';
+        action === 'approve'
+          ? 'Entreprise validée'
+          : action === 'reject'
+            ? 'Entreprise refusée'
+            : 'Entreprise suspendue';
       const corps =
         action === 'approve'
           ? `Votre entreprise « ${e.nom} » a été validée.`
           : `Votre entreprise « ${e.nom} » : ${commentaire?.trim() || 'décision de la modération'}.`;
-      this.notifications.notifySafe(e.representantId, 'moderation', titre, corps, { entrepriseId: id });
+      this.notifications.notifySafe(
+        e.representantId,
+        'moderation',
+        titre,
+        corps,
+        { entrepriseId: id },
+      );
     }
     return results[0];
   }
