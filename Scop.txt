@@ -1,0 +1,2390 @@
+==============================================================
+                         KAMPLINK
+          Réseau social pour étudiants - Document d'idées
+==============================================================
+
+
+SOMMAIRE
+  1. Présentation
+  2. Glossaire
+  3. Vue d'ensemble des rôles
+  4. Le rôle ÉTUDIANT (détail complet)
+  5. Le rôle MODÉRATEUR (détail complet)
+  6. Le rôle ADMINISTRATEUR (détail complet)
+  7. Cycle de vie d'un compte
+  8. Sanctions et modération
+  9. Règles générales de la plateforme
+ 10. Vérification de l'étudiant et invitations
+ 11. Partenariats avec les établissements
+ 12. Communautés et présidents de communauté
+ 13. Guide de modération
+ 14. Cadre juridique et responsabilité
+ 15. Gouvernance
+ 16. Équipe, accessibilité et budget
+ 17. Parcours types
+ 18. Lancement progressif et indicateurs de réussite
+ 19. Priorités de la première version
+ 20. Risques et réponses prévues
+ 21. Décisions retenues
+ 22. Idées pour plus tard
+
+Dans ce document, une DIRECTIVE est une règle à appliquer telle
+quelle. Les fonctions marquées [PHASE 2] ne font pas partie de
+la première version (voir sections 18 et 19).
+
+
+--------------------------------------------------------------
+1. PRÉSENTATION
+--------------------------------------------------------------
+Kamplink est un réseau social réservé aux étudiants. Chaque
+membre est vérifié avant d'accéder à la communauté, ce qui crée
+un espace de confiance où l'on sait que l'on parle à de vrais
+étudiants.
+
+1.1 OBJECTIFS
+- Réunir les étudiants dans un espace sûr et authentique
+- Permettre de se faire des amis dans et en dehors de son
+  établissement
+- Faciliter l'entraide, les échanges et la vie étudiante, y
+  compris la vie des communautés et associations étudiantes
+- Garantir un climat respectueux grâce à une équipe de
+  modération
+- Offrir à l'administration un contrôle global de la plateforme
+- Respecter la vie privée et protéger les données de chacun
+
+1.2 POURQUOI KAMPLINK ET PAS UN AUTRE OUTIL
+Les étudiants utilisent déjà des messageries et des réseaux
+généralistes. Kamplink doit apporter ce que ces outils ne
+donnent pas :
+- La certitude de parler à de vrais étudiants vérifiés
+- Les annonces officielles de l'école et de la filière au même
+  endroit
+- L'entraide organisée par filière
+- La vie des communautés et associations, avec des responsables
+  identifiés
+- Un cadre de modération clair et un climat respectueux
+
+DIRECTIVE : en phase 1, Kamplink n'a qu'un usage principal :
+la communauté de la filière (annonces, entraide, échanges).
+Cet usage doit être très bien fait avant d'ajouter d'autres
+fonctions. Un réseau vérifié mais vide n'a aucune valeur.
+
+1.3 PRINCIPES
+Principe de hiérarchie : l'administrateur supervise les
+modérateurs, qui surveillent la communauté des étudiants.
+
+Principe de confiance : personne n'entre dans la communauté sans
+avoir prouvé qu'il est étudiant. Cette preuve se fait par l'une
+des trois voies décrites en section 10, dans cet ordre de
+préférence :
+  1. Le code d'invitation personnel, quand l'établissement a
+     fourni la liste officielle de ses étudiants
+  2. Le mail étudiant de l'établissement
+  3. La carte étudiante (ou un justificatif d'inscription)
+     examinée par un modérateur
+
+Principe de départ : Kamplink démarre petit, avec une seule
+filière d'un seul établissement, puis s'ouvre progressivement
+(voir section 18).
+
+Principe d'exclusivité : la plateforme ne concerne que des
+étudiants. Les diplômés passent en statut limité "ancien
+étudiant" après un délai de grâce.
+
+
+--------------------------------------------------------------
+2. GLOSSAIRE
+--------------------------------------------------------------
+Étudiant vérifié
+  Étudiant dont l'inscription a été confirmée par l'une des
+  trois voies de vérification. Il a accès à la communauté.
+
+Vérification
+  Procédure qui prouve qu'une personne est étudiante dans un
+  établissement donné. Elle est refaite chaque année.
+
+Liste officielle
+  Fichier fourni par un établissement avec ses étudiants
+  inscrits (nom, prénom, matricule, filière, niveau).
+
+Matricule
+  Numéro d'étudiant attribué par l'établissement, présent sur
+  la carte étudiante.
+
+Invitation personnelle
+  Lien, code écrit ou QR généré pour un étudiant précis de la
+  liste officielle. À usage unique et limité dans le temps.
+
+Mail étudiant
+  Adresse fournie par l'établissement à ses étudiants.
+
+Justificatif
+  Document qui prouve l'inscription : carte étudiante,
+  certificat de scolarité, reçu d'inscription, attestation.
+
+Communauté
+  Espace officiel d'une association, d'un club, d'une
+  délégation ou d'une filière, géré par un responsable.
+
+Communauté de filière
+  Communauté officielle d'une filière, créée à l'ouverture, où
+  tous les étudiants vérifiés de la filière sont ajoutés.
+
+Groupe
+  Espace libre créé par un étudiant autour d'un intérêt ou d'un
+  projet, sans statut officiel.
+
+Président de communauté
+  Étudiant vérifié qui gère une communauté officielle, dans les
+  limites décrites en section 12.
+
+Co-gestionnaire
+  Étudiant qui aide un président ou un créateur de groupe à
+  gérer son espace.
+
+Représentant d'établissement
+  Personne désignée par l'école pour mettre à jour sa liste et
+  publier ses annonces officielles.
+
+Modérateur
+  Étudiant vérifié, nommé par l'administrateur, qui vérifie les
+  étudiants et traite les signalements.
+
+Administrateur
+  Responsable de la plateforme, avec les pouvoirs les plus
+  étendus.
+
+Signalement
+  Alerte envoyée par un étudiant pour un contenu ou un
+  comportement.
+
+Avertissement
+  Premier niveau de sanction : message de rappel des règles.
+
+Masquage
+  Retrait d'un contenu de la vue des autres, sans l'effacer
+  tout de suite.
+
+Suspension
+  Blocage temporaire d'un compte, pour une durée précise.
+
+Bannissement
+  Exclusion définitive de la plateforme.
+
+Contestation
+  Demande de réexamen d'une sanction par l'étudiant.
+
+Comité d'appel
+  Groupe indépendant qui réexamine les bannissements contestés
+  et les cas sensibles (section 15).
+
+Escalade
+  Transmission d'un dossier à un niveau supérieur (du modérateur
+  à l'administrateur).
+
+Délai de grâce
+  Période pendant laquelle un accès reste partiel après
+  l'expiration de la vérification, pour laisser le temps de la
+  renouveler.
+
+Ancien étudiant
+  Statut limité d'un diplômé après le délai de grâce.
+
+Double authentification
+  Deuxième confirmation (en plus du mot de passe) demandée pour
+  se connecter.
+
+Journal d'activité
+  Historique infalsifiable des actions importantes (qui, quoi,
+  quand, pourquoi).
+
+Phase
+  Étape du lancement : phase 1 (une filière), phase 2
+  (établissement), phase 3 (plusieurs établissements).
+
+
+--------------------------------------------------------------
+3. VUE D'ENSEMBLE DES RÔLES
+--------------------------------------------------------------
+ÉTUDIANT
+  Membre de la communauté. Il a un profil, une carte étudiante
+  et des amis. Il publie, discute, participe, et peut signaler
+  ce qui ne va pas. Il n'accède à la communauté qu'une fois
+  vérifié. Un étudiant peut aussi recevoir le statut de
+  "président de communauté" pour animer une association ou un
+  club (section 12).
+
+MODÉRATEUR
+  Étudiant vérifié, gardien de la communauté. Il vérifie les
+  cartes étudiantes, traite les signalements et applique les
+  sanctions de premier niveau. Son travail est tracé et
+  contrôlé.
+
+ADMINISTRATEUR
+  Responsable de la plateforme. Il gère l'équipe de modération,
+  les établissements et leurs listes d'étudiants, les règles et
+  les sanctions les plus lourdes. Il n'est pas obligatoirement
+  étudiant.
+
+
+--------------------------------------------------------------
+4. LE RÔLE ÉTUDIANT
+--------------------------------------------------------------
+
+4.1 COMPTE ET INSCRIPTION
+- Avoir 18 ans minimum (aucun mineur accepté dans un premier
+  temps)
+- S'inscrire par l'une des voies de vérification (section 10) :
+  lien ou code d'invitation personnel, mail étudiant, ou carte
+- Accepter les conditions d'utilisation, les règles de la
+  communauté et la politique de confidentialité (obligatoire)
+- Créer un compte avec un email et un mot de passe
+- Confirmer son email
+- Choisir son établissement (déjà rempli si l'invitation est
+  personnelle)
+- Renseigner son numéro d'étudiant (matricule) tel qu'il figure
+  sur sa carte
+- Suivre l'état de sa vérification (en attente, validée,
+  refusée)
+- Recevoir la raison du refus si la vérification échoue et
+  pouvoir renvoyer un justificatif ou contacter le centre d'aide
+- Se connecter et se déconnecter
+- Réinitialiser son mot de passe en cas d'oubli
+- Modifier son mot de passe et son email (avec confirmation)
+- Voir et fermer ses sessions ouvertes sur d'autres appareils
+- Désactiver temporairement son compte
+- Supprimer définitivement son compte
+- Être guidé à la première connexion par un court accueil :
+  réglage de la confidentialité, présentation des règles,
+  suggestion des premiers amis et de la communauté de sa filière
+
+Étudiants particuliers :
+- Nouvel étudiant sans carte : il peut envoyer à la place un
+  certificat de scolarité, un reçu d'inscription ou une
+  attestation de l'école
+- Étudiant international, en échange ou en double cursus : les
+  cartes dans une autre langue ou d'un établissement étranger
+  sont examinées à la main par un modérateur
+- Étudiant qui change d'école ou de filière : voir section 11
+
+Condition d'accès :
+Un étudiant n'accède à Kamplink (profils des autres, amis,
+publications, groupes, messagerie) que si sa vérification est
+réussie : code personnel retrouvé sur la liste de son école,
+mail étudiant confirmé, ou carte validée par un modérateur.
+Tant que ce n'est pas le cas, il ne voit que son propre profil
+et l'état de sa vérification.
+
+4.2 PROFIL
+Informations du profil :
+- Nom et prénom (identiques à la carte étudiante)
+- Photo de profil et photo de couverture
+- Établissement
+- Filière et niveau d'études (ex : Licence 2, Master 1)
+- Année d'entrée
+- Bio (courte présentation)
+- Centres d'intérêt et passions
+- Communautés dont il est membre
+- Langues parlées
+- Ville
+
+Actions possibles :
+- Modifier ces informations à tout moment
+- Le nom, l'établissement et la filière ne se changent pas
+  librement : tout changement doit être justifié et revérifié
+- Choisir ce qui est visible et par qui (tout le monde, amis
+  seulement, personne)
+- Consulter le profil d'un autre étudiant
+- Voir le nombre d'amis et les amis en commun
+- Afficher un badge "Étudiant vérifié" une fois la vérification
+  réussie
+
+Quand l'école fournit sa liste, le nom, la filière et le niveau
+sont repris de la liste officielle : l'étudiant les confirme au
+lieu de les déclarer lui-même.
+
+DIRECTIVE : par défaut, un nouveau profil est protecteur :
+ville, liste d'amis et publications visibles par les amis
+seulement. Le profil d'un étudiant d'un autre établissement
+n'affiche que le nom, l'école et la filière, tant que l'étudiant
+n'a pas ouvert d'autres réglages. En phase 1, il n'y a qu'un
+seul établissement.
+
+4.3 CARTE ÉTUDIANTE ET JUSTIFICATIFS
+- Téléverser sa carte (recto, et verso si nécessaire), ou un
+  justificatif d'inscription si la carte n'est pas encore
+  disponible
+- Voir le statut : en attente, validée, refusée, expirée
+- Renouveler sa vérification chaque nouvelle année universitaire
+  (ou être revérifié automatiquement si l'école met à jour sa
+  liste)
+- Être prévenu avant l'expiration
+- Les autres étudiants ne voient jamais l'image de la carte :
+  seuls les modérateurs et administrateurs habilités y ont
+  accès, et uniquement pour vérifier
+- Il est conseillé de masquer les informations non nécessaires
+  (adresse, numéro de sécurité sociale, code-barres) avant
+  l'envoi
+
+DIRECTIVE : l'image de la carte est supprimée après la décision
+de vérification, au plus tard 30 jours après. On conserve le
+résultat de la vérification, pas la carte.
+
+4.4 AMIS
+- Rechercher un étudiant (par nom, établissement, filière)
+- Envoyer une demande d'ami (avec une limite quotidienne pour
+  éviter le spam)
+- Annuler une demande envoyée
+- Accepter ou refuser une demande reçue (un refus ne notifie
+  pas l'autre personne)
+- Consulter sa liste d'amis et la trier ou la rechercher
+- Voir les amis d'un autre étudiant (selon sa confidentialité)
+- Recevoir des suggestions d'amis (même établissement, même
+  filière, mêmes communautés, amis en commun, mêmes centres
+  d'intérêt)
+- Retirer un ami (sans notification)
+- Bloquer un étudiant (il ne peut plus voir le profil, envoyer
+  une demande ni écrire, et ne sait pas qu'il est bloqué)
+- Débloquer un étudiant
+- Consulter la liste de ses bloqués
+
+4.5 PUBLICATIONS ET FIL D'ACTUALITÉ
+En phase 1, les publications se font dans la communauté de la
+filière et dans les communautés officielles.
+- Publier un message, une photo ou un lien
+- Modifier ou supprimer sa publication (une mention "modifié"
+  s'affiche après modification)
+- Choisir qui voit sa publication (amis, mon établissement,
+  tout le monde) [PHASE 2 pour les publications hors
+  communauté]
+- Consulter son fil d'actualité (publications de ses amis, de
+  ses groupes et de ses communautés)
+- Aimer une publication
+- Commenter, répondre à un commentaire
+- Modifier ou supprimer son commentaire
+- Partager une publication
+- Enregistrer une publication pour la retrouver plus tard
+- Mentionner un ami dans une publication ou un commentaire
+- Retirer une mention ou une identification sur une photo qu'on
+  n'a pas publiée
+- Ne pas publier de photos d'autres personnes sans leur accord
+
+4.6 MESSAGERIE [PHASE 2]
+- Envoyer un message privé à un ami
+- Créer une conversation de groupe entre amis
+- Envoyer texte, photos et fichiers (avec une taille maximum)
+- Voir si le message a été lu
+- Supprimer un message de son côté ou quitter une conversation
+- Mettre une conversation en sourdine
+- Ne pas pouvoir écrire à quelqu'un qui l'a bloqué
+- Recevoir les messages d'un non-ami dans une boîte de demandes
+  séparée, à accepter ou refuser, si ce réglage est activé
+
+4.7 GROUPES ET COMMUNAUTÉS
+Disponible dès la phase 1 :
+- Rejoindre la communauté officielle de sa filière (ajout
+  automatique après vérification)
+- Rejoindre les communautés et associations officielles de son
+  établissement
+- Recevoir les annonces de ses communautés
+
+Groupes libres [PHASE 2] :
+- Rechercher et rejoindre un groupe (par établissement, filière,
+  club, centre d'intérêt)
+- Créer un groupe (public ou sur invitation) en acceptant la
+  responsabilité d'en respecter les règles
+- Inviter des amis dans un groupe
+- Publier et commenter dans un groupe
+- Quitter un groupe
+- En tant que créateur d'un groupe : accepter ou refuser les
+  demandes, retirer un membre, nommer un co-gestionnaire,
+  définir les règles du groupe, supprimer le groupe
+- Si le créateur quitte ou disparaît, le groupe est confié à un
+  co-gestionnaire ou fermé
+
+Les communautés officielles gérées par un président suivent
+les règles de la section 12.
+
+4.8 ÉVÉNEMENTS [PHASE 2]
+- Consulter les événements de son établissement, de ses groupes
+  et de ses communautés
+- Créer un événement (date, lieu, description)
+- Indiquer sa participation : je participe, peut-être, non
+- Inviter des amis
+- Recevoir un rappel avant l'événement
+- Annuler un événement qu'on a créé (les participants sont
+  prévenus)
+- Suivre les conseils de sécurité pour les rencontres (lieu
+  public, informer un proche, ne pas partager son adresse)
+
+4.9 NOTIFICATIONS
+- Être notifié des demandes d'ami, acceptations, messages,
+  mentions, commentaires, invitations, événements
+- Être notifié de l'état de sa vérification et de sa carte
+- Être notifié d'un avertissement ou d'une sanction reçue
+- Choisir quelles notifications recevoir (les notifications de
+  sécurité et de sanction ne peuvent pas être désactivées)
+
+4.10 SIGNALEMENT, SÉCURITÉ ET BIEN-ÊTRE
+- Signaler un profil, une publication, un commentaire, un
+  message, un groupe, une communauté ou un événement
+- Indiquer le motif : harcèlement, faux profil, contenu
+  inapproprié, spam, arnaque, usurpation d'identité, menaces,
+  discrimination, harcèlement ou violence sexuelle, triche
+  académique, autre
+- Ajouter un commentaire pour expliquer
+- Le signalant reste anonyme pour la personne signalée
+- Être informé que son signalement a été traité
+- Les signalements abusifs répétés peuvent eux-mêmes être
+  sanctionnés
+- Bloquer sans avoir à justifier
+- Se protéger du harcèlement : limiter qui peut commenter ou
+  écrire, masquer des mots, restreindre quelqu'un sans le
+  bloquer
+- Contester une sanction reçue (voir section 8)
+- En cas de situation grave (menace, détresse, danger), accéder
+  à une page d'aide avec les contacts d'urgence et les services
+  d'écoute
+- Retrouver des ressources de bien-être et de soutien
+  psychologique, avec un rappel pendant les périodes d'examens
+
+Signalement sensible (discrimination, harcèlement ou violence
+sexuelle) :
+- Un parcours spécifique, plus confidentiel, avec un bouton
+  dédié
+- Traité uniquement par des modérateurs désignés et formés
+- La personne concernée est accompagnée et orientée vers les
+  services d'aide de son école et les services spécialisés
+- Elle n'est jamais obligée de se confronter à l'autre personne
+- Aucune transmission à l'école ou aux autorités sans son accord,
+  sauf danger immédiat ou obligation légale
+
+4.11 PARAMÈTRES ET AIDE
+- Confidentialité : qui voit mon profil, mes amis, mes
+  publications, qui peut m'envoyer une demande ou un message
+- Notifications
+- Langue de l'application
+- Mode économie de données : pages légères, images compressées,
+  utile quand la connexion est limitée ou coûteuse
+- Gestion du compte (email, mot de passe, sessions,
+  désactivation, suppression)
+- Téléchargement d'une copie de ses données personnelles
+- Droit de demander la correction ou la suppression de ses
+  données
+- Centre d'aide : questions fréquentes et formulaire de contact
+  pour les problèmes de vérification, de sanction ou de compte
+
+4.12 CE QUE L'ÉTUDIANT NE PEUT PAS FAIRE
+- Voir la carte étudiante d'un autre
+- Accéder aux espaces de modération et d'administration
+- Sanctionner un autre utilisateur (il peut seulement signaler)
+- Avoir plusieurs comptes
+- Utiliser un faux nom ou le nom d'une autre personne
+- Utiliser Kamplink avant que sa vérification soit réussie
+- Prêter, vendre ou transmettre son compte ou son code
+  d'invitation
+- Utiliser des outils automatiques (robots) pour envoyer des
+  demandes ou des messages en masse
+- Partager des sujets d'examen, vendre des travaux ou organiser
+  de la triche (section 9)
+
+4.13 SES RESPONSABILITÉS
+- Respecter les règles de la communauté (section 9)
+- Respecter les autres, leurs opinions et leur vie privée
+- Signaler ce qui ne va pas plutôt que de répondre par la
+  violence verbale
+- Garder ses identifiants secrets
+
+
+--------------------------------------------------------------
+5. LE RÔLE MODÉRATEUR
+--------------------------------------------------------------
+Le modérateur est un étudiant vérifié. Il dispose de tout ce
+qu'un étudiant peut faire, plus les pouvoirs ci-dessous. Son
+compte est protégé par une double authentification obligatoire,
+car il donne accès à des données sensibles.
+
+5.1 RECRUTEMENT, FORMATION ET ENGAGEMENT
+DIRECTIVE : un modérateur est un étudiant vérifié, volontaire et
+recommandé par un délégué de classe ou un président de
+communauté, choisi par l'administrateur.
+- Signe la charte de modération et un engagement de
+  confidentialité
+- Suit une formation courte (règles, guide de modération,
+  protection des données, gestion des cas sensibles)
+- Passe une période d'essai pendant laquelle ses décisions sont
+  revues par un autre modérateur ou l'administrateur
+- Est rattaché à un établissement (pas à toute la plateforme)
+- Reçoit une reconnaissance de son engagement (attestation de
+  bénévolat, certificat), utile pour son parcours
+- Peut quitter l'équipe à tout moment, avec passation de ses
+  dossiers en cours
+
+5.2 VÉRIFICATION DES ÉTUDIANTS
+La vérification par invitation personnelle ou mail étudiant est
+automatique. Le modérateur intervient pour la voie carte, les cas
+suspects et les cas particuliers.
+- Voir la liste des vérifications en attente, dans l'ordre
+  d'arrivée
+- Ouvrir une carte ou un justificatif et le comparer avec le
+  profil (nom, photo, établissement, matricule)
+- Comparer avec la liste officielle de l'établissement quand
+  elle existe : le nom et le matricule doivent y figurer
+- Examiner les cas particuliers : cartes étrangères, certificats
+  de scolarité, nouveaux inscrits sans carte
+- Valider la vérification
+- Refuser en indiquant le motif (illisible, expiré, ne
+  correspond pas au profil, absent de la liste de l'école,
+  document non reconnu, etc.)
+- Demander un nouvel envoi
+- Marquer un document comme suspect (faux, modifié) et alerter
+  l'administrateur
+- Voir l'historique des vérifications d'un étudiant
+- Traiter les renouvellements de début d'année
+- Être alerté automatiquement quand le même matricule ou la même
+  carte apparaît sur deux comptes (doublon)
+- Contrôler au hasard un petit nombre de vérifications
+  automatiques pour s'assurer que le système fonctionne bien
+- Ne voir la carte que pour la vérifier : pas de copie, pas de
+  capture, pas de partage
+- Ne pas vérifier la carte d'une personne qu'il connaît
+  personnellement (conflit d'intérêt) : le dossier est confié à
+  un autre modérateur
+
+DIRECTIVE : une vérification par carte est traitée en 48 heures
+au maximum, avec 24 heures comme objectif. À la rentrée, l'équipe
+est renforcée.
+
+5.3 TRAITEMENT DES SIGNALEMENTS
+- Voir la liste des signalements en cours, triés par date ou
+  par gravité (les cas de menace, mise en danger ou contenu
+  illégal passent en priorité)
+- Filtrer par type (profil, publication, commentaire, message,
+  groupe, communauté) ou par motif
+- Voir le contenu signalé avec son contexte
+- Voir le nombre de signalements déjà reçus par ce contenu ou
+  cet utilisateur
+- Consulter l'historique de l'utilisateur concerné
+- S'appuyer sur une aide automatique qui trie et alerte (mots
+  offensants, nombreux signalements en peu de temps), sans jamais
+  décider à sa place
+- Appliquer le guide de modération (section 13)
+- Prendre une décision :
+    * Classer sans suite (signalement non fondé)
+    * Avertir l'utilisateur
+    * Masquer ou supprimer le contenu
+    * Suspendre temporairement le compte
+    * Transmettre à l'administrateur (cas graves)
+- Appliquer les mêmes règles à tout le monde, sans traitement
+  de faveur
+- Écrire une note interne visible par les autres modérateurs
+- Informer le signalant que son signalement a été traité
+- Ne pas traiter un signalement qui le concerne lui-même ou ses
+  proches
+- Confier les signalements sensibles (discrimination, violence
+  sexuelle) aux modérateurs désignés et formés
+
+5.4 GESTION DU CONTENU
+- Masquer ou supprimer une publication, un commentaire ou un
+  message public qui enfreint les règles
+- Restaurer un contenu masqué par erreur
+- Modérer les groupes, communautés et événements (fermer,
+  supprimer en cas d'abus)
+- Retirer une photo de profil inappropriée
+- Demander à un étudiant de modifier son profil
+- Conserver une preuve du contenu supprimé pendant une durée
+  limitée, au cas où il faudrait le montrer à l'administrateur
+  ou aux autorités
+
+5.5 GESTION DES COMPTES (LIMITÉE)
+- Avertir un étudiant
+- Suspendre un compte pour une durée limitée
+- Lever une suspension
+- Examiner une contestation et décider de maintenir ou annuler
+  la sanction (jamais celle qu'il a lui-même donnée : un autre
+  modérateur reprend le dossier)
+- Demander le bannissement définitif à l'administrateur
+- Expliquer toujours le motif à l'étudiant sanctionné
+- Utiliser des modèles de messages (refus, avertissement,
+  suspension) pour que les réponses soient claires et cohérentes
+
+5.6 SUIVI ET COLLABORATION
+- Tableau de bord : vérifications en attente, signalements
+  ouverts, actions de la journée
+- Voir ses propres actions passées
+- Laisser des notes internes sur un utilisateur ou un dossier
+- S'attribuer un dossier pour éviter que deux modérateurs
+  traitent la même chose
+- Escalader un dossier à l'administrateur
+- Respecter les délais de traitement : vérifications sous
+  48 h, signalements graves sous 24 h, autres signalements
+  sous 72 h
+- Participer à une revue croisée mensuelle de quelques décisions
+  pour garder la même manière de juger
+
+5.7 BIEN-ÊTRE DU MODÉRATEUR
+- Voir des contenus durs est éprouvant : pauses régulières,
+  rotation des tâches les plus pénibles, et possibilité de
+  passer un dossier à quelqu'un d'autre
+- Avoir une personne de référence à qui parler (administrateur
+  ou responsable de l'équipe)
+- Pouvoir se retirer temporairement sans pénalité
+
+5.8 CE QUE LE MODÉRATEUR NE PEUT PAS FAIRE
+- Bannir définitivement un compte
+- Créer, modifier ou supprimer un autre modérateur ou un
+  administrateur
+- Modifier les établissements, leurs listes d'étudiants ou les
+  règles de la plateforme
+- Voir les statistiques globales
+- Lire les messages privés sauf ceux qui ont été signalés, et
+  seulement la partie nécessaire
+- Sanctionner un autre modérateur ou un administrateur
+- Modifier ou supprimer ses propres traces d'action
+- Utiliser ses pouvoirs pour des raisons personnelles
+- Divulguer des informations vues dans le cadre de son travail
+
+
+--------------------------------------------------------------
+6. LE RÔLE ADMINISTRATEUR
+--------------------------------------------------------------
+L'administrateur a tous les pouvoirs du modérateur, plus la
+gestion complète de la plateforme. Il n'est pas obligatoirement
+étudiant. Il doit y avoir au moins deux administrateurs pour
+éviter qu'un seul compte détienne tous les pouvoirs. Chaque
+compte administrateur est protégé par une double authentification
+obligatoire.
+
+6.1 GESTION DES MODÉRATEURS
+- Créer un compte modérateur ou promouvoir un étudiant en
+  modérateur après vérification de son sérieux (les présidents
+  de communauté peuvent être des candidats, sans passage
+  automatique)
+- Attribuer un modérateur à un établissement
+- Retirer le rôle de modérateur (retour à étudiant), par
+  exemple quand il quitte l'établissement ou ne respecte pas la
+  charte
+- Suspendre ou supprimer un modérateur
+- Voir l'activité de chaque modérateur (cartes validées,
+  signalements traités, sanctions données, délais)
+- Contrôler la qualité du travail de modération (vérifier au
+  hasard des décisions) et annuler une décision d'un modérateur
+- Former les nouveaux modérateurs et leur rappeler la charte
+- Organiser le soutien, la rotation et la reconnaissance de
+  l'équipe
+
+6.2 GESTION DES ÉTABLISSEMENTS
+- Ajouter un établissement (nom, ville, pays, logo) après avoir
+  vérifié qu'il existe réellement
+- Modifier ou désactiver un établissement
+- Enregistrer les domaines de mail étudiant de chaque
+  établissement (pour la vérification par mail)
+- Demander, obtenir et charger la liste officielle des étudiants
+  inscrits fournie par l'établissement (nom, prénom, matricule,
+  filière, niveau, année)
+- Générer les invitations personnelles à partir de cette liste
+  (section 10)
+- Mettre à jour cette liste à chaque rentrée et en cours
+  d'année (nouveaux inscrits, départs, abandons)
+- Retirer de la liste les étudiants qui ne sont plus inscrits :
+  leur accès est alors revu
+- Conserver cette liste de manière confidentielle : elle sert
+  uniquement à la vérification, jamais à autre chose
+- Définir les modèles de carte étudiante acceptés par
+  établissement (pour aider les modérateurs)
+- Fusionner des établissements en doublon
+- Définir les dates de début et de fin d'année universitaire
+  (pour les renouvellements de vérification)
+- Gérer la relation avec l'établissement (contact officiel,
+  accord de partenariat, voir section 11)
+- Désigner un représentant d'établissement qui peut mettre à
+  jour la liste et publier les annonces officielles de son école
+
+6.3 GESTION DES COMPTES (COMPLÈTE)
+- Rechercher n'importe quel compte
+- Voir le profil complet, l'historique et les sanctions
+- Suspendre, bannir définitivement, réactiver un compte
+- Examiner les contestations de bannissement (avec le comité
+  d'appel pour les cas importants)
+- Supprimer un compte à la demande de l'utilisateur ou en cas
+  d'abus
+- Empêcher un banni de recréer un compte (en conservant
+  uniquement son identifiant de vérification)
+- Corriger une erreur (compte validé par erreur, mauvais
+  établissement)
+- Traiter les doublons (deux comptes pour la même personne)
+- Traiter les demandes de récupération de compte (mot de passe
+  et email perdus) après vérification de l'identité
+- Traiter les demandes d'accès, de correction ou de suppression
+  de données personnelles dans les délais légaux
+- Ne pas pouvoir se sanctionner soi-même ni retirer le dernier
+  autre administrateur
+- Demander l'accord d'un second administrateur pour un
+  bannissement définitif
+
+6.4 RÈGLES ET CONTENU DE LA PLATEFORME
+- Rédiger et modifier les règles d'utilisation de la
+  communauté, les conditions d'utilisation et la politique de
+  confidentialité (avec l'aide d'un juriste)
+- Prévenir tous les utilisateurs de chaque changement important
+- Définir la liste des motifs de signalement
+- Définir l'échelle des sanctions (combien d'avertissements
+  avant suspension, durée des suspensions)
+- Tenir à jour le guide de modération (section 13)
+- Définir les délais de traitement attendus des modérateurs
+- Définir la durée de conservation des données (section 14)
+- Gérer les annonces officielles visibles par tous
+- Gérer les messages automatiques (bienvenue, refus de carte,
+  sanction)
+- Gérer le centre d'aide (questions fréquentes, contact,
+  réponse sous 48 heures)
+- Gérer les règles d'attribution du statut de président de
+  communauté (section 12)
+
+6.5 STATISTIQUES ET SUIVI
+- Nombre d'étudiants inscrits, vérifiés, actifs
+- Répartition par établissement et par filière
+- Évolution des inscriptions dans le temps
+- Nombre de signalements, délai moyen de traitement
+- Nombre de cartes refusées et motifs principaux
+- Nombre de tentatives de fraude et de doublons détectés
+- Nombre de sanctions par type
+- Activité de la plateforme (publications, communautés, groupes,
+  événements)
+- Suivre les indicateurs de réussite de chaque phase (section 18)
+- Les statistiques sont globales : elles ne servent pas à
+  surveiller des personnes en particulier
+- Publier périodiquement un rapport de transparence (nombre de
+  signalements et de sanctions, sans données personnelles)
+- Proposer aux établissements partenaires des statistiques
+  anonymes sur leurs étudiants (inscriptions, activité)
+
+6.6 JOURNAL D'ACTIVITÉ
+- Historique de toutes les actions importantes (qui, quoi,
+  quand, pourquoi) : validations, sanctions, changements de
+  rôle, bannissements, consultation de cartes, chargement de
+  listes d'écoles
+- Personne, administrateur compris, ne peut modifier ou effacer
+  ce journal
+- Possibilité de rechercher dans ce journal
+- Vérifier régulièrement les accès aux données sensibles
+
+6.7 CAS GRAVES ET INCIDENTS
+- Recevoir les dossiers escaladés par les modérateurs
+- Décider des bannissements, en motivant toujours la décision
+- Traiter les cas sensibles (menaces, harcèlement grave,
+  violence sexuelle, contenus illégaux, détresse d'un étudiant)
+- Gérer les demandes officielles (établissement, autorités) en
+  ne transmettant que ce que la loi impose
+- Signaler aux autorités les contenus manifestement illégaux
+- Appliquer le plan d'incident (section 14) en cas de piratage,
+  fuite de données ou panne
+- Informer les utilisateurs concernés en cas de fuite ou
+  d'incident touchant leurs données
+
+6.8 OBLIGATIONS ET GOUVERNANCE
+- Respecter la charte du projet (section 15)
+- Rendre compte de son action au comité d'appel et, en phase 2
+  et au-delà, à un conseil consultatif d'étudiants
+- Préparer sa succession : documenter ses tâches et partager
+  les accès avec le second administrateur
+
+
+--------------------------------------------------------------
+7. CYCLE DE VIE D'UN COMPTE ÉTUDIANT
+--------------------------------------------------------------
+Étape 1 - Entrée : l'étudiant arrive par son invitation
+          personnelle, son mail étudiant ou sa carte
+Étape 2 - Inscription : conditions acceptées, compte créé,
+          email confirmé
+Étape 3 - Profil confirmé ou rempli, matricule renseigné
+Étape 4 - Vérification :
+            a) Invitation personnelle valide, matricule
+               confirmé : validé automatiquement
+            b) Mail étudiant confirmé : validé automatiquement
+            c) Carte ou justificatif envoyé : un modérateur
+               examine
+            d) Refusé : l'étudiant corrige et renvoie
+Étape 5 - Compte actif, badge "vérifié", accès à la communauté,
+          ajout à la communauté de sa filière
+Étape 6 - Vie normale du compte (amis, publications,
+          communautés)
+Étape 7 - Chaque nouvelle année : revérification par la liste
+          de l'école mise à jour, le mail étudiant ou une
+          nouvelle carte
+Étape 8 - Fin possible :
+            Désactivation volontaire (réversible)
+            Suppression volontaire
+            Suspension (temporaire)
+            Bannissement (définitif)
+            Fin des études (statut ancien étudiant)
+
+Fonctions accessibles selon l'état :
+- Non vérifié ou en attente : son profil seulement et l'état de
+  sa vérification ; pas de recherche, pas d'amis, pas de
+  publications, pas de messagerie
+- Vérifié : toutes les fonctions
+- Vérification expirée ou absent de la nouvelle liste : accès
+  limité (lecture et messages existants) pendant un délai de
+  grâce de 30 jours pour renouveler, puis accès fermé
+- Suspendu : lecture seule ou accès bloqué selon la gravité
+- Banni : plus aucun accès
+- Ancien étudiant : voir ci-dessous
+- Désactivé : profil invisible, données conservées, réactivation
+  possible
+- Supprimé : données effacées après 30 jours, sauf ce que la loi
+  oblige à garder
+
+DIRECTIVE pour les diplômés : après la fin des études, l'étudiant
+garde un accès complet pendant un délai de grâce de 3 à 6 mois.
+Ensuite il passe en statut "ancien étudiant" : il garde ses amis
+et ses messages existants, mais ne publie plus dans les espaces
+étudiants, ne rejoint plus de communautés et ne peut plus
+présider une communauté. Cela préserve le caractère exclusivement
+étudiant de la plateforme.
+
+
+--------------------------------------------------------------
+8. SANCTIONS ET MODÉRATION
+--------------------------------------------------------------
+8.1 ÉCHELLE DES SANCTIONS
+Niveau 1 : Avertissement (message de rappel des règles)
+Niveau 2 : Suppression ou masquage du contenu
+Niveau 3 : Suspension temporaire (ex : 24 h, 7 jours, 30 jours)
+Niveau 4 : Bannissement définitif (administrateur uniquement,
+           avec l'accord d'un second administrateur)
+
+La sanction est proportionnelle à la faute : on commence par
+le niveau le plus bas, sauf faute grave (menaces, fausse
+carte, contenu illégal) qui peut mener directement à une
+suspension immédiate ou un bannissement.
+
+8.2 QUI PEUT QUOI
+- Avertissement : modérateur ou administrateur
+- Masquage de contenu : modérateur ou administrateur
+- Suspension : modérateur ou administrateur
+- Bannissement : administrateur uniquement
+- Président de communauté : peut retirer un membre de sa
+  communauté, mais ne sanctionne pas le compte (section 12)
+
+8.3 DROIT D'ÊTRE ENTENDU
+DIRECTIVE : avant une suspension ou un bannissement, l'étudiant
+est informé de ce qu'on lui reproche et peut donner sa version
+dans un délai de 48 heures, sauf faute grave où la suspension est
+immédiate et l'explication vient ensuite.
+Fautes graves permettant une suspension immédiate : menaces,
+contenu illégal, fausse carte, usurpation d'identité, harcèlement
+ou violence sexuelle, danger pour une personne.
+
+8.4 INFORMATION DE L'ÉTUDIANT
+- Il est toujours informé de la sanction et de son motif
+- Il sait quelle règle il a enfreinte
+- Il connaît la durée d'une suspension
+- Il sait comment contester et dans quel délai
+- Il n'apprend jamais qui l'a signalé
+
+8.5 CONTESTATION
+- L'étudiant peut contester une sanction dans un délai de
+  14 jours
+- Un autre modérateur (ou l'administrateur) réexamine le cas,
+  jamais la personne qui a donné la sanction
+- Pour un bannissement contesté et les cas sensibles, le comité
+  d'appel (section 15) donne l'avis final
+- La décision finale est communiquée à l'étudiant
+- Si la sanction est annulée, le contenu est restauré et la
+  trace de l'avertissement est effacée
+- Pendant l'examen d'un bannissement, le compte reste
+  suspendu
+
+8.6 EXEMPLES DE FAUTES
+- Harcèlement, insultes, menaces
+- Faux profil ou usurpation d'identité
+- Fausse carte étudiante ou carte d'une autre personne
+- Spam, publicité non autorisée, arnaques
+- Contenu choquant, haineux ou illégal
+- Discrimination, harcèlement ou violence sexuelle
+- Partage d'informations privées d'autrui (adresse, photos
+  intimes, documents)
+- Triche académique : partage de sujets d'examen, vente de
+  travaux
+- Vente, prêt ou transfert de compte ou de code d'invitation
+- Abus de pouvoir d'un président de communauté
+
+8.7 CAS PARTICULIERS
+- Contenu illégal ou danger pour une personne : suppression
+  immédiate, transmission à l'administrateur, et signalement aux
+  autorités si nécessaire
+- Étudiant en détresse : message de soutien et orientation vers
+  des services d'aide, sans le sanctionner
+- Fraude à la carte : le compte est suspendu, l'établissement
+  peut être prévenu si cela est prévu dans l'accord de
+  partenariat
+- Faux signalements répétés : avertissement puis sanction du
+  signalant
+
+
+--------------------------------------------------------------
+9. RÈGLES GÉNÉRALES DE LA PLATEFORME
+--------------------------------------------------------------
+9.1 RÈGLES DE FONCTIONNEMENT
+R1. Un seul compte par personne.
+R2. Aucun accès à la communauté sans vérification réussie
+    (section 10).
+R3. La vérification est refaite chaque année universitaire.
+R4. On ne peut pas s'ajouter soi-même en ami, ni envoyer deux
+    demandes à la même personne.
+R5. Un étudiant bloqué ne peut plus contacter celui qui l'a
+    bloqué.
+R6. Les cartes étudiantes ne sont visibles que par les
+    modérateurs et administrateurs habilités, uniquement pour
+    vérifier.
+R7. Un modérateur ne peut pas sanctionner un autre modérateur
+    ni un administrateur.
+R8. Seul l'administrateur peut bannir définitivement, avec
+    l'accord d'un second administrateur.
+R9. Toute décision de modération est enregistrée, motivée, et la
+    personne concernée en est informée.
+R10. Les messages privés ne sont consultés qu'en cas de
+     signalement.
+R11. Chacun peut supprimer ses propres contenus et son compte.
+R12. Un compte banni ne peut pas être recréé.
+R13. Les listes d'étudiants fournies par les établissements ne
+     servent qu'à la vérification et ne sont jamais montrées ni
+     partagées.
+R14. Seules les données nécessaires sont collectées et elles ne
+     sont pas gardées plus longtemps que nécessaire.
+R15. Personne ne modifie ses propres sanctions ni ne traite un
+     dossier qui le concerne.
+R16. Une personne ne détient jamais seule tous les pouvoirs :
+     les décisions les plus lourdes sont motivées, tracées et
+     validées à deux.
+R17. Un modérateur qui quitte son établissement ou la
+     plateforme perd immédiatement ses pouvoirs.
+R18. Les conditions et règles sont acceptées à l'inscription et
+     de nouveau à chaque changement important.
+R19. Aucun mineur n'est accepté (âge minimum : 18 ans).
+R20. Les données personnelles sont traitées selon la loi de
+     protection des données en vigueur dans le pays.
+R21. Les comptes de modérateurs et d'administrateurs sont
+     protégés par une double authentification.
+R22. Un code d'invitation est personnel, à usage unique et
+     limité dans le temps.
+R23. Le statut de président de communauté ne donne aucun droit
+     de vérifier l'identité d'un étudiant ni de sanctionner un
+     compte.
+R24. Kamplink n'est jamais un outil disciplinaire de
+     l'établissement (section 11).
+
+9.2 INTÉGRITÉ ACADÉMIQUE
+DIRECTIVE : sont interdits sur Kamplink le partage de sujets
+d'examen non publics, la vente ou l'échange de travaux à rendre,
+l'aide organisée à la triche pendant une évaluation et l'usurpation
+d'identité lors d'un examen. L'entraide scolaire reste encouragée
+(explications, partage de ses propres notes de cours,
+révisions en groupe).
+Un contenu qui enfreint cette règle est supprimé, avec
+avertissement, et suspension en cas de récidive ou de vente.
+
+9.3 SUJETS SENSIBLES
+DIRECTIVE : les débats sur la politique, la religion et les sujets
+de société sont permis dans le respect des personnes. Sont
+interdits : les insultes, les attaques contre des groupes (origine,
+religion, genre, orientation, handicap, nationalité), les appels
+à la haine ou à la violence, la désinformation volontaire et le
+harcèlement. On critique des idées, jamais des personnes. Les
+communautés peuvent fixer des règles plus strictes, jamais plus
+souples, que celles de la plateforme.
+
+9.4 DISCRIMINATIONS, HARCÈLEMENT ET VIOLENCES SEXUELLES
+DIRECTIVE : tolérance zéro. Ces cas passent par le parcours de
+signalement sensible (section 4.10), sont traités en priorité
+par des modérateurs désignés et formés, et peuvent mener à une
+suspension immédiate. La personne qui signale est protégée
+contre les représailles.
+
+9.5 SÉCURITÉ HORS LIGNE ET ARNAQUES
+DIRECTIVE : Kamplink rappelle aux étudiants, dans l'accueil et
+les événements, de rencontrer les nouvelles personnes dans des
+lieux publics, de prévenir un proche, de ne pas communiquer son
+adresse, de ne jamais envoyer d'argent à l'avance à quelqu'un
+rencontré en ligne, et de se méfier des annonces de logement ou
+de vente trop avantageuses. Les arnaques signalées entraînent
+une suspension immédiate.
+
+
+--------------------------------------------------------------
+10. VÉRIFICATION DE L'ÉTUDIANT ET INVITATIONS
+--------------------------------------------------------------
+10.1 PRINCIPE
+La preuve d'être étudiant ne doit jamais reposer sur ce que
+l'étudiant déclare lui-même. Elle vient d'une source officielle
+(l'école), ou d'un document examiné par un modérateur.
+
+10.2 LES TROIS VOIES (PAR ORDRE DE PRÉFÉRENCE)
+Voie 1 - Invitation personnelle (quand l'école fournit sa liste)
+  - L'école donne la liste officielle de ses étudiants
+  - Kamplink génère une invitation personnelle pour chaque ligne
+  - L'étudiant s'inscrit avec son invitation, ses informations
+    (nom, filière, niveau) sont déjà remplies depuis la liste, et
+    il confirme son matricule
+  - Vérification rapide et automatique, sans carte à envoyer
+
+Voie 2 - Mail étudiant (quand l'école en fournit)
+  - L'étudiant saisit son adresse de l'école
+  - Il reçoit un lien de confirmation sur cette boîte
+  - Le domaine du mail doit être enregistré pour cet
+    établissement
+  - Vérification automatique
+
+Voie 3 - Carte ou justificatif examiné par un modérateur
+  - Voie de secours pour les écoles sans liste ni mail étudiant,
+    et pour les cas particuliers (étudiant international,
+    nouvel inscrit sans carte, absent de la liste)
+  - L'étudiant envoie sa carte ou un certificat de scolarité,
+    avec son matricule
+  - Un modérateur compare au profil et, si elle existe, à la
+    liste de l'école
+  - Voie la plus lente et la plus facile à falsifier : elle est
+    donc contrôlée avec le plus de soin
+
+DIRECTIVE : chaque étudiant utilise la première voie disponible
+pour son école. La validation est automatique pour les voies 1
+et 2. Un modérateur intervient pour la voie 3, pour les cas
+suspects et pour un contrôle au hasard d'un petit nombre de
+vérifications automatiques. La vérification est refaite chaque
+année.
+
+10.3 L'INVITATION PERSONNELLE
+Elle est générée pour chaque étudiant de la liste et existe sous
+trois formes qui mènent à la même invitation :
+  - Un lien cliquable, reçu par email ou message : c'est la
+    forme principale sur téléphone
+  - Un code court écrit (ex : KAMP-7X4Q-92LM), à taper dans
+    l'application quand le lien ne s'ouvre pas ou quand
+    l'inscription se fait depuis un autre appareil
+  - Un QR code, utile seulement lorsqu'il est affiché sur un
+    autre support (écran d'ordinateur, papier) : on ne peut pas
+    scanner avec son téléphone un QR qui est affiché sur ce
+    même téléphone
+
+Règles de sécurité de l'invitation :
+- Une invitation par étudiant, à usage unique : si elle est
+  transférée à quelqu'un d'autre, elle ne marche plus après la
+  première utilisation
+- Durée de validité limitée (par exemple quelques semaines)
+- Liée à une ligne de la liste de l'école : l'étudiant doit
+  confirmer son nom et son matricule, sinon l'inscription est
+  bloquée
+- Possibilité de la régénérer si l'étudiant la perd, avec
+  l'ancienne annulée
+- Pas de code commun par filière : un seul type de code
+  existe, pour garder le système simple et sûr
+
+10.4 SI L'ÉTUDIANT N'A PAS D'INVITATION
+Il s'inscrit normalement en choisissant son école et sa filière,
+puis passe par la voie 2 ou la voie 3.
+
+10.5 CONFORMITÉ DES INFORMATIONS
+- Quand la liste de l'école existe, nom, filière et niveau sont
+  récupérés de la source officielle : l'étudiant confirme au
+  lieu de déclarer
+- Sans liste, ces informations sont "déclarées" et contrôlées
+  par un modérateur sur le document
+- Les doublons (même matricule ou même carte sur deux comptes)
+  sont détectés et alertent un modérateur
+
+
+--------------------------------------------------------------
+11. PARTENARIATS AVEC LES ÉTABLISSEMENTS
+--------------------------------------------------------------
+11.1 PRINCIPE
+L'accord d'une école est un bonus, pas une condition. La
+vérification par mail ou par carte fonctionne sans l'école.
+Quand l'école participe, l'inscription devient plus rapide et
+plus fiable.
+
+DIRECTIVE : on demande la liste à l'école, mais le lancement ne
+dépend jamais de sa réponse.
+
+11.2 CE QU'ON DEMANDE À L'ÉCOLE
+- Un contact officiel
+- Un fichier de ses étudiants inscrits, par exemple un tableau
+  Excel : nom, prénom, matricule, filière, niveau (le minimum
+  nécessaire, ni adresse ni date de naissance ni notes)
+- Une mise à jour à chaque rentrée et en cours d'année
+- Éventuellement : le domaine de ses adresses mail étudiantes
+  et un représentant pour publier ses annonces
+
+11.3 CE QU'ON APPORTE À L'ÉCOLE
+- Un espace de vie étudiante, entre vrais étudiants, sans effort
+  de gestion pour elle
+- Une réputation protégée : seuls ses étudiants y entrent
+- Un canal pour diffuser ses annonces et événements
+- Des statistiques anonymes d'inscription et d'activité
+- Un travail léger de son côté (un fichier par an)
+
+11.4 ENGAGEMENTS DE KAMPLINK ENVERS L'ÉCOLE
+- La liste n'est utilisée que pour la vérification
+- Accès limité aux administrateurs habilités, tracé dans le
+  journal
+- Conservation limitée et suppression à la demande
+- Aucune revente ni partage avec des tiers
+- Information claire aux étudiants sur ce qui est fait de leurs
+  données
+
+11.5 SI L'ÉCOLE REFUSE OU NE RÉPOND PAS
+- Les étudiants s'inscrivent avec leur mail étudiant ou leur
+  carte
+- Pas de code d'invitation personnel pour cette école
+- On pourra reproposer l'accord plus tard, avec des chiffres
+  d'utilisation
+
+11.6 POUR CONVAINCRE
+- Commencer par une seule école, idéalement la sienne
+- Présenter un document court : ce qu'on demande, à quoi ça
+  sert, qui y a accès, combien de temps on garde, comment on
+  supprime
+- Proposer un accord écrit simple de partenariat
+- S'appuyer sur le délégué de classe, les présidents de
+  communautés et le responsable de la filière pour porter le
+  projet auprès de l'administration (section 12)
+
+11.7 QUAND L'ÉCOLE DEMANDE DE RETIRER UN ÉTUDIANT
+DIRECTIVE :
+- Toute demande passe par le contact officiel, par écrit
+- Si l'étudiant n'est plus inscrit (abandon, fin d'inscription,
+  exclusion de l'établissement), son accès est revu comme pour
+  toute sortie de la liste : délai de grâce puis fermeture
+- Si l'école demande une sanction à cause d'un comportement
+  hors de Kamplink, Kamplink n'applique pas de sanction : il
+  n'est pas un outil disciplinaire de l'école
+- Si l'école signale un comportement sur Kamplink, la demande est
+  traitée comme un signalement normal
+- En cas de fraude prouvée (fausse carte), le compte est suspendu
+  et l'école peut être prévenue si l'accord le prévoit
+
+11.8 CHANGEMENT D'ÉCOLE, ABANDON ET FIN D'ÉTUDES
+DIRECTIVE :
+- L'étudiant qui change d'école ou de filière en informe la
+  plateforme et refait sa vérification dans sa nouvelle école ;
+  son profil, ses amis et ses publications sont conservés, son
+  ancienne école et sa filière sont mises à jour après vérification
+- Il est retiré des communautés qui dépendent de son ancienne
+  filière, sauf s'il reste invité
+- Pendant le changement, son accès est maintenu en mode limité
+  pendant 30 jours
+- En cas d'abandon des études, son compte passe en délai de
+  grâce puis en accès fermé ou ancien étudiant selon le cas
+- À la fin des études : voir la section 7
+
+11.9 CE QUI EST PARTAGÉ AVEC L'ÉCOLE EN CAS DE PROBLÈME GRAVE
+DIRECTIVE :
+- Ce qui peut être transmis est défini à l'avance dans l'accord :
+  identité du compte lié à une fraude de carte, ou danger grave
+  pour une personne
+- Ne sont jamais transmis : messages privés, contenus de
+  profil, listes d'amis, données de vérification d'autres étudiants
+- L'étudiant concerné est informé, sauf danger ou obligation
+  légale
+- Toute transmission est inscrite dans le journal d'activité
+
+
+--------------------------------------------------------------
+12. COMMUNAUTÉS ET PRÉSIDENTS DE COMMUNAUTÉ
+--------------------------------------------------------------
+12.1 IDÉE
+Les étudiants vivent en communautés : associations, clubs,
+bureaux d'étudiants, délégations de classe, groupes culturels,
+sportifs ou religieux. Chaque communauté a souvent un président
+ou un responsable, connu de ses membres. C'est un relais très
+utile pour Kamplink, à condition de bien en encadrer les
+pouvoirs.
+
+12.2 CE QUE KAMPLINK EN TIRE
+- Un relais de confiance pour faire connaître Kamplink et
+  inviter les membres
+- Une animation de la vie du réseau : annonces, événements,
+  recrutements de membres
+- Un point de contact pour l'établissement
+- Un vivier de candidats modérateurs (sans passage automatique)
+- Un retour utile sur les problèmes et les besoins des
+  étudiants
+- Une aide au lancement : les premiers présidents deviennent
+  des ambassadeurs
+
+12.3 LE STATUT DE PRÉSIDENT DE COMMUNAUTÉ
+Ce n'est pas un quatrième rôle : c'est un statut donné à un
+étudiant vérifié, limité à sa communauté.
+
+Obtention :
+- L'étudiant est déjà vérifié
+- Il demande à créer ou à reprendre la gestion d'une
+  communauté officielle
+- Il prouve sa fonction
+- Un modérateur ou un administrateur valide la communauté et
+  le président
+
+DIRECTIVE pour la preuve de la fonction : confirmation écrite de
+l'école ou de son représentant, ou document officiel de
+l'association (procès-verbal d'élection, attestation du bureau).
+En phase 1, la confirmation du responsable de la filière suffit.
+
+DIRECTIVE de limite : un étudiant préside au maximum 3
+communautés, et chaque communauté a au moins un co-gestionnaire
+conseillé.
+
+Ce que le président peut faire :
+- Gérer la page de sa communauté (nom, description, règles,
+  logo)
+- Publier des annonces et créer des événements pour sa
+  communauté
+- Accepter ou refuser les demandes d'adhésion
+- Retirer un membre de sa communauté
+- Nommer des co-gestionnaires (bureau)
+- Envoyer des messages à tous les membres (avec une limite pour
+  éviter le spam)
+- Voir le nombre de membres et l'activité de sa communauté
+- Signaler un contenu ou un membre aux modérateurs
+- Transmettre la présidence à un successeur à la fin de son
+  mandat
+
+Ce que le président ne peut pas faire :
+- Vérifier l'identité d'un étudiant ni valider une carte : sa
+  parole ne remplace jamais la vérification
+- Sanctionner un compte (avertir, suspendre, bannir) : il peut
+  seulement retirer quelqu'un de sa communauté et signaler
+- Voir des données privées de ses membres
+- Accéder aux espaces de modération et d'administration
+- Distribuer des invitations à d'autres personnes que celles de
+  la liste de l'école
+
+12.4 RISQUES ET PRÉCAUTIONS
+- Faux présidents ou fausses communautés : preuve de la
+  fonction exigée et validation par un modérateur
+- Abus de pouvoir (exclusions injustes, harcèlement, favoritisme) :
+  les membres peuvent signaler, et un modérateur peut retirer le
+  statut
+- Disparition du président : transmission à un co-gestionnaire,
+  sinon fermeture ou reprise par un modérateur
+- Fin de mandat ou fin d'études : le statut est revu chaque
+  année avec la vérification
+- Spam de messages de masse : limites d'envoi et sanctions
+- Concentration du pouvoir : toujours au moins un co-gestionnaire
+  conseillé
+
+12.5 CE QUE LES PRÉSIDENTS FACILITENT POUR LA VÉRIFICATION
+Sans remplacer la vérification, ils aident à la rendre plus
+fluide :
+- Ils informent leurs membres de l'arrivée de Kamplink et de
+  la façon de s'inscrire
+- Ils rappellent aux membres de chercher leur invitation
+  personnelle ou de se vérifier avec leur mail étudiant
+- Ils signalent les profils qui se disent membres sans l'être
+
+12.6 COMMUNAUTÉ OFFICIELLE DE LA FILIÈRE
+Chaque filière a une communauté de départ créée à l'ouverture.
+Un délégué de classe peut en être le responsable, avec les mêmes
+règles que celles d'un président de communauté.
+
+
+--------------------------------------------------------------
+13. GUIDE DE MODÉRATION
+--------------------------------------------------------------
+13.1 BUT
+Que deux modérateurs différents prennent la même décision pour
+la même faute. Sans guide, la modération paraît injuste et perd
+la confiance des étudiants.
+
+13.2 MÉTHODE EN CINQ QUESTIONS
+Pour chaque dossier, le modérateur se pose, dans l'ordre :
+1. Que s'est-il réellement passé ? (voir le contenu et son
+   contexte)
+2. Quelle règle est concernée ?
+3. Quelle est la gravité ? (grille ci-dessous)
+4. Qu'a déjà fait cette personne ? (historique)
+5. Quelle est la sanction proportionnée ?
+En cas de doute, il demande l'avis d'un autre modérateur ou
+escalade à l'administrateur : on ne décide pas seul dans le doute.
+
+13.3 GRILLE DE GRAVITÉ
+Gravité 1 - Mineure : maladresse, remarque limite, hors sujet,
+  publicité légère
+  Réponse : avertissement, contenu masqué si besoin
+
+Gravité 2 - Modérée : insulte isolée, spam répété, informations
+  privées non sensibles, première triche légère
+  Réponse : contenu supprimé, avertissement ; suspension courte
+  (24 h à 7 jours) si récidive
+
+Gravité 3 - Grave : harcèlement ciblé et répété, discrimination,
+  vente de travaux, partage de sujets d'examen, partage d'une
+  information privée sensible
+  Réponse : contenu supprimé, suspension de 7 à 30 jours,
+  escalade possible
+
+Gravité 4 - Critique : menaces, violence sexuelle, fausse carte,
+  usurpation d'identité, contenu illégal, mise en danger
+  Réponse : suppression immédiate, suspension immédiate,
+  escalade obligatoire à l'administrateur, signalement aux
+  autorités si nécessaire
+
+13.4 EXEMPLES
+- Un étudiant insulte un camarade une fois dans un commentaire :
+  gravité 2, commentaire supprimé et avertissement.
+- Le même étudiant recommence après l'avertissement : suspension
+  de 7 jours.
+- Plusieurs messages ciblés envers la même personne, malgré un
+  avertissement : gravité 3, suspension de 30 jours et escalade.
+- Un étudiant publie un sujet d'examen : contenu supprimé et
+  avertissement ; vente de travaux : suspension.
+- Un compte utilise la carte d'une autre personne : gravité 4,
+  suspension immédiate et escalade.
+- Un message contient une menace : gravité 4, suppression
+  immédiate, escalade, et transmission aux autorités si le danger
+  est réel.
+- Une publicité d'un club, hors des règles : gravité 1,
+  avertissement et explication.
+- Un étudiant partage une photo intime d'une autre personne :
+  gravité 4, suppression immédiate et suspension.
+
+13.5 CAS LIMITES
+- Humour ou ironie : on juge l'effet sur la personne visée et le
+  contexte, pas seulement l'intention de l'auteur.
+- Critique d'un enseignant ou de l'école : permise si elle est
+  factuelle et respectueuse, interdite si elle devient insulte,
+  diffamation ou harcèlement.
+- Débat politique ou religieux : permis, tant qu'il n'y a ni
+  insulte ni appel à la haine (section 9.3).
+- Signalement par vengeance : on vérifie les faits ; un
+  signalement abusif répété est lui-même sanctionné.
+- Capture d'écran d'une conversation privée : elle est examinée
+  seulement si la personne qui la fournit y est impliquée.
+- Compte d'un modérateur signalé : le dossier est traité par
+  l'administrateur ou un autre modérateur.
+- Ancien camarade ou ami du modérateur : conflit d'intérêt, le
+  dossier est confié à un autre.
+- Contenu illégal difficile à évaluer : on masque en attendant
+  l'avis de l'administrateur.
+- Étudiant en détresse : on ne sanctionne pas, on oriente vers
+  l'aide.
+
+13.6 RÉPONSES TYPES
+Des modèles de messages sont préparés pour : avertissement,
+suppression de contenu, suspension, refus de vérification,
+fin de suspension, réponse à une contestation, réponse à un
+signalant. Chaque modèle contient : ce qui s'est passé, la règle
+enfreinte, la sanction, la durée, la façon de contester.
+
+13.7 COHÉRENCE
+- Revue croisée mensuelle : quelques décisions prises au hasard
+  sont relues par d'autres modérateurs
+- Les cas difficiles sont ajoutés au guide avec la décision
+  retenue
+- Le guide est mis à jour au moins à chaque rentrée
+- Tout modérateur peut proposer une amélioration du guide
+
+
+--------------------------------------------------------------
+14. CADRE JURIDIQUE ET RESPONSABILITÉ
+--------------------------------------------------------------
+Kamplink conserve des données personnelles, dont des cartes
+étudiantes. Il ne peut pas démarrer sans un cadre juridique
+clair.
+
+14.1 QUI PORTE LE PROJET
+DIRECTIVE : au départ, le fondateur porte le projet. Avant la
+phase 2 et avant tout accord signé avec une école, une structure
+légale est créée (association ou société, selon le pays et les
+conseils d'un juriste). Elle devient responsable de la
+plateforme, signe les accords et protège les personnes qui y
+travaillent.
+
+14.2 DOCUMENTS À PRÉPARER
+- Conditions d'utilisation
+- Politique de confidentialité (quelles données, pourquoi, qui y
+  accède, combien de temps, comment exercer ses droits)
+- Règles de la communauté (version courte, lisible)
+- Mentions légales
+- Charte de modération et engagement de confidentialité des
+  modérateurs
+- Accord de partenariat type avec un établissement
+- Registre des traitements de données
+DIRECTIVE : tous ces documents sont relus par un juriste avant
+l'ouverture au public.
+
+14.3 PROTECTION DES DONNÉES
+DIRECTIVE :
+- Déclarer le traitement des données auprès de l'autorité de
+  protection des données du pays, si la loi l'exige
+- Ne collecter que ce qui est nécessaire
+- Informer clairement chaque étudiant à l'inscription et obtenir
+  son accord là où il est requis
+- Permettre l'accès, la correction, l'export et la suppression
+  des données, avec réponse dans les délais légaux
+- Désigner une personne de contact pour les questions de données
+- Choisir des prestataires (hébergement, courriel) qui offrent
+  des garanties écrites de protection des données
+
+14.4 DURÉES DE CONSERVATION
+DIRECTIVE (à faire valider par un juriste du pays) :
+- Image de la carte : supprimée après la décision de
+  vérification, au plus tard 30 jours après
+- Résultat de la vérification : conservé tant que le compte est
+  actif
+- Signalements et sanctions : environ 12 mois après la clôture
+  du dossier
+- Compte supprimé par l'étudiant : données effacées après un
+  délai de 30 jours
+- Compte banni : seul l'identifiant de vérification (matricule)
+  est conservé pour empêcher la création d'un nouveau compte
+- Journal d'activité : conservé selon la durée légale
+- Liste de l'école : supprimée ou remplacée à la fin de chaque
+  année universitaire, ou à la demande de l'école
+
+14.5 CONTENUS ILLICITES
+DIRECTIVE :
+- Un canal de signalement des contenus illicites est visible par
+  tous
+- Les contenus manifestement illicites sont retirés rapidement
+- Les preuves sont conservées pour une durée limitée et remises
+  aux autorités sur demande légale
+- Chaque demande officielle est examinée par l'administrateur,
+  qui ne transmet que ce que la loi impose
+
+14.6 RESPONSABILITÉ ET ASSURANCE
+- Définir ce dont Kamplink est responsable (la vérification, la
+  modération, la protection des données) et ce qui revient aux
+  utilisateurs (leurs propos et leurs actes)
+- Étudier une assurance de responsabilité civile adaptée dès que
+  la plateforme dépasse le cercle de départ
+- Prévoir la gestion d'un litige (étudiant sanctionné, plainte
+  d'un tiers, demande d'une école)
+
+14.7 PLAN D'INCIDENT
+DIRECTIVE : un plan d'une page, préparé avant le lancement :
+- Qui décide (l'administrateur, avec le second administrateur)
+- Qui est prévenu et dans quel délai (modérateurs, école,
+  étudiants concernés, autorité de protection des données si la
+  loi l'impose)
+- Comment couper les accès sensibles et changer les accès
+- Comment informer les étudiants honnêtement et sans paniquer
+- Comment remettre le service en route
+- Comment tirer les leçons de l'incident et mettre à jour les
+  règles
+
+
+--------------------------------------------------------------
+15. GOUVERNANCE
+--------------------------------------------------------------
+15.1 CHARTE DU PROJET
+DIRECTIVE : une charte courte définit la mission de Kamplink,
+ses valeurs (confiance, respect, protection des données,
+équité), ce qu'il ne fera jamais (vendre les données, servir
+d'outil disciplinaire, publicité ciblée par données
+personnelles) et comment la charte peut être modifiée.
+
+15.2 QUI DÉCIDE DE QUOI
+- Règles de la communauté : l'administrateur propose, après
+  avoir recueilli l'avis des modérateurs et du conseil
+  consultatif d'étudiants (dès la phase 2) ; changement annoncé
+  30 jours avant, sauf urgence
+- Sanctions : selon le tableau de la section 8
+- Bannissements : un administrateur décide, un second valide
+- Accords avec les écoles : l'administrateur, selon la charte
+- Données et sécurité : l'administrateur, avec l'avis du
+  juriste
+
+15.3 LE COMITÉ D'APPEL
+DIRECTIVE : un comité indépendant réexamine les bannissements
+contestés et les cas sensibles. Il comprend trois personnes :
+un enseignant ou responsable référent de l'école, un
+représentant étudiant (délégué) et un administrateur qui n'a pas
+pris la décision. Il rend un avis motivé dans un délai fixé
+(par exemple 14 jours). En phase 1, une version simple suffit :
+le responsable de la filière, un délégué et le second
+administrateur.
+
+15.4 CONSEIL CONSULTATIF D'ÉTUDIANTS [PHASE 2]
+Quelques délégués et présidents de communauté donnent leur avis
+sur les règles, les fonctions et les problèmes rencontrés. Il n'a
+pas de pouvoir de décision mais son avis est écouté et
+publié.
+
+15.5 CONTRÔLE ET TRANSPARENCE
+- Au moins deux administrateurs, qui se contrôlent mutuellement
+- Journal d'activité que personne ne peut modifier
+- Rapport de transparence périodique
+- Audit annuel des accès aux données sensibles et du travail de
+  modération
+
+15.6 CONTINUITÉ ET TRANSMISSION
+DIRECTIVE :
+- Les procédures importantes sont écrites, pas seulement dans la
+  tête du fondateur
+- Les accès essentiels sont partagés avec le second
+  administrateur
+- Un successeur ou une équipe de relève est identifié
+- Si le projet doit s'arrêter : annonce préalable aux étudiants
+  et aux écoles, possibilité d'exporter ses données, suppression
+  des données ensuite, et mise à jour des accords
+
+15.7 CONFLITS D'INTÉRÊTS
+- Aucun membre de l'équipe ne traite un dossier qui le concerne
+  ou concerne ses proches
+- Aucun avantage personnel ne doit être tiré des données ou des
+  fonctions de modération
+- Les liens avec des écoles, associations ou sociétés
+  partenaires sont déclarés
+
+
+--------------------------------------------------------------
+16. ÉQUIPE, ACCESSIBILITÉ ET BUDGET
+--------------------------------------------------------------
+16.1 ÉQUIPE DE DÉPART
+DIRECTIVE : au départ, deux administrateurs (le fondateur et un
+second de confiance) et deux à trois modérateurs. Chacun connaît
+ses tâches, ses horaires de disponibilité et la personne à
+contacter en cas de besoin.
+
+16.2 COUVERTURE ET CHARGE DE TRAVAIL
+DIRECTIVE :
+- Un planning de disponibilité des modérateurs est tenu à jour
+- À la rentrée et en période d'examens, la charge monte :
+  prévoir des renforts temporaires et des règles d'urgence
+- Aucune seule personne ne reste le seul recours : toujours un
+  remplaçant désigné
+
+16.3 CENTRE D'AIDE
+DIRECTIVE : une FAQ simple, une adresse de contact et une
+réponse sous 48 heures. Les questions fréquentes (carte refusée,
+invitation perdue, compte suspendu) sont traitées en premier.
+
+16.4 LANGUES
+DIRECTIVE : les règles, messages de refus, notifications et le
+centre d'aide sont disponibles dans les langues utilisées par les
+étudiants de l'établissement de départ. Un nouveau choix de langue
+est examiné à chaque nouvelle école.
+
+16.5 ACCESSIBILITÉ
+DIRECTIVE : la plateforme doit être utilisable par les
+étudiants en situation de handicap, dès la première version :
+- Textes lisibles et bien contrastés, taille de texte réglable
+- Compatibilité avec les lecteurs d'écran
+- Description des images (texte alternatif)
+- Navigation possible sans souris
+- Messages clairs, sans jargon
+- Possibilité de signaler un problème d'accessibilité
+
+16.6 BUDGET
+DIRECTIVE : avant le lancement, chiffrer les coûts de la phase 1
+et prévoir une réserve de sécurité. Postes à prévoir :
+- Hébergement et services de la plateforme
+- Outils de courriel, d'aide et de suivi
+- Conseil juridique et rédaction des documents
+- Assurance, si elle est retenue
+- Communication et impression d'affiches ou de documents
+- Éventuel défraiement ou reconnaissance des modérateurs
+- Formation
+
+16.7 FINANCEMENT
+DIRECTIVE :
+- En phase 1, Kamplink est gratuit pour les étudiants et porté par
+  le fondateur : les coûts d'une seule filière sont faibles
+- Ensuite, des partenariats avec les écoles et des annonces
+  locales limitées (librairies, résidences, événements
+  étudiants)
+- Jamais de publicité ciblée à partir des données personnelles
+- Jamais de revente des données
+
+
+--------------------------------------------------------------
+17. PARCOURS TYPES
+--------------------------------------------------------------
+A. Un nouvel étudiant rejoint Kamplink avec son invitation
+   1. Il reçoit son lien personnel par email
+   2. Il clique : ses informations sont déjà remplies
+   3. Il confirme son matricule et accepte les conditions
+   4. Il est vérifié automatiquement
+   5. Il est ajouté à la communauté de sa filière
+   6. Un court accueil l'aide à régler sa confidentialité et à
+      trouver ses premiers amis
+
+B. Un étudiant s'inscrit avec son mail étudiant
+   1. Il choisit son école et saisit son adresse mail de l'école
+   2. Il reçoit un lien de confirmation et clique
+   3. Il confirme son matricule
+   4. Vérifié, il accède à la communauté
+
+C. Un étudiant s'inscrit avec sa carte
+   1. Il remplit son profil et envoie sa carte (ou un
+      certificat de scolarité)
+   2. Un modérateur compare avec le profil et la liste de l'école
+      si elle existe
+   3. Il reçoit une notification dans les 48 heures
+   4. Vérifié, il accède à la communauté
+
+D. Une vérification est refusée
+   1. Le modérateur refuse en indiquant le motif
+   2. L'étudiant reçoit la notification avec la raison
+   3. Il renvoie un nouveau document, ou contacte le centre
+      d'aide si l'école ne l'a pas encore ajouté à sa liste
+   4. Un modérateur la réexamine
+
+E. Un étudiant signale un contenu
+   1. Il clique sur "Signaler" et choisit un motif
+   2. Le signalement arrive chez les modérateurs
+   3. Un modérateur examine le contenu et l'historique avec le
+      guide de modération
+   4. Il décide : sans suite, avertissement, masquage ou
+      suspension
+   5. L'auteur est informé, le signalant aussi
+
+F. Un cas grave
+   1. Un modérateur estime que la faute est très grave
+   2. Il escalade le dossier à l'administrateur
+   3. L'administrateur décide du bannissement avec l'accord d'un
+      second administrateur
+   4. L'étudiant est informé et peut contester
+
+G. Un étudiant conteste une sanction
+   1. Il envoie sa contestation avec ses explications
+   2. Un autre modérateur ou l'administrateur réexamine
+   3. Pour un bannissement, le comité d'appel donne son avis
+   4. L'étudiant reçoit la décision finale
+
+H. Début d'année universitaire
+   1. L'administrateur définit la nouvelle année
+   2. Il charge la nouvelle liste de chaque établissement
+   3. Les étudiants toujours inscrits sont revérifiés
+      automatiquement, les autres doivent se revérifier
+   4. Les modérateurs valident les nouveaux justificatifs
+   5. Les comptes non renouvelés passent en accès limité puis
+      fermé après le délai de grâce
+   6. Les présidents de communauté voient leur statut revu
+
+I. Fraude détectée
+   1. Un modérateur repère une carte fausse ou empruntée, ou un
+      doublon
+   2. Il la marque comme suspecte et alerte l'administrateur
+   3. Le compte est suspendu
+   4. L'administrateur décide : bannissement, ou nouvelle
+      vérification si c'était une erreur
+
+J. Un modérateur quitte l'équipe
+   1. L'administrateur retire son rôle
+   2. Ses accès aux cartes et aux dossiers sont coupés
+   3. Ses dossiers en cours sont redistribués
+   4. Ses actions passées restent dans le journal
+   5. Une attestation de son engagement lui est remise
+
+K. Un étudiant supprime son compte
+   1. Il confirme sa demande
+   2. Son profil devient invisible immédiatement
+   3. Après un délai de 30 jours, ses données sont effacées
+   4. Il peut annuler pendant ce délai
+
+L. Un étudiant devient président de communauté
+   1. Il est déjà vérifié et demande la gestion d'une communauté
+   2. Il fournit une preuve de sa fonction
+   3. Un modérateur ou administrateur valide
+   4. Il gère sa communauté, dans les limites de ses pouvoirs
+
+M. Un incident de sécurité
+   1. Une fuite ou un piratage est détecté
+   2. Le plan d'incident est lancé
+   3. Les accès sensibles sont coupés, les mots de passe
+      réinitialisés si nécessaire
+   4. Les utilisateurs et les établissements concernés sont
+      informés
+
+N. Un signalement sensible (harcèlement ou violence sexuelle)
+   1. L'étudiant utilise le parcours de signalement dédié
+   2. Un modérateur désigné et formé prend le dossier en
+      priorité
+   3. Des mesures de protection immédiates sont prises (blocage,
+      restriction, suspension si la faute est grave)
+   4. La personne est orientée vers les services d'aide
+   5. Une transmission à l'école ou aux autorités n'a lieu qu'avec
+      son accord, sauf danger immédiat ou obligation légale
+
+O. L'école demande de retirer un étudiant
+   1. La demande arrive par le contact officiel, par écrit
+   2. L'administrateur vérifie la raison
+   3. Si l'étudiant n'est plus inscrit : accès revu selon le
+      délai de grâce
+   4. Si c'est une demande disciplinaire hors Kamplink : pas de
+      sanction par Kamplink
+   5. Si c'est un signalement de comportement sur Kamplink :
+      traité comme un signalement normal
+
+P. Un étudiant est diplômé
+   1. Son statut est revu à la fin de l'année
+   2. Il garde son accès complet pendant 3 à 6 mois
+   3. Il passe ensuite en statut "ancien étudiant", avec accès
+      limité
+
+
+--------------------------------------------------------------
+18. LANCEMENT PROGRESSIF ET INDICATEURS DE RÉUSSITE
+--------------------------------------------------------------
+18.1 PRINCIPE
+Commencer petit pour apprendre vite, corriger sans risque et
+construire la confiance avant d'ouvrir plus largement.
+
+18.2 PHASE 1 : UNE FILIÈRE
+- Une seule filière d'un seul établissement : la filière du
+  fondateur, ou celle où il connaît le délégué et un responsable
+  de l'école
+- Un groupe restreint d'étudiants (quelques dizaines)
+- Usage principal : la communauté de la filière (annonces,
+  entraide, échanges)
+- Fonctions de base : inscription et vérification, profil,
+  amis, publications simples dans la communauté de la filière,
+  blocage et signalement, notifications, centre d'aide, espace
+  modérateur et administrateur
+- Vérification par la voie la plus simple disponible (mail
+  étudiant, carte, ou liste de la filière si l'école accepte)
+- Une petite équipe de modération formée
+- Le délégué de classe et les présidents de communauté de la
+  filière servent d'ambassadeurs
+- Objectif : tester la vérification, la modération et
+  l'accueil, et recueillir les retours
+
+18.3 PHASE 2 : TOUT L'ÉTABLISSEMENT
+- Ouverture aux autres filières de la même école
+- Mise en place de l'accord de partenariat et de la liste de
+  l'école
+- Création de la structure légale (section 14)
+- Ouverture des communautés et associations de l'école
+- Ajout de la messagerie, des groupes libres et des événements
+  selon les retours de la phase 1
+- Mise en place du conseil consultatif d'étudiants
+
+18.4 PHASE 3 : PLUSIEURS ÉTABLISSEMENTS
+- Ajout progressif d'autres écoles, une par une
+- Modèle de partenariat éprouvé et documenté
+- Équipe de modération agrandie et soutenue
+- Visibilité entre étudiants d'établissements différents
+- Révision du modèle de financement
+
+18.5 INDICATEURS DE RÉUSSITE DE LA PHASE 1
+Objectifs indicatifs, à ajuster après les premières semaines :
+- Inscription : au moins 60 % des étudiants de la filière
+  inscrits et vérifiés dans les deux premiers mois
+- Vérification : délai moyen sous 48 h, objectif 24 h
+- Activité : au moins 40 % des inscrits actifs chaque semaine
+- Signalements : graves traités sous 24 h, autres sous 72 h
+- Sécurité : aucun incident grave non résolu, aucune fuite de
+  données
+- Fraude : toute fraude détectée est traitée, taux de fraude
+  faible
+- Satisfaction : un court questionnaire avec une note moyenne
+  d'au moins 4 sur 5
+- Équipe : modérateurs toujours actifs, pas d'épuisement
+
+18.6 CRITÈRES POUR PASSER À LA PHASE SUIVANTE
+- La majorité des indicateurs ci-dessus est atteinte pendant au
+  moins deux mois
+- Le guide de modération a été testé et ajusté
+- La structure légale et les documents juridiques sont prêts
+- L'équipe de modération est stable et formée
+- L'école donne son accord pour la suite
+- Aucun incident grave non résolu
+
+
+--------------------------------------------------------------
+19. PRIORITÉS DE LA PREMIÈRE VERSION
+--------------------------------------------------------------
+INDISPENSABLE (phase 1)
+- Inscription avec acceptation des conditions
+- Vérification par au moins une des trois voies, avec contrôle
+  par modérateur pour la carte
+- Profil avec confidentialité protectrice par défaut
+- Communauté de la filière avec publications simples
+- Amis (demandes, liste, blocage)
+- Signalement, parcours sensible et blocage
+- Notifications essentielles
+- Centre d'aide et page d'aide en cas de détresse
+- Espace modérateur (vérifications, signalements, notes)
+- Espace administrateur (modérateurs, établissement, liste
+  d'étudiants, journal d'activité)
+- Sanctions, droit d'être entendu et contestation
+- Double authentification pour modérateurs et administrateurs
+- Suppression de compte et export des données
+- Accueil guidé à la première connexion
+- Accessibilité de base
+- Conditions d'utilisation, politique de confidentialité, guide
+  de modération et charte (rédigés avant l'ouverture)
+- Plan d'incident d'une page
+
+IMPORTANT (phase 2)
+- Invitations personnelles à grande échelle quand l'école fournit
+  sa liste
+- Messagerie privée et groupes de conversation
+- Groupes libres et événements
+- Communautés et associations de tout l'établissement avec
+  présidents de communauté
+- Aide automatique pour les modérateurs
+- Comité d'appel complet et conseil consultatif d'étudiants
+- Rapport de transparence
+- Mode économie de données
+- Statistiques pour l'école
+- Structure légale et assurance
+
+PLUS TARD (phase 3 et au-delà)
+- Plusieurs établissements et visibilité entre établissements
+- Annonces d'étudiants (logement, cours, objets)
+- Partage de cours et de documents
+- Offres de stages et d'emplois
+- Espace d'entraide avancé
+- Badges et réputation
+- Pages officielles d'établissements
+- Statut ancien étudiant avancé
+
+
+--------------------------------------------------------------
+20. RISQUES ET RÉPONSES PRÉVUES
+--------------------------------------------------------------
+Risque : réseau vide ou peu utilisé
+  Réponse : un usage principal clair (communauté de filière),
+  lancement avec délégué et présidents de communauté comme
+  ambassadeurs, suivi des indicateurs, correction rapide.
+
+Risque : fraude à la vérification (fausses cartes, comptes
+  prêtés)
+  Réponse : trois voies de vérification, liste de l'école,
+  détection des doublons, contrôle au hasard, invitation à usage
+  unique, sanctions fermes.
+
+Risque : modération débordée à la rentrée ou en période d'examens
+  Réponse : validation automatique pour les voies 1 et 2, aide
+  automatique, planning et renforts, délais de traitement
+  clairs.
+
+Risque : refus ou silence des écoles
+  Réponse : lancement possible sans école (mail ou carte), accord
+  proposé plus tard avec des chiffres, appui sur le responsable
+  de la filière.
+
+Risque : fuite ou piratage des données
+  Réponse : minimisation des données, suppression des cartes
+  après vérification, double authentification, journal d'activité,
+  plan d'incident, information rapide.
+
+Risque : abus de pouvoir d'un modérateur ou d'un président de
+  communauté
+  Réponse : pouvoirs limités, journal, revue croisée, contestation
+  possible, comité d'appel, retrait du statut.
+
+Risque : dépendance au fondateur
+  Réponse : second administrateur, procédures écrites, accès
+  partagés, plan de transmission.
+
+Risque : litige juridique ou plainte
+  Réponse : structure légale, documents relus par un juriste,
+  procédure de contenu illicite, assurance étudiée.
+
+Risque : harcèlement ou violence sexuelle
+  Réponse : tolérance zéro, parcours de signalement sensible,
+  modérateurs formés, protection de la personne, orientation vers
+  l'aide.
+
+Risque : départ des modérateurs et épuisement
+  Réponse : recrutement régulier, rotation, soutien, reconnaissance
+  (attestation), limite de charge.
+
+Risque : coûts non prévus
+  Réponse : budget chiffré, réserve, démarrage minimal, gratuité
+  tant que la phase 1 le permet.
+
+Risque : atteinte à la réputation après un scandale
+  Réponse : traitement rapide, communication honnête, rapport de
+  transparence, application égale des règles.
+
+Risque : faux signalements et règlements de comptes
+  Réponse : vérification des faits, sanction du signalement
+  abusif, anonymat du signalant.
+
+Risque : triche académique via la plateforme
+  Réponse : règle claire, sanctions, dialogue avec l'école sur la
+  façon de gérer les cas.
+
+Risque : l'école utilise Kamplink comme outil disciplinaire
+  Réponse : règle R24, accord de partenariat qui précise ce qui
+  est partagé, refus d'appliquer des sanctions pour des faits
+  hors plateforme.
+
+
+--------------------------------------------------------------
+21. DÉCISIONS RETENUES
+--------------------------------------------------------------
+1. Le modérateur est-il forcément un étudiant ?
+   Oui : un étudiant vérifié. L'administrateur n'a pas besoin de
+   l'être.
+
+2. Un modérateur est-il rattaché à un établissement ?
+   Oui, à un établissement au début. Seuls les administrateurs
+   ont une vue globale.
+
+3. Quelle filière et quel établissement pour la phase 1 ?
+   La filière du fondateur, ou celle où il connaît le délégué et
+   un responsable de l'école. Quelques dizaines d'étudiants.
+
+4. L'école fournit-elle sa liste ?
+   On la demande, mais le lancement n'en dépend pas : sans liste,
+   mail étudiant ou carte.
+
+5. Validation automatique ou par un modérateur ?
+   Automatique quand l'invitation ou le mail est valide. Un
+   modérateur pour la voie carte, les cas suspects et un
+   contrôle au hasard.
+
+6. Quelles fonctions dans la première version ?
+   Vérification, profil, amis, publications simples dans la
+   communauté de la filière, signalement, notifications et
+   centre d'aide. La messagerie privée, les groupes libres et les
+   événements viennent en phase 2.
+
+7. Que deviennent les diplômés ?
+   Délai de grâce de 3 à 6 mois, puis statut "ancien étudiant" à
+   accès limité.
+
+8. Voir le profil d'un étudiant d'un autre établissement ?
+   Oui, avec peu d'informations par défaut (nom, école, filière).
+   Ne se pose pas en phase 1.
+
+9. Recrutement et formation des modérateurs ?
+   Étudiants vérifiés, volontaires, recommandés par un délégué ou
+   un président de communauté, choisis par l'administrateur,
+   avec charte, formation courte et période d'essai.
+
+10. Délai maximum pour valider une carte ?
+    48 heures au maximum, objectif 24 heures.
+
+11. Âge minimum et pays ?
+    18 ans. Commencer par le pays de départ, puis ouvrir
+    établissement par établissement. L'ouverture aux 16-17 ans
+    pourra être étudiée plus tard si la loi le permet.
+
+12. Durée de conservation des données ?
+    Image de la carte : supprimée après la décision (30 jours
+    maximum). Signalements et sanctions : environ 12 mois après
+    clôture. Compte supprimé : effacé après 30 jours. Banni :
+    seul l'identifiant de vérification est gardé. À faire valider
+    par un juriste.
+
+13. Comment prouver la fonction d'un président ?
+    Confirmation de l'école ou de son représentant, ou document
+    officiel de l'association. En phase 1, la confirmation du
+    responsable de la filière suffit.
+
+14. Combien de communautés par étudiant ?
+    Maximum 3, avec au moins un co-gestionnaire par communauté
+    conseillé.
+
+15. Comment le projet est-il financé ?
+    Gratuit et porté par le fondateur au départ. Ensuite
+    partenariats avec les écoles et annonces locales limitées,
+    sans publicité ciblée par données personnelles et sans
+    revente de données.
+
+16. Qui gère le plan d'incident et le centre d'aide ?
+    Au départ, le fondateur et un second administrateur, avec
+    deux ou trois modérateurs. Centre d'aide simple avec réponse
+    sous 48 heures. Plan d'incident tenu en une page.
+
+17. Qui porte juridiquement le projet ?
+    Le fondateur au départ, puis une structure légale avant la
+    phase 2 et avant tout accord signé avec une école.
+
+18. Quelle gouvernance ?
+    Charte du projet, deux administrateurs, comité d'appel
+    (version simple en phase 1), conseil consultatif d'étudiants
+    en phase 2, plan de transmission.
+
+19. Que faire si l'école demande de retirer un étudiant ?
+    Elle passe par le contact officiel. Si l'étudiant n'est plus
+    inscrit, son accès est revu. Kamplink n'applique pas de
+    sanction disciplinaire pour des faits hors plateforme.
+
+20. Quels sujets sont interdits ?
+    Triche académique, discriminations, harcèlement, violence
+    sexuelle, menaces, contenus illégaux, arnaques. Les débats
+    d'idées sont permis dans le respect des personnes.
+
+
+--------------------------------------------------------------
+22. IDÉES POUR PLUS TARD
+--------------------------------------------------------------
+- Annonces d'étudiants (logement, cours, covoiturage, objets
+  à vendre ou donner), avec des règles contre les arnaques
+- Partage de cours et de documents entre étudiants
+- Offres de stages et d'emplois
+- Espace "entraide" (questions et réponses par filière)
+- Pages officielles d'établissements et de clubs
+- Système de badges et de réputation
+- Mode sombre et plusieurs langues supplémentaires
+- Code QR commun par filière comme simple raccourci
+  d'inscription, si le besoin apparaît plus tard (non retenu pour
+  l'instant)
+- Ouverture aux 16-17 ans, si la loi du pays le permet et avec
+  les protections adaptées
+
+
+==============================================================
+                       FIN DU DOCUMENT
+==============================================================
+
+
+==============================================================
+        KAMPLINK - STACK TECHNIQUE (SUPABASE)
+        Choix vérifiés et justifiés
+        Vérification faite le 12 novembre 2026
+==============================================================
+
+Les limites des plans gratuits changent souvent : confirme les
+montants clés sur les pages officielles au moment de payer.
+
+
+--------------------------------------------------------------
+0. CORRECTIONS PAR RAPPORT AUX RÉPONSES PRÉCÉDENTES
+--------------------------------------------------------------
+- Sauvegardes : Supabase Pro donne des sauvegardes quotidiennes
+  conservées 7 jours. La restauration à un instant précis (PITR)
+  est un module payant en plus, pas inclus.
+- Upstash Redis : retiré. Les limites quotidiennes (demandes
+  d'ami, messages de masse) se font en SQL dans Supabase.
+- OCR de la carte : repoussé en phase 2, comme simple aide. Les
+  modules OCR sont communautaires et ne marchent pas dans Expo Go.
+- Google Play : un compte personnel récent doit faire un test
+  fermé avec 12 testeurs pendant 14 jours consécutifs avant la
+  production (environ 3 semaines à prévoir).
+- Sentry gratuit : 1 seul utilisateur, 5 000 erreurs par mois.
+
+
+--------------------------------------------------------------
+1. CRITÈRES DE CHOIX
+--------------------------------------------------------------
+1. Convenir au document : rôles, visibilité stricte, journal
+   infalsifiable, suppressions planifiées.
+2. Peu de services : chaque service tiers de plus est une
+   surface d'attaque et un sous-traitant à citer dans la
+   politique de confidentialité.
+3. Limites vérifiées et suffisantes pour la phase 1 (quelques
+   dizaines d'étudiants).
+
+
+--------------------------------------------------------------
+2. APPLICATION MOBILE
+--------------------------------------------------------------
+Framework : Expo (React Native) + TypeScript + Expo Router
+  Pourquoi : un seul code Android et iOS, liens profonds natifs
+  pour les invitations, mises à jour sans passer par les stores.
+  Depuis le SDK 55, seule la nouvelle architecture est supportée :
+  prendre le SDK stable le plus récent et lancer
+  "npx expo-doctor" pour détecter les bibliothèques incompatibles.
+
+Client backend : @supabase/supabase-js
+  Pourquoi : officiel, gère auth, RLS et temps réel.
+
+Stockage de session : expo-secure-store + chiffrement
+  Pourquoi : la session Supabase dépasse la taille permise par
+  SecureStore. Suivre le motif décrit dans la doc Supabase (clé
+  de chiffrement dans SecureStore, session chiffrée ailleurs).
+
+Interface : NativeWind + composants maison accessibles
+  Pourquoi : rapide à écrire. Vérifier l'activité de la
+  bibliothèque de composants avant de l'adopter.
+
+Listes (fil, amis) : FlashList
+  Pourquoi : fluide sur téléphone modeste.
+
+Données et cache : TanStack Query
+  Pourquoi : cache et reprise en connexion faible.
+
+Formulaires : React Hook Form + Zod
+  Pourquoi : les mêmes schémas Zod valident côté app et dans les
+  Edge Functions.
+
+Traductions : i18next + expo-localization
+  Pourquoi : exigé par la section 16.4 du document.
+
+Caméra : expo-camera + expo-image-manipulator
+  Pourquoi : capture, recadrage et compression avant envoi.
+
+Notifications : expo-notifications
+  Pourquoi : gratuit, s'appuie sur les services de Google et
+  Apple.
+
+Invitations : expo-linking (lien), saisie manuelle du code,
+  react-native-qrcode-svg (affichage du QR)
+  Pourquoi : un lien ne s'ouvre dans l'app que si elle est
+  installée, d'où le code de secours. Les liens universels
+  exigent un nom de domaine à toi.
+
+
+--------------------------------------------------------------
+3. SUPABASE : QUOI UTILISER POUR QUOI
+--------------------------------------------------------------
+Limites du plan gratuit : 500 Mo de base, 1 Go de fichiers,
+5 Go de trafic sortant, 50 000 utilisateurs actifs, 2 projets
+actifs, mise en pause après une semaine d'inactivité, ni
+sauvegardes ni SLA. (Une source annonce 10 Go de trafic au lieu
+de 5 : vérifier sur la page officielle.)
+
+PostgreSQL + Row Level Security
+  Usage : visibilité des profils, publications et cartes. Les
+  règles du document (R6, R7, R10) deviennent des politiques SQL,
+  appliquées même si l'app est contournée.
+
+Auth
+  Usage : email + mot de passe, OTP par email. La double
+  authentification TOTP est gratuite et activée par défaut.
+  Ne pas utiliser le MFA par SMS (non inclus dans le gratuit).
+  Exiger le niveau AAL2 dans les politiques RLS des tables de
+  modération.
+
+SMTP personnalisé
+  Usage : inclus dans le gratuit. Y brancher Resend, sinon les
+  emails de confirmation seront très limités.
+
+Storage (bucket privé)
+  Usage : cartes étudiantes uniquement, avec liens signés de
+  quelques minutes.
+
+Edge Functions
+  Usage : invitations, logique de vérification, URL d'envoi vers
+  R2, appels de modération. 500 000 appels par mois en gratuit.
+
+pg_cron + pg_net
+  Usage : suppression des cartes à 30 jours, fins de délai de
+  grâce, suppression des comptes à 30 jours. Le cron appelle une
+  Edge Function qui supprime le fichier via l'API Storage
+  (supprimer une ligne SQL ne supprime pas toujours le fichier
+  réel : à tester).
+
+Realtime
+  Usage : messagerie (phase 2). 2 millions de messages par mois
+  en gratuit.
+
+Journal d'activité
+  Usage : table en ajout seul. Retirer les droits UPDATE et
+  DELETE, ajouter un déclencheur et un chaînage de hash entre les
+  lignes.
+
+DEUX CHOIX DE CONCEPTION IMPORTANTS
+- Matricule : stocker un HMAC (clé secrète hors de la base), pas
+  le matricule en clair. Il sert à l'unicité, à la détection de
+  doublons et à la liste des bannis (directive : "seul
+  l'identifiant de vérification est conservé").
+- Codes d'invitation : ne stocker que leur hash. Un code
+  KAMP-XXXX-XXXX n'est sûr que s'il est à usage unique, limité
+  dans le temps, lié à une ligne de la liste, avec nombre d'essais
+  limité et confirmation du matricule.
+
+
+--------------------------------------------------------------
+4. VÉRIFICATION ET CARTE ÉTUDIANTE
+--------------------------------------------------------------
+Capture et envoi : expo-camera, puis envoi direct vers le bucket
+  privé par URL signée (la carte ne passe pas par un serveur
+  intermédiaire).
+
+Voies 1 et 2 : table des listes d'écoles + Supabase Auth OTP +
+  table des domaines autorisés. Validation automatique.
+
+Voie 3 : espace modérateur (section 6). Comparaison carte et
+  profil sur grand écran.
+
+Doublons : unicité du HMAC du matricule par école. Pas de hash
+  d'image : conserver une empreinte de la carte contredirait la
+  règle "on garde le résultat, pas la carte".
+
+Import des listes : SheetJS + Papa Parse dans l'admin web, puis
+  insertion par lot via Edge Function.
+
+OCR (phase 2, optionnel) : ML Kit sur l'appareil via un module
+  Expo. La carte n'est pas envoyée à un tiers. Le résultat peut
+  être falsifié par l'utilisateur : simple aide (flou,
+  pré-remplissage), jamais une preuve. Vérifier la maintenance du
+  module au moment de l'adopter.
+
+Reconnaissance faciale : aucune (risque juridique non prévu par
+  le document, peu fiable sur des cartes étudiantes).
+
+
+--------------------------------------------------------------
+5. IMAGES PUBLIQUES
+--------------------------------------------------------------
+Stockage : Cloudflare R2
+  Gratuit : 10 Go de stockage, 1 million d'écritures et 10
+  millions de lectures par mois, aucun frais de sortie.
+
+Détection de contenus pédocriminels : CSAM Scanning Tool de
+  Cloudflare. Il compare le contenu servi par le cache
+  Cloudflare à des listes de contenus connus. Activation avec un
+  simple email vérifié.
+
+À savoir :
+- L'outil ne scanne que ce qui passe par le cache Cloudflare : il
+  faut un nom de domaine à toi, relié à R2 et mis en cache.
+- Il détecte uniquement des contenus déjà connus.
+- En cas d'alerte, il peut falloir conserver une copie sécurisée
+  pour le NCMEC ou les forces de l'ordre, puis supprimer le
+  contenu. Intégrer cette procédure au plan d'incident.
+
+
+--------------------------------------------------------------
+6. MODÉRATION
+--------------------------------------------------------------
+Tri automatique texte et image : OpenAI omni-moderation-latest
+  Gratuit, accepte texte et images, bons résultats en français.
+  Limites du palier gratuit : 250 requêtes par minute, 5 000 par
+  jour (suffisant en phase 1).
+
+Espace modérateur et admin : Vite + React + shadcn/ui + TanStack
+  Table, hébergé sur Cloudflare Pages. Sur mesure, car aucun outil
+  prêt à l'emploi ne gère les règles du document (conflit
+  d'intérêt, double validation des bannissements).
+
+Règles d'utilisation de la modération automatique :
+- Ne jamais décider automatiquement : le score crée un
+  signalement dans la file des modérateurs (section 5.3).
+- Ne jamais envoyer de cartes étudiantes à ce service.
+- Ne jamais lui envoyer de contenu connu ou suspecté
+  pédocriminel (ce n'est pas un outil de détection de ce type de
+  contenu).
+- Citer ce sous-traitant dans la politique de confidentialité.
+- Précision moindre pour les langues locales peu représentées :
+  une raison de plus de garder l'humain décisionnaire.
+
+
+--------------------------------------------------------------
+7. SÉCURITÉ, SAUVEGARDES ET SUIVI
+--------------------------------------------------------------
+Anti-robots : Cloudflare Turnstile (gratuit à ma connaissance,
+  non revérifié)
+
+Limites quotidiennes : compteurs en SQL (table + fonction RPC)
+
+Tests des règles RLS : pgTAP via "supabase test db". Les règles
+  de droits sont le cœur du projet : à tester automatiquement.
+
+Secrets : secrets Supabase + Bitwarden. Aucune clé de service
+  dans l'application mobile.
+
+Code : GitHub privé + Dependabot + secret scanning (gratuit)
+
+Sauvegarde externe : GitHub Actions (pg_dump nocturne),
+  chiffrement avec age, envoi vers Backblaze B2 (non revérifié).
+  Utiliser la chaîne de connexion du pooler : la connexion directe
+  est en IPv6 et les exécuteurs GitHub n'ont généralement pas
+  d'IPv6.
+
+Erreurs : Sentry. Gratuit pour 1 utilisateur, 5 000 erreurs par
+  mois.
+
+Indicateurs (section 18) : PostHog Cloud UE. Premier million
+  d'événements par mois gratuit, hébergement à Francfort ou en
+  Virginie. Sur le gratuit, les événements au-delà du quota sont
+  perdus. Ne pas envoyer de données personnelles dans les
+  événements.
+
+Disponibilité du service : Better Stack (non revérifié)
+
+Point de conformité : une sauvegarde contient encore les comptes
+supprimés. La politique de conservation doit le dire, et les
+sauvegardes doivent expirer en quelques semaines.
+
+
+--------------------------------------------------------------
+8. EMAILS ET NOTIFICATIONS
+--------------------------------------------------------------
+Emails : Resend, branché comme SMTP de Supabase Auth.
+  Gratuit : 3 000 emails par mois, plafond de 100 par jour.
+  Prévoir le plan Pro (20 $/mois) dès la phase 2 ou à la rentrée.
+
+Push : Expo Notifications. Gratuit. Configurer les accès
+  Firebase (Android) et Apple (iOS).
+
+
+--------------------------------------------------------------
+9. CONSTRUCTION ET PUBLICATION
+--------------------------------------------------------------
+Compilation : EAS Build (gratuit). 30 compilations par mois dont
+  15 iOS au maximum. Une fois le quota atteint, plus aucune
+  compilation jusqu'au 1er du mois suivant.
+
+Mises à jour sans store : EAS Update (gratuit). Limité à 1 000
+  utilisateurs actifs mensuels, sans facturation au-delà : c'est
+  un plafond strict. Suffisant en phase 1.
+
+Intégration continue : GitHub Actions (tests, types, tests RLS)
+
+Tests de bout en bout : Maestro (non revérifié)
+
+Qualité du code : ESLint + Prettier + TypeScript strict
+
+Publication :
+- Google Play : 25 $ une seule fois, plus la règle des 12
+  testeurs sur 14 jours. Les comptes organisation en sont
+  dispensés mais exigent une entité légale (prévue en phase 2).
+  Pour une filière de quelques dizaines d'étudiants, trouver 12
+  testeurs est réaliste.
+- Apple : 99 $ par an. À reporter jusqu'à ce que l'app ait fait
+  ses preuves sur Android.
+
+
+--------------------------------------------------------------
+10. MÉTHODE DE TRAVAIL
+--------------------------------------------------------------
+- Supabase CLI : tables et règles dans des fichiers de migration
+  versionnés dans Git, base locale sous Docker pour développer
+  sans toucher à la production.
+- Types générés depuis la base ("supabase gen types").
+- Claude Code pour écrire le code à partir du document, Figma
+  gratuit pour les maquettes.
+- Accessibilité : props accessibilityLabel et accessibilityRole,
+  taille de police système, test avec TalkBack et VoiceOver.
+
+
+--------------------------------------------------------------
+11. COÛTS RÉELS
+--------------------------------------------------------------
+Développement : 0 $ par mois (base locale ou projet Supabase
+  gratuit)
+
+Lancement phase 1 (recommandé) : environ 25 $ par mois
+  (Supabase Pro, le reste en gratuit)
+
+Une seule fois : environ 35 à 40 $ (Google Play 25 $, nom de
+  domaine environ 10 à 15 euros)
+
+Plus tard : Apple 99 $ par an, Resend Pro environ 20 $ par mois
+
+Pourquoi Pro pour le lancement réel : la pause automatique et
+l'absence de sauvegardes sont incompatibles avec un plan
+d'incident et la protection de cartes. Pro supprime la pause et
+ajoute les sauvegardes quotidiennes pour 25 $ par mois. Le juriste
+reste le seul vrai coût variable, aucun outil ne le remplace.
+
+
+--------------------------------------------------------------
+12. CE QUI N'A PAS ÉTÉ REVÉRIFIÉ
+--------------------------------------------------------------
+Cloudflare Turnstile et Pages, Backblaze B2, Better Stack, Crisp,
+Bitwarden, Maestro, NativeWind et la bibliothèque de composants.
+Très probablement corrects, mais à confirmer sur leurs sites
+avant de t'engager.
+
+
+==============================================================
+                       FIN DU DOCUMENT
+==============================================================
+
+
+
+
+
+
+

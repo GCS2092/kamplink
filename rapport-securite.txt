@@ -1,0 +1,153 @@
+
+===== FICHIERS CI =====
+D:\Kamplink\kamplink\.github\dependabot.yml
+D:\Kamplink\kamplink\.github\workflows\security.yml
+.gitleaksignore
+
+===== GITLEAKS (redacted) =====
+'gitleaks' n'est pas reconnu en tant que commande interne
+ou externe, un programme exécutable ou un fichier de commandes.
+
+===== FICHIERS SENSIBLES DANS GIT (actuel) =====
+
+backend/.env.example
+
+===== FICHIERS SENSIBLES DANS L'HISTORIQUE =====
+
+backend_backup_20261108_1719/.env.example
+backend_backup_lot2_20261108_1736/.env.example
+backend_backup_lot3_20261109_0713/.env.example
+backend/.env.example
+
+===== .gitignore couvre .env ? =====
+
+.gitignore:39:.env
+.gitignore:40:.env.development.local
+.gitignore:41:.env.test.local
+.gitignore:42:.env.production.local
+.gitignore:43:.env.local
+backend\.gitignore:39:.env
+backend\.gitignore:40:.env.development.local
+backend\.gitignore:41:.env.test.local
+backend\.gitignore:42:.env.production.local
+backend\.gitignore:43:.env.local
+backend\.gitignore:63:.env.bak*
+
+===== Dossiers backup suivis par git =====
+
+
+===== NPM AUDIT - totaux =====
+
+info     : 0
+low      : 1
+moderate : 33
+high     : 20
+critical : 2
+total    : 56
+
+===== NPM AUDIT - high/critical =====
+@fastify/busboy  [high]  direct=False
+@nestjs/config  [high]  direct=True
+@nestjs/platform-express  [high]  direct=True
+@prisma/config  [high]  direct=False
+body-parser  [high]  direct=False
+brace-expansion  [high]  direct=False
+deepmerge-ts  [high]  direct=False
+effect  [high]  direct=False
+engine.io  [high]  direct=False
+fast-xml-builder  [high]  direct=False
+form-data  [high]  direct=False
+js-yaml  [high]  direct=False
+lodash  [high]  direct=False
+multer  [high]  direct=False
+node-forge  [high]  direct=False
+prisma  [high]  direct=True
+proxy-addr  [critical]  direct=False
+socket.io-parser  [high]  direct=False
+source-map-js  [high]  direct=False
+undici  [high]  direct=False
+websocket-driver  [critical]  direct=False
+ws  [high]  direct=False
+
+===== CONTROLES CODE (src) =====
+helmet                          3 occurrence(s)
+      src\app-setup.ts:3
+      src\app-setup.ts:9
+      src\app-setup.ts:20
+ValidationPipe                  2 occurrence(s)
+      src\app-setup.ts:1
+      src\app-setup.ts:46
+whitelist                       1 occurrence(s)
+      src\app-setup.ts:47
+forbidNonWhitelisted            1 occurrence(s)
+      src\app-setup.ts:48
+Throttler                      23 occurrence(s)
+      src\app.module.ts:2
+      src\app.module.ts:5
+      src\app.module.ts:38
+APP_GUARD (guard global)        4 occurrence(s)
+      src\app.module.ts:4
+      src\app.module.ts:78
+      src\app.module.ts:79
+@Public()                       5 occurrence(s)
+      src\auth\auth.controller.ts:19
+      src\auth\auth.guard.ts:22
+      src\health\health.controller.ts:11
+enableCors                      2 occurrence(s)
+      src\app-setup.ts:26
+      src\chat\chat.gateway.ts:23
+CORS origin *                   0 occurrence(s)
+Swagger                         3 occurrence(s)
+      src\app-setup.ts:2
+      src\app-setup.ts:111
+      src\app-setup.ts:112
+WebSocketGateway                1 occurrence(s)
+      src\chat\chat.gateway.ts:21
+handleConnection                1 occurrence(s)
+      src\chat\chat.gateway.ts:65
+FileInterceptor/upload          5 occurrence(s)
+      src\documents\documents.controller.ts:17
+      src\documents\documents.controller.ts:82
+      src\uploads\uploads.controller.ts:14
+JWT expiresIn                   0 occurrence(s)
+SQL brut                        1 occurrence(s)
+      src\health\health.controller.ts:15
+eval / child_process            7 occurrence(s)
+      src\uploads\uploads.service.ts:38
+      src\uploads\uploads.service.ts:100
+      src\uploads\uploads.service.ts:106
+console.log                     0 occurrence(s)
+
+===== Nb de controllers / routes =====
+controllers: 19 | routes: 115
+
+===== ESLINT (80 dernières lignes) =====
+The unix formatter is no longer part of core ESLint. Install it manually with `npm install -D eslint-formatter-unix`
+
+===== BUILD =====
+
+> backend@0.0.1 build
+> nest build
+
+===== TESTS =====
+
+> backend@0.0.1 test
+> jest --passWithNoTests
+
+PASS src/security/ip-blocker.guard.spec.ts
+[33m[Nest] 16424  - [39m02/12/2026 14:12:59 [33m   WARN[39m [38;5;3m[IpBlockerGuard] [39m[33mRequ├¬te bloqu├®e - IP interdite: 9.9.9.9[39m
+PASS src/opportunites/opportunites.service.spec.ts (5.958 s)
+PASS src/redis/redis-throttler.guard.spec.ts (8.113 s)
+[33m[Nest] 19856  - [39m02/12/2026 14:13:02 [33m   WARN[39m [38;5;3m[RedisThrottlerGuard] [39m[33mThrottling check failed: redis down[39m
+PASS src/messages/messages.service.spec.ts
+PASS src/auth/auth.guard.spec.ts
+PASS src/common/guards/verified.guard.spec.ts
+PASS src/users/users.roles.spec.ts
+PASS src/common/services/canal-access.service.spec.ts
+
+Test Suites: 8 passed, 8 total
+Tests:       84 passed, 84 total
+Snapshots:   0 total
+Time:        13.809 s
+Ran all test suites.
+
