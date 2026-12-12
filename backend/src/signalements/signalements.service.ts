@@ -178,13 +178,65 @@ export class SignalementsService {
     });
     if (!signalement) throw new NotFoundException('Signalement introuvable');
 
-    return this.prisma.signalement.update({
-      where: { id: signalementId },
-      data: {
-        ...(dto.statut && { statut: dto.statut }),
-        ...(dto.statut === 'resolu' && { resoluLe: new Date() }),
-      },
-    });
+    if (
+      dto.masquerContenu &&
+      !signalement.messageId &&
+      !signalement.documentId &&
+      !signalement.opportuniteId
+    ) {
+      throw new BadRequestException('Ce signalement ne cible aucun contenu a masquer');
+    }
+
+    // Statut + masquage du contenu + trace dans une seule transaction
+    const ops: any[] = [
+      this.prisma.signalement.update({
+        where: { id: signalementId },
+        data: {
+          ...(dto.statut && { statut: dto.statut }),
+          ...(dto.statut === 'resolu' && { resoluLe: new Date() }),
+        },
+      }),
+    ];
+    if (dto.masquerContenu) {
+      if (signalement.messageId)
+        ops.push(
+          this.prisma.message.update({
+            where: { id: signalement.messageId },
+            data: { estMasque: true },
+          }),
+        );
+      if (signalement.documentId)
+        ops.push(
+          this.prisma.document.update({
+            where: { id: signalement.documentId },
+            data: { estMasque: true },
+          }),
+        );
+      if (signalement.opportuniteId)
+        ops.push(
+          this.prisma.opportunite.update({
+            where: { id: signalement.opportuniteId },
+            data: { estMasque: true },
+          }),
+        );
+      ops.push(
+        this.prisma.auditLog.create({
+          data: {
+            utilisateurId: adminId,
+            action: 'HIDE_CONTENT_FROM_REPORT',
+            ressource: 'signalement',
+            ressourceId: signalementId,
+            metadata: {
+              messageId: signalement.messageId ?? null,
+              documentId: signalement.documentId ?? null,
+              opportuniteId: signalement.opportuniteId ?? null,
+            },
+          },
+        }),
+      );
+    }
+    const [updated] = await this.prisma.$transaction(ops);
+    return updated;
   }
 
   async getStats() {
