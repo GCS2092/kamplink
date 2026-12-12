@@ -37,8 +37,8 @@ export class OpportunitesController {
     @Query('active') active?: string,
   ) {
     return this.opportunitesService.getAllOpportunites(
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
       {
         typeOffre: type,
         domaine,
@@ -56,8 +56,8 @@ export class OpportunitesController {
   ) {
     return this.opportunitesService.searchOpportunites(
       query,
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
     );
   }
 
@@ -69,8 +69,8 @@ export class OpportunitesController {
   ) {
     return this.opportunitesService.getMyOpportunites(
       user.id,
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
     );
   }
 

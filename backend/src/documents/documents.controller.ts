@@ -43,8 +43,8 @@ export class DocumentsController {
     return this.documentsService.getDocumentsByCanal(
       user,
       canalId,
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
       categoryId,
       { dossierId, type, sort },
     );
@@ -58,8 +58,8 @@ export class DocumentsController {
   ) {
     return this.documentsService.getDocumentsByUser(
       user.id,
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
     );
   }
 
@@ -73,8 +73,8 @@ export class DocumentsController {
     return this.documentsService.searchDocuments(
       query,
       type,
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
     );
   }
 

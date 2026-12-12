@@ -59,8 +59,8 @@ export class MessagesController {
     return this.messagesService.getMessagesByCanal(
       user,
       canalId,
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 50,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 50,
     );
   }
 
@@ -90,8 +90,8 @@ export class MessagesController {
       user,
       canalId,
       query,
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
     );
   }
 

@@ -92,8 +92,8 @@ export class UsersController {
   @Roles('admin', 'superadmin')
   getPendingVerifications(@Query('page') page?: string, @Query('limit') limit?: string) {
     return this.usersService.getPendingVerifications(
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
     );
   }
 

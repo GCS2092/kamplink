@@ -29,8 +29,8 @@ export class EspacesController {
   @Get()
   getAllEspaces(@Query('page') page?: string, @Query('limit') limit?: string) {
     return this.espacesService.getAllEspaces(
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 50,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 50,
     );
   }
 

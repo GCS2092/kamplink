@@ -65,3 +65,6 @@ test.rest
 
 # Fichiers televerses (photos de cartes: donnees personnelles)
 storage/
+coverage/
+.scannerwork/
+sonar-project.properties

@@ -27,8 +27,8 @@ export class FavorisController {
     return this.favorisService.list(
       user,
       type,
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
     );
   }
 

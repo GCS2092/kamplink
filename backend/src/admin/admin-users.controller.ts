@@ -25,8 +25,8 @@ export class AdminUsersController {
       q,
       role,
       banni,
-      page: page ? parseInt(page) : 1,
-      limit: limit ? parseInt(limit) : 20,
+      page: page ? Number.parseInt(page, 10) : 1,
+      limit: limit ? Number.parseInt(limit, 10) : 20,
     });
   }
 }

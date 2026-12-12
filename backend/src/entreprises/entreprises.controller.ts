@@ -33,8 +33,8 @@ export class EntreprisesController {
   ) {
     return this.service.listActives(
       q,
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
     );
   }
 
@@ -63,8 +63,8 @@ export class EntreprisesController {
   ) {
     return this.service.adminList(
       statut,
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
     );
   }
 

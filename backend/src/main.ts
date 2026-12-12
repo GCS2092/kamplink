@@ -36,4 +36,7 @@ async function bootstrap() {
     process.exit(0);
   });
 }
-bootstrap();
+bootstrap().catch((err: unknown) => {
+  new Logger('Bootstrap').error('Demarrage impossible', err instanceof Error ? err.stack : String(err));
+  process.exit(1);
+});

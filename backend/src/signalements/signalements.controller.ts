@@ -34,8 +34,8 @@ export class SignalementsController {
   ) {
     return this.signalementsService.getMySignalements(
       user.id,
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
     );
   }
 
@@ -51,8 +51,8 @@ export class SignalementsController {
     return this.signalementsService.getAllSignalements(
       user,
       statut,
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 20,
+      page ? Number.parseInt(page, 10) : 1,
+      limit ? Number.parseInt(limit, 10) : 20,
     );
   }
 
