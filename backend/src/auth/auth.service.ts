@@ -37,6 +37,19 @@ export class AuthService {
       }
     }
 
+    // Le numero Firebase fait foi: on le resynchronise s'il a change
+    if (user && telephone && user.telephone !== telephone) {
+      try {
+        user = await this.prisma.utilisateur.update({
+          where: { id: user.id },
+          data: { telephone },
+          include: { profil: true },
+        });
+      } catch {
+        // numero deja rattache a un autre compte (contrainte unique): on garde l'ancien
+      }
+    }
+
     return {
       user,
       message: user.profil ? 'Connecté' : 'Profil à compléter',

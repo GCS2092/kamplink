@@ -52,9 +52,10 @@ export class RedisThrottlerGuard implements CanActivate {
         context.getHandler(),
       ) || defaultOptions;
 
-    // If Redis is down, allow request (fail open for availability)
+    // If Redis is down, fall back to in-memory counters (per process)
     if (!this.redisService.isConnected()) {
-      return true;
+      // Repli en memoire: le throttle reste actif meme sans Redis
+      return this.memoryCheck(key, options);
     }
 
     try {
@@ -119,7 +120,7 @@ export class RedisThrottlerGuard implements CanActivate {
 
       // Redis error - log and allow (fail open)
       this.logger.warn(`Throttling check failed: ${(error as Error).message}`);
-      return true;
+      return this.memoryCheck(key, options);
     }
   }
 
@@ -140,6 +141,54 @@ export class RedisThrottlerGuard implements CanActivate {
     // Normalize IP (handle IPv6)
     const normalizedIp = ip.replace(/:/g, '_');
     return `ip:${normalizedIp}`;
+  }
+
+  // Repli: compteurs en memoire du process quand Redis est indisponible
+  // (sans cela le throttle, dont celui du login, serait desactive).
+  private memory = new Map<
+    string,
+    { count: number; resetAt: number; blockedUntil: number }
+  >();
+
+  private memoryCheck(key: string, options: ThrottleOptions): boolean {
+    const now = Date.now();
+    if (this.memory.size > 10000) {
+      for (const [k, v] of this.memory) {
+        if (v.resetAt < now && v.blockedUntil < now) this.memory.delete(k);
+      }
+    }
+    let e = this.memory.get(key);
+    if (!e || (e.resetAt < now && e.blockedUntil < now)) {
+      e = { count: 0, resetAt: now + options.ttl * 1000, blockedUntil: 0 };
+      this.memory.set(key, e);
+    }
+    if (e.blockedUntil > now) {
+      throw new HttpException(
+        {
+          success: false,
+          message: 'Trop de requetes. Veuillez reessayer plus tard.',
+          retryAfter: Math.ceil((e.blockedUntil - now) / 1000),
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    if (e.resetAt < now) {
+      e.count = 0;
+      e.resetAt = now + options.ttl * 1000;
+    }
+    e.count += 1;
+    if (e.count > options.limit) {
+      e.blockedUntil = now + (options.blockDuration || 300) * 1000;
+      throw new HttpException(
+        {
+          success: false,
+          message: 'Limite de requetes depassee. Veuillez reessayer plus tard.',
+          retryAfter: options.blockDuration,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+    return true;
   }
 
   private getClientIp(request: Request): string {

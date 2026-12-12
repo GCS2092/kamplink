@@ -25,7 +25,7 @@ export class AuthController {
   // Le profil academique se cree ensuite via POST /users/me/profile.
   @Public()
   @Post('login')
-  @Throttle({ ttl: 60, limit: 5, blockDuration: 900 })
+  @Throttle({ ttl: 60, limit: 30, blockDuration: 120 })
   async login(
     @Body() body: LoginDto,
     @Ip() ip: string,

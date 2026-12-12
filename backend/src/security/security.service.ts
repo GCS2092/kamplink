@@ -6,8 +6,8 @@ import { v4 as uuidv4 } from 'uuid';
 @Injectable()
 export class SecurityService {
   private readonly logger = new Logger(SecurityService.name);
-  private readonly MAX_ATTEMPTS = 3;
-  private readonly BLOCK_DURATION_MINUTES = 15;
+  private readonly MAX_ATTEMPTS = Number(process.env.LOGIN_MAX_FAILURES) || 20;
+  private readonly BLOCK_DURATION_MINUTES = Math.max(1, Math.ceil((Number(process.env.LOGIN_BLOCK_DURATION) || 900) / 60));
   private readonly SALT_ROUNDS = 12;
 
   constructor(private prisma: PrismaService) {}
@@ -44,7 +44,9 @@ export class SecurityService {
       where: {
         OR: [{ telephone }, { ip }],
         statut: { in: ['echoue', 'bloque'] },
-        updatedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) }, // 24h
+        updatedAt: {
+          gte: new Date(Date.now() - this.BLOCK_DURATION_MINUTES * 60 * 1000),
+        }, // fenetre = duree du blocage
       },
       orderBy: { updatedAt: 'desc' },
     });
