@@ -117,3 +117,29 @@ describe('UsersService.setRole', () => {
     );
   });
 });
+
+describe('UsersService - protection des superadmins', () => {
+  it('un superadmin ne peut pas bannir un autre superadmin', async () => {
+    const { svc, prisma } = setup('superadmin');
+    await expect(svc.banUser('t1', superadmin, 'x')).rejects.toThrow(
+      ForbiddenException,
+    );
+    expect(prisma.utilisateur.update).not.toHaveBeenCalled();
+  });
+
+  it('un superadmin ne peut pas debannir un autre superadmin', async () => {
+    const { svc, prisma } = setup('superadmin');
+    await expect(svc.unbanUser('t1', superadmin)).rejects.toThrow(
+      ForbiddenException,
+    );
+    expect(prisma.utilisateur.update).not.toHaveBeenCalled();
+  });
+
+  it('setRole refuse de modifier le role d un superadmin', async () => {
+    const { svc, prisma } = setup('superadmin');
+    await expect(svc.setRole('t1', 'student', superadmin)).rejects.toThrow(
+      ForbiddenException,
+    );
+    expect(prisma.utilisateur.update).not.toHaveBeenCalled();
+  });
+});

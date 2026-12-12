@@ -49,11 +49,6 @@ export class OpportunitesController {
     );
   }
 
-  @Get(':id')
-  getOpportuniteById(@Param('id') opportuniteId: string) {
-    return this.opportunitesService.getOpportuniteById(opportuniteId);
-  }
-
   @Get('search/global')
   searchOpportunites(
     @Query('q') query: string,
@@ -66,10 +61,6 @@ export class OpportunitesController {
       limit ? parseInt(limit) : 20,
     );
   }
-
-  // ─────────────────────────────────────────
-  // ROUTES PROTÉGÉES
-  // ─────────────────────────────────────────
 
   @Get('me/list')
   getMyOpportunites(
@@ -84,10 +75,19 @@ export class OpportunitesController {
     );
   }
 
+  @Get(':id')
+  getOpportuniteById(@Param('id') opportuniteId: string) {
+    return this.opportunitesService.getOpportuniteById(opportuniteId);
+  }
+
+  // ─────────────────────────────────────────
+  // ROUTES PROTÉGÉES
+  // ─────────────────────────────────────────
+
   @Post()
   @UseGuards(VerifiedGuard)
   createOpportunite(@CurrentUser() user: AuthUser, @Body() dto: CreateOpportuniteDto) {
-    return this.opportunitesService.createOpportunite(user.id, dto);
+    return this.opportunitesService.createOpportunite(user.id, dto, user.role);
   }
 
   @Patch(':id')

@@ -200,13 +200,6 @@ export class DocumentsService {
       if (!this.canSeeRestricted(document, vp))
         throw new NotFoundException('Document introuvable');
     }
-
-    if (!isOwner) {
-      await this.prisma.document.update({
-        where: { id: documentId },
-        data: { nbTelechargements: { increment: 1 } },
-      });
-    }
     return document;
   }
 

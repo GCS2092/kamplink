@@ -452,7 +452,6 @@ export class UsersService {
     });
     if (!target) throw new NotFoundException('Utilisateur introuvable');
     if (
-      actor.role !== 'superadmin' &&
       this.ROLE_RANK[target.role] >= this.ROLE_RANK[actor.role]
     ) {
       throw new ForbiddenException(
@@ -472,9 +471,11 @@ export class UsersService {
       );
     const target = await this.prisma.utilisateur.findUnique({
       where: { id: targetId },
-      select: { id: true },
+      select: { id: true, role: true },
     });
     if (!target) throw new NotFoundException('Utilisateur introuvable');
+    if (target.role === 'superadmin')
+      throw new ForbiddenException("Le role d'un superadmin ne peut pas etre modifie");
     const updated = await this.prisma.utilisateur.update({
       where: { id: targetId },
       data: { role },

@@ -32,6 +32,11 @@ export class EspacesController {
     return this.espacesService.getAllEspaces();
   }
 
+  @Get('me/list')
+  getMyEspaces(@CurrentUser() user: AuthUser) {
+    return this.espacesService.getMyEspaces(user.id);
+  }
+
   @Get(':id')
   getEspaceById(@Param('id') id: string) {
     return this.espacesService.getEspaceById(id);
@@ -40,11 +45,6 @@ export class EspacesController {
   // ─────────────────────────────────────────
   // ROUTES PROTÉGÉES
   // ─────────────────────────────────────────
-
-  @Get('me/list')
-  getMyEspaces(@CurrentUser() user: AuthUser) {
-    return this.espacesService.getMyEspaces(user.id);
-  }
 
   @Post(':id/join')
   joinEspace(@Param('id') espaceId: string, @CurrentUser() user: AuthUser) {

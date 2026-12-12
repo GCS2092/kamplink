@@ -217,3 +217,32 @@ describe('OpportunitesService.deleteOpportunite', () => {
     );
   });
 });
+
+describe('OpportunitesService.createOpportunite - moderation a la creation', () => {
+  async function creer(role?: string, ent: any = null) {
+    const { svc, prisma } = setup();
+    prisma.entreprise.findFirst.mockResolvedValue(ent);
+    prisma.opportunite.create.mockResolvedValue({ id: 'o1' });
+    prisma.opportunite.findUnique.mockResolvedValue({
+      id: 'o1',
+      deletedAt: null,
+      estMasque: false,
+      auteurId: 'u1',
+      titre: 'Stage',
+    });
+    await svc.createOpportunite('u1', dtoCreate, role);
+    return prisma.opportunite.create.mock.calls[0][0].data.estMasque;
+  }
+
+  it('un etudiant sans entreprise: offre masquee (en attente)', async () => {
+    expect(await creer('student')).toBe(true);
+  });
+
+  it('un representant avec entreprise active: publiee directement', async () => {
+    expect(await creer('company', { id: 'e1', nom: 'ACME' })).toBe(false);
+  });
+
+  it('un admin: publiee directement', async () => {
+    expect(await creer('admin')).toBe(false);
+  });
+});

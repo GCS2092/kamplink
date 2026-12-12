@@ -233,7 +233,11 @@ export class OpportunitesService {
   // CRÉATION / MODIFICATION
   // ─────────────────────────────────────────
 
-  async createOpportunite(userId: string, dto: CreateOpportuniteDto) {
+  async createOpportunite(
+    userId: string,
+    dto: CreateOpportuniteDto,
+    role?: string,
+  ) {
     // Entreprise active du representant: rattachement automatique
     const ent = await this.prisma.entreprise.findFirst({
       where: { representantId: userId, statut: 'active' },
@@ -246,6 +250,11 @@ export class OpportunitesService {
         data: {
           auteurId: userId,
           entrepriseId: ent?.id,
+          // Moderation: publication directe seulement pour une entreprise active ou un admin
+          estMasque: !(
+            ent ||
+            ['admin', 'superadmin', 'content_admin'].includes(role ?? '')
+          ),
           titre: dto.titre,
           description: dto.description,
           entreprise: dto.entreprise,

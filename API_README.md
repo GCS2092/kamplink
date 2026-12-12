@@ -43,7 +43,6 @@ Authorization: Bearer <firebase_id_token>
 | Méthode | Endpoint | Description | Auth |
 |---------|----------|-------------|------|
 | POST | `/auth/login` | Login avec Firebase token | ❌ |
-| POST | `/auth/profile` | Créer profil académique | ✅ |
 
 ### 👤 Users
 | Méthode | Endpoint | Description | Auth |
@@ -241,3 +240,75 @@ Codes HTTP courants:
 - `409` - Conflit (ex: profil déjà existant)
 - `429` - Trop de requêtes (rate limiting)
 - `500` - Erreur serveur
+
+
+---
+
+## MISE A JOUR DECEMBRE 2026
+
+> **Connexion obligatoire** sur toutes les routes, sauf `POST /auth/login`, `GET /health`,
+> `GET /users/universites` et `GET /users/universites/:id/filieres`.
+> Les colonnes "Auth" des tableaux ci-dessus qui indiquent "non" pour les canaux, messages,
+> documents, opportunites, espaces et profils publics sont obsoletes.
+> `POST /auth/profile` n'existe plus: utiliser `POST /users/me/profile`.
+
+### Candidatures
+| Methode | Endpoint | Description |
+|---|---|---|
+| POST | `/opportunites/:id/candidatures` | Postuler (CV, lettre) |
+| GET | `/opportunites/:id/candidatures` | Candidatures recues (auteur/entreprise) |
+| GET | `/candidatures/me` | Mes candidatures |
+| PATCH | `/candidatures/:id/statut` | Changer le statut |
+| DELETE | `/candidatures/:id` | Retirer ma candidature |
+
+### Entreprises
+| Methode | Endpoint | Description |
+|---|---|---|
+| GET | `/entreprises` | Liste des entreprises actives |
+| GET | `/entreprises/me` | Mon entreprise |
+| POST | `/entreprises` | Demander la creation |
+| PATCH | `/entreprises/me` | Modifier mon entreprise |
+| GET | `/entreprises/:id` | Detail |
+| GET | `/entreprises/admin/list` | Liste admin |
+| PATCH | `/entreprises/admin/:id/approve` | Approuver (donne le role company) |
+| PATCH | `/entreprises/admin/:id/reject` | Rejeter (motif) |
+| PATCH | `/entreprises/admin/:id/suspend` | Suspendre |
+
+### Favoris et reactions
+| Methode | Endpoint | Description |
+|---|---|---|
+| GET | `/favoris` | Mes favoris |
+| POST | `/favoris` | Ajouter (type + ressourceId) |
+| DELETE | `/favoris/:type/:ressourceId` | Retirer |
+| GET | `/messages/:id/reactions` | Reactions d'un message |
+| POST | `/messages/:id/reactions` | Ajouter/retirer une reaction |
+
+### Documents: upload, dossiers, categories
+| Methode | Endpoint | Description |
+|---|---|---|
+| POST | `/documents/upload` | Televerser un fichier prive (25 Mo) |
+| GET | `/documents/:id/fichier` | Telecharger le fichier |
+| PATCH | `/documents/:id/deplacer` | Deplacer vers un dossier |
+| GET/POST | `/document-dossiers` | Lister / creer un dossier |
+| POST | `/document-dossiers/auto-classer` | Classement automatique |
+| PATCH/DELETE | `/document-dossiers/:id` | Renommer / supprimer |
+| GET/POST | `/document-categories` | Lister / creer une categorie |
+| PATCH | `/document-categories/:id` | Modifier |
+| POST | `/document-categories/:id/subcategories` | Creer une sous-categorie |
+| PATCH | `/document-categories/subcategories/:id` | Modifier une sous-categorie |
+
+### Canaux: roles
+| Methode | Endpoint | Description |
+|---|---|---|
+| PATCH | `/canaux/:id/membres/:userId/role` | Role dans le canal (admin, moderateur, membre, invite) |
+
+### Administration
+| Methode | Endpoint | Description |
+|---|---|---|
+| POST | `/admin/liste-etudiants/:universiteId` | Importer la liste officielle (JSON, 5000 lignes max) |
+| GET | `/admin/liste-etudiants/:universiteId/count` | Nombre d'etudiants importes |
+| PATCH | `/users/admin/:id/role` | Changer le role (superadmin) |
+| GET | `/security/ips-bloquees` | IP bloquees |
+| DELETE | `/security/ips-bloquees/:ip` | Debloquer une IP |
+| POST | `/uploads/carte` | Televerser la photo de carte (5 Mo) |
+| GET | `/uploads/admin/verification/:id` | Voir la photo (admin, tracee) |
