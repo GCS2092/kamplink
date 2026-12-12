@@ -327,12 +327,12 @@ describe('CampusLink API (e2e, providers mockes)', () => {
 
   it('modifier l opportunite d un autre utilisateur = 403', async () => {
     prisma.opportunite.findUnique.mockResolvedValue({
-      id: 'opp1',
+      id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
       auteurId: 'autre-user',
       deletedAt: null,
     });
     const res = await request(server)
-      .patch('/api/v1/opportunites/opp1')
+      .patch('/api/v1/opportunites/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
       .set(auth)
       .send({ titre: 'Detournement' });
     expect(res.status).toBe(403);
@@ -340,12 +340,12 @@ describe('CampusLink API (e2e, providers mockes)', () => {
 
   it('supprimer l opportunite d un autre utilisateur = 403', async () => {
     prisma.opportunite.findUnique.mockResolvedValue({
-      id: 'opp1',
+      id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
       auteurId: 'autre-user',
       deletedAt: null,
     });
     const res = await request(server)
-      .delete('/api/v1/opportunites/opp1')
+      .delete('/api/v1/opportunites/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
       .set(auth);
     expect(res.status).toBe(403);
   });
