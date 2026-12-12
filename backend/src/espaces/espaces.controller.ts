@@ -8,8 +8,7 @@ import {
   Body,
   Param,
   UseGuards,
-  Query,
-} from '@nestjs/common';
+  Query, ParseUUIDPipe } from '@nestjs/common';
 import { EspacesService } from './espaces.service';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -28,8 +27,11 @@ export class EspacesController {
   // ─────────────────────────────────────────
 
   @Get()
-  getAllEspaces() {
-    return this.espacesService.getAllEspaces();
+  getAllEspaces(@Query('page') page?: string, @Query('limit') limit?: string) {
+    return this.espacesService.getAllEspaces(
+      page ? parseInt(page) : 1,
+      limit ? parseInt(limit) : 50,
+    );
   }
 
   @Get('me/list')
@@ -38,8 +40,11 @@ export class EspacesController {
   }
 
   @Get(':id')
-  getEspaceById(@Param('id') id: string) {
-    return this.espacesService.getEspaceById(id);
+  getEspaceById(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser) {
+    return this.espacesService.getEspaceById(id, {
+      id: user.id,
+      role: user.role,
+    });
   }
 
   // ─────────────────────────────────────────
@@ -47,12 +52,12 @@ export class EspacesController {
   // ─────────────────────────────────────────
 
   @Post(':id/join')
-  joinEspace(@Param('id') espaceId: string, @CurrentUser() user: AuthUser) {
+  joinEspace(@Param('id', ParseUUIDPipe) espaceId: string, @CurrentUser() user: AuthUser) {
     return this.espacesService.joinEspace(user, espaceId);
   }
 
   @Post(':id/leave')
-  leaveEspace(@Param('id') espaceId: string, @CurrentUser() user: AuthUser) {
+  leaveEspace(@Param('id', ParseUUIDPipe) espaceId: string, @CurrentUser() user: AuthUser) {
     return this.espacesService.leaveEspace(user.id, espaceId);
   }
 
@@ -70,21 +75,21 @@ export class EspacesController {
   @Patch(':id')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  updateEspace(@Param('id') espaceId: string, @Body() dto: UpdateEspaceDto) {
+  updateEspace(@Param('id', ParseUUIDPipe) espaceId: string, @Body() dto: UpdateEspaceDto) {
     return this.espacesService.updateEspace(espaceId, dto);
   }
 
   @Delete(':id')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  deleteEspace(@Param('id') espaceId: string) {
+  deleteEspace(@Param('id', ParseUUIDPipe) espaceId: string) {
     return this.espacesService.deleteEspace(espaceId);
   }
 
   @Get(':id/membres')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  getEspaceMembers(@Param('id') espaceId: string) {
+  getEspaceMembers(@Param('id', ParseUUIDPipe) espaceId: string) {
     return this.espacesService.getEspaceMembers(espaceId);
   }
 }

@@ -7,8 +7,7 @@ import {
   Body,
   Param,
   Query,
-  UseGuards,
-} from '@nestjs/common';
+  UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { EntreprisesService } from './entreprises.service';
@@ -72,7 +71,7 @@ export class EntreprisesController {
   @Patch('admin/:id/approve')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  approve(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+  approve(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.service.decide(id, user, 'approve');
   }
 
@@ -81,7 +80,7 @@ export class EntreprisesController {
   @Roles('admin', 'superadmin')
   reject(
     @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: EntrepriseDecisionDto,
   ) {
     return this.service.decide(id, user, 'reject', dto.commentaireAdmin);
@@ -92,14 +91,14 @@ export class EntreprisesController {
   @Roles('admin', 'superadmin')
   suspend(
     @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: EntrepriseDecisionDto,
   ) {
     return this.service.decide(id, user, 'suspend', dto.commentaireAdmin);
   }
 
   @Get(':id')
-  getOne(@Param('id') id: string) {
+  getOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.getActive(id);
   }
 }

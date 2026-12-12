@@ -16,21 +16,35 @@ export class EspacesService {
   // ESPACES PUBLICS (listes pour inscription)
   // ─────────────────────────────────────────
 
-  async getAllEspaces() {
-    return this.prisma.espace.findMany({
-      where: { estActif: true, estPublic: true },
-      include: {
-        universite: { select: { id: true, nom: true } },
-        filiere: { select: { id: true, nom: true } },
-        _count: {
-          select: { membres: true, canaux: true },
+  async getAllEspaces(page: number = 1, limit: number = 50) {
+    page = Math.max(1, Number(page) || 1);
+    limit = Math.min(Math.max(1, Number(limit) || 50), 100);
+    const where = { estActif: true, estPublic: true };
+    const [data, total] = await Promise.all([
+      this.prisma.espace.findMany({
+        where,
+        include: {
+          universite: { select: { id: true, nom: true } },
+          filiere: { select: { id: true, nom: true } },
+          _count: {
+            select: { membres: true, canaux: true },
+          },
         },
-      },
-      orderBy: { nom: 'asc' },
-    });
+        orderBy: { nom: 'asc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.espace.count({ where }),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
-
-  async getEspaceById(id: string) {
+  async getEspaceById(
+    id: string,
+    viewer?: { id: string; role?: string },
+  ) {
     const espace = await this.prisma.espace.findUnique({
       where: { id },
       include: {
@@ -54,6 +68,21 @@ export class EspacesService {
     if (!espace) {
       throw new NotFoundException('Espace introuvable');
     }
+
+    // Espace desactive ou prive: reserve aux admins et aux membres
+    const estAdmin = ['admin', 'superadmin'].includes(viewer?.role ?? '');
+    if (!estAdmin) {
+      if (!espace.estActif) throw new NotFoundException('Espace introuvable');
+      if (!espace.estPublic) {
+        const membre = viewer
+          ? await this.prisma.espaceMembre.findFirst({
+              where: { espaceId: id, utilisateurId: viewer.id },
+            })
+          : null;
+        if (!membre) throw new NotFoundException('Espace introuvable');
+      }
+    }
+
 
     return espace;
   }
@@ -204,8 +233,6 @@ export class EspacesService {
         utilisateur: {
           select: {
             id: true,
-            telephone: true,
-            email: true,
             role: true,
             profil: {
               select: {

@@ -6,8 +6,7 @@ import {
   Patch,
   Body,
   Param,
-  UseGuards,
-} from '@nestjs/common';
+  UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
 import { DocumentCategoriesService } from './document-categories.service';
@@ -35,21 +34,21 @@ export class DocumentCategoriesController {
   @Patch('subcategories/:id')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'content_admin')
-  updateSubcategory(@Param('id') id: string, @Body() dto: UpdateCategoryDto) {
+  updateSubcategory(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateCategoryDto) {
     return this.service.updateSubcategory(id, dto);
   }
 
   @Patch(':id')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'content_admin')
-  updateCategory(@Param('id') id: string, @Body() dto: UpdateCategoryDto) {
+  updateCategory(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateCategoryDto) {
     return this.service.updateCategory(id, dto);
   }
 
   @Post(':id/subcategories')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'content_admin')
-  createSubcategory(@Param('id') id: string, @Body() dto: CreateCategoryDto) {
+  createSubcategory(@Param('id', ParseUUIDPipe) id: string, @Body() dto: CreateCategoryDto) {
     return this.service.createSubcategory(id, dto);
   }
 }

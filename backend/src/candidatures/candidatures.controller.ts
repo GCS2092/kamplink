@@ -8,8 +8,7 @@ import {
   Body,
   Param,
   Query,
-  UseGuards,
-} from '@nestjs/common';
+  UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { VerifiedGuard } from '../common/guards/verified.guard';
 import { CandidaturesService } from './candidatures.service';
 import { ApplyDto, SetStatutCandidatureDto } from './dto/candidature.dto';
@@ -25,7 +24,7 @@ export class CandidaturesController {
   @UseGuards(VerifiedGuard)
   apply(
     @CurrentUser() user: AuthUser,
-    @Param('id') opportuniteId: string,
+    @Param('id', ParseUUIDPipe) opportuniteId: string,
     @Body() dto: ApplyDto,
   ) {
     return this.candidaturesService.apply(user, opportuniteId, dto);
@@ -34,7 +33,7 @@ export class CandidaturesController {
   @Get('opportunites/:id/candidatures')
   listForOpportunite(
     @CurrentUser() user: AuthUser,
-    @Param('id') opportuniteId: string,
+    @Param('id', ParseUUIDPipe) opportuniteId: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
@@ -62,14 +61,14 @@ export class CandidaturesController {
   @Patch('candidatures/:id/statut')
   setStatut(
     @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: SetStatutCandidatureDto,
   ) {
     return this.candidaturesService.setStatut(user, id, dto.statut);
   }
 
   @Delete('candidatures/:id')
-  withdraw(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+  withdraw(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.candidaturesService.withdraw(user, id);
   }
 }

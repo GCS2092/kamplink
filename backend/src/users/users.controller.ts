@@ -6,8 +6,7 @@ import {
   Patch,
   Body,
   Param,
-  UseGuards,
-} from '@nestjs/common';
+  UseGuards, ParseUUIDPipe, Query } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -45,7 +44,7 @@ export class UsersController {
 
   // Profil public d'un utilisateur (visible par tous)
   @Get(':id/public')
-  getPublicProfile(@Param('id') userId: string) {
+  getPublicProfile(@Param('id', ParseUUIDPipe) userId: string) {
     return this.usersService.getPublicProfile(userId);
   }
 
@@ -91,15 +90,18 @@ export class UsersController {
   @Get('admin/verifications')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  getPendingVerifications() {
-    return this.usersService.getPendingVerifications();
+  getPendingVerifications(@Query('page') page?: string, @Query('limit') limit?: string) {
+    return this.usersService.getPendingVerifications(
+      page ? parseInt(page) : 1,
+      limit ? parseInt(limit) : 20,
+    );
   }
 
   // Approuver une vérification
   @Patch('admin/verifications/:id/approve')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  approveVerification(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+  approveVerification(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser) {
     return this.usersService.approveVerification(id, user.id);
   }
 
@@ -108,7 +110,7 @@ export class UsersController {
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
   rejectVerification(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @CurrentUser() user: AuthUser,
     @Body() dto: RejectVerificationDto,
   ) {
@@ -124,7 +126,7 @@ export class UsersController {
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
   banUser(
-    @Param('id') userId: string,
+    @Param('id', ParseUUIDPipe) userId: string,
     @CurrentUser() user: AuthUser,
     @Body() dto: BanUserDto,
   ) {
@@ -136,7 +138,7 @@ export class UsersController {
   @UseGuards(RolesGuard)
   @Roles('superadmin')
   setRole(
-    @Param('id') userId: string,
+    @Param('id', ParseUUIDPipe) userId: string,
     @CurrentUser() user: AuthUser,
     @Body() dto: SetRoleDto,
   ) {
@@ -147,7 +149,7 @@ export class UsersController {
   @Patch('admin/:id/unban')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  unbanUser(@Param('id') userId: string, @CurrentUser() user: AuthUser) {
+  unbanUser(@Param('id', ParseUUIDPipe) userId: string, @CurrentUser() user: AuthUser) {
     return this.usersService.unbanUser(userId, user);
   }
 }

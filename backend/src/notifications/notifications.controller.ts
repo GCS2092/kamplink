@@ -6,8 +6,7 @@ import {
   Delete,
   Body,
   Param,
-  Query,
-} from '@nestjs/common';
+  Query, ParseUUIDPipe } from '@nestjs/common';
 import { NotificationsService } from './notifications.service';
 import {
   RegisterDeviceTokenDto,
@@ -64,12 +63,12 @@ export class NotificationsController {
   }
 
   @Post(':id/read')
-  markAsRead(@Param('id') notificationId: string, @CurrentUser() user: AuthUser) {
+  markAsRead(@Param('id', ParseUUIDPipe) notificationId: string, @CurrentUser() user: AuthUser) {
     return this.notificationsService.markAsRead(user.id, notificationId);
   }
 
   @Delete(':id')
-  deleteNotification(@Param('id') notificationId: string, @CurrentUser() user: AuthUser) {
+  deleteNotification(@Param('id', ParseUUIDPipe) notificationId: string, @CurrentUser() user: AuthUser) {
     return this.notificationsService.deleteNotification(
       user.id,
       notificationId,

@@ -11,8 +11,7 @@ import {
   UploadedFile,
   UseGuards,
   UseInterceptors,
-  Query,
-} from '@nestjs/common';
+  Query, ParseUUIDPipe } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { DocumentsService } from './documents.service';
 import { VerifiedGuard } from '../common/guards/verified.guard';
@@ -33,7 +32,7 @@ export class DocumentsController {
   @Get('canal/:id')
   getDocumentsByCanal(
     @CurrentUser() user: AuthUser,
-    @Param('id') canalId: string,
+    @Param('id', ParseUUIDPipe) canalId: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
     @Query('categoryId') categoryId?: string,
@@ -93,7 +92,7 @@ export class DocumentsController {
   }
 
   @Get(':id/fichier')
-  async telecharger(@CurrentUser() user: AuthUser, @Param('id') id: string, @Res() res: any) {
+  async telecharger(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Res() res: any) {
     const f = await this.documentsService.telecharger(user, id);
     res.set({
       'Content-Type': f.mime,
@@ -106,7 +105,7 @@ export class DocumentsController {
   }
 
   @Get(':id')
-  getDocumentById(@CurrentUser() user: AuthUser, @Param('id') documentId: string) {
+  getDocumentById(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) documentId: string) {
     return this.documentsService.getDocumentById(user, documentId);
   }
 
@@ -120,7 +119,7 @@ export class DocumentsController {
   @Patch(':id/deplacer')
   deplacer(
     @CurrentUser() user: AuthUser,
-    @Param('id') documentId: string,
+    @Param('id', ParseUUIDPipe) documentId: string,
     @Body() dto: MoveDocumentDto,
   ) {
     return this.documentsService.deplacerDocument(
@@ -133,7 +132,7 @@ export class DocumentsController {
   // Renommer (titre), decrire, rendre prive
   @Patch(':id')
   updateDocument(
-    @Param('id') documentId: string,
+    @Param('id', ParseUUIDPipe) documentId: string,
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateDocumentDto,
   ) {
@@ -141,17 +140,17 @@ export class DocumentsController {
   }
 
   @Delete(':id')
-  deleteDocument(@Param('id') documentId: string, @CurrentUser() user: AuthUser) {
+  deleteDocument(@Param('id', ParseUUIDPipe) documentId: string, @CurrentUser() user: AuthUser) {
     return this.documentsService.deleteDocument(user.id, documentId);
   }
 
   @Post(':id/hide')
-  hideDocument(@CurrentUser() user: AuthUser, @Param('id') documentId: string) {
+  hideDocument(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) documentId: string) {
     return this.documentsService.hideDocument(user, documentId);
   }
 
   @Post(':id/unhide')
-  unhideDocument(@CurrentUser() user: AuthUser, @Param('id') documentId: string) {
+  unhideDocument(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) documentId: string) {
     return this.documentsService.unhideDocument(user, documentId);
   }
 }

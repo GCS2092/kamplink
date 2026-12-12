@@ -7,8 +7,7 @@ import {
   Body,
   Param,
   UseGuards,
-  Query,
-} from '@nestjs/common';
+  Query, ParseUUIDPipe } from '@nestjs/common';
 import { SignalementsService } from './signalements.service';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -67,7 +66,7 @@ export class SignalementsController {
   @Get(':id')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'delegate')
-  getSignalementById(@CurrentUser() user: AuthUser, @Param('id') signalementId: string) {
+  getSignalementById(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) signalementId: string) {
     return this.signalementsService.getSignalementById(user, signalementId);
   }
 
@@ -75,7 +74,7 @@ export class SignalementsController {
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'delegate')
   updateSignalement(
-    @Param('id') signalementId: string,
+    @Param('id', ParseUUIDPipe) signalementId: string,
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateSignalementDto,
   ) {

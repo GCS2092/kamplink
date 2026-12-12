@@ -6,8 +6,7 @@ import {
   Delete,
   Body,
   Param,
-  Query,
-} from '@nestjs/common';
+  Query, ParseUUIDPipe } from '@nestjs/common';
 import { FavorisService } from './favoris.service';
 import { AddFavoriDto } from './dto/favori.dto';
 import { AuthUser, CurrentUser } from '../common/decorators/current-user.decorator';
@@ -42,7 +41,7 @@ export class FavorisController {
   remove(
     @CurrentUser() user: AuthUser,
     @Param('type') type: string,
-    @Param('ressourceId') ressourceId: string,
+    @Param('ressourceId', ParseUUIDPipe) ressourceId: string,
   ) {
     return this.favorisService.remove(user.id, type, ressourceId);
   }

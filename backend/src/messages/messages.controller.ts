@@ -7,8 +7,7 @@ import {
   Body,
   Param,
   UseGuards,
-  Query,
-} from '@nestjs/common';
+  Query, ParseUUIDPipe } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -53,7 +52,7 @@ export class MessagesController {
   @ApiResponse({ status: 404, description: 'Canal introuvable' })
   getMessagesByCanal(
     @CurrentUser() user: AuthUser,
-    @Param('id') canalId: string,
+    @Param('id', ParseUUIDPipe) canalId: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
@@ -70,19 +69,19 @@ export class MessagesController {
   @ApiParam({ name: 'id', description: 'ID du message' })
   @ApiResponse({ status: 200, description: 'Message trouvé' })
   @ApiResponse({ status: 404, description: 'Message introuvable' })
-  getMessageById(@CurrentUser() user: AuthUser, @Param('id') messageId: string) {
+  getMessageById(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) messageId: string) {
     return this.messagesService.getMessageById(user, messageId);
   }
 
   @Get(':id/reponses')
-  getReponses(@CurrentUser() user: AuthUser, @Param('id') messageId: string) {
+  getReponses(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) messageId: string) {
     return this.messagesService.getReponses(user, messageId);
   }
 
   @Get('canal/:id/search')
   searchMessages(
     @CurrentUser() user: AuthUser,
-    @Param('id') canalId: string,
+    @Param('id', ParseUUIDPipe) canalId: string,
     @Query('q') query: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
@@ -108,7 +107,7 @@ export class MessagesController {
 
   @Patch(':id')
   updateMessage(
-    @Param('id') messageId: string,
+    @Param('id', ParseUUIDPipe) messageId: string,
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateMessageDto,
   ) {
@@ -116,14 +115,14 @@ export class MessagesController {
   }
 
   @Delete(':id')
-  deleteMessage(@Param('id') messageId: string, @CurrentUser() user: AuthUser) {
+  deleteMessage(@Param('id', ParseUUIDPipe) messageId: string, @CurrentUser() user: AuthUser) {
     return this.messagesService.deleteMessage(user, messageId);
   }
 
   @Post(':id/vote')
   @UseGuards(VerifiedGuard)
   voteMessage(
-    @Param('id') messageId: string,
+    @Param('id', ParseUUIDPipe) messageId: string,
     @CurrentUser() user: AuthUser,
     @Body() dto: VoteMessageDto,
   ) {
@@ -132,7 +131,7 @@ export class MessagesController {
 
   // Droits verifies dans le service: admin global ou moderateur/admin du canal
   @Post(':id/epingle')
-  toggleEpingle(@CurrentUser() user: AuthUser, @Param('id') messageId: string) {
+  toggleEpingle(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) messageId: string) {
     return this.messagesService.toggleEpingle(user, messageId);
   }
 }

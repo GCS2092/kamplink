@@ -143,3 +143,24 @@ describe('UsersService - protection des superadmins', () => {
     expect(prisma.utilisateur.update).not.toHaveBeenCalled();
   });
 });
+
+describe('UsersService.getPendingVerifications (pagination)', () => {
+  it('pagine et n expose ni telephone, ni email, ni firebaseUid', async () => {
+    const prisma: any = {
+      verification: {
+        findMany: jest.fn().mockResolvedValue([]),
+        count: jest.fn().mockResolvedValue(25),
+      },
+    };
+    const svc = new UsersService(prisma, {} as any, {} as any);
+    const r = await svc.getPendingVerifications(2, 10);
+    const args = prisma.verification.findMany.mock.calls[0][0];
+    expect(args.skip).toBe(10);
+    expect(args.take).toBe(10);
+    const sel = args.include.utilisateur.select;
+    expect(sel.telephone).toBeUndefined();
+    expect(sel.email).toBeUndefined();
+    expect(sel.firebaseUid).toBeUndefined();
+    expect(r.meta).toEqual({ total: 25, page: 2, limit: 10, totalPages: 3 });
+  });
+});

@@ -8,8 +8,7 @@ import {
   UploadedFile,
   UseGuards,
   UseInterceptors,
-  NotFoundException,
-} from '@nestjs/common';
+  NotFoundException, ParseUUIDPipe } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -45,7 +44,7 @@ export class UploadsController {
   @Get('admin/verification/:id')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin')
-  async viewCarte(@CurrentUser() user: AuthUser, @Param('id') id: string, @Res() res: any) {
+  async viewCarte(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Res() res: any) {
     const v = await this.prisma.verification.findUnique({ where: { id } });
     if (!v) throw new NotFoundException('Vérification introuvable');
     const { buffer, mime } = await this.uploads.read(v.photoCarteUrl);

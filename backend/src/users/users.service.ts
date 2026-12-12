@@ -315,18 +315,28 @@ export class UsersService {
   // ─────────────────────────────────────────
 
   // Liste toutes les demandes en attente
-  async getPendingVerifications() {
-    return this.prisma.verification.findMany({
-      where: { statut: 'pending' },
-      include: {
-        utilisateur: {
-          include: { profil: true },
+  async getPendingVerifications(page: number = 1, limit: number = 20) {
+    page = Math.max(1, Number(page) || 1);
+    limit = Math.min(Math.max(1, Number(limit) || 20), 100);
+    const where = { statut: 'pending' as const };
+    const [data, total] = await Promise.all([
+      this.prisma.verification.findMany({
+        where,
+        include: {
+          // pas de telephone, email ni firebaseUid dans la liste admin
+          utilisateur: { select: { id: true, role: true, profil: true } },
         },
-      },
-      orderBy: { soumisLe: 'asc' },
-    });
+        orderBy: { soumisLe: 'asc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.verification.count({ where }),
+    ]);
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
-
   // Approuve une vérification
   async approveVerification(verificationId: string, adminId: string) {
     const verif = await this.prisma.verification.findUnique({

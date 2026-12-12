@@ -8,8 +8,7 @@ import {
   Body,
   Param,
   UseGuards,
-  Query,
-} from '@nestjs/common';
+  Query, ParseUUIDPipe } from '@nestjs/common';
 import { OpportunitesService } from './opportunites.service';
 import { VerifiedGuard } from '../common/guards/verified.guard';
 import { RolesGuard } from '../auth/roles.guard';
@@ -77,7 +76,7 @@ export class OpportunitesController {
 
   @Get(':id')
   getOpportuniteById(
-    @Param('id') opportuniteId: string,
+    @Param('id', ParseUUIDPipe) opportuniteId: string,
     @CurrentUser() user: AuthUser,
   ) {
     return this.opportunitesService.getOpportuniteById(opportuniteId, true, {
@@ -98,7 +97,7 @@ export class OpportunitesController {
 
   @Patch(':id')
   updateOpportunite(
-    @Param('id') opportuniteId: string,
+    @Param('id', ParseUUIDPipe) opportuniteId: string,
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateOpportuniteDto,
   ) {
@@ -110,7 +109,7 @@ export class OpportunitesController {
   }
 
   @Delete(':id')
-  deleteOpportunite(@Param('id') opportuniteId: string, @CurrentUser() user: AuthUser) {
+  deleteOpportunite(@Param('id', ParseUUIDPipe) opportuniteId: string, @CurrentUser() user: AuthUser) {
     return this.opportunitesService.deleteOpportunite(
       user.id,
       opportuniteId,
@@ -124,21 +123,21 @@ export class OpportunitesController {
   @Post(':id/approve')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'content_admin')
-  approveOpportunite(@Param('id') opportuniteId: string) {
+  approveOpportunite(@Param('id', ParseUUIDPipe) opportuniteId: string) {
     return this.opportunitesService.approveOpportunite(opportuniteId);
   }
 
   @Post(':id/reject')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'content_admin')
-  rejectOpportunite(@Param('id') opportuniteId: string) {
+  rejectOpportunite(@Param('id', ParseUUIDPipe) opportuniteId: string) {
     return this.opportunitesService.rejectOpportunite(opportuniteId);
   }
 
   @Post(':id/expire')
   @UseGuards(RolesGuard)
   @Roles('admin', 'superadmin', 'content_admin')
-  markAsExpired(@Param('id') opportuniteId: string) {
+  markAsExpired(@Param('id', ParseUUIDPipe) opportuniteId: string) {
     return this.opportunitesService.markAsExpired(opportuniteId);
   }
 }

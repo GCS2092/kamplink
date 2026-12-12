@@ -7,8 +7,7 @@ import {
   Delete,
   Body,
   Param,
-  Query,
-} from '@nestjs/common';
+  Query, ParseUUIDPipe } from '@nestjs/common';
 import { DocumentDossiersService } from './document-dossiers.service';
 import {
   AutoClasserDto,
@@ -42,14 +41,14 @@ export class DocumentDossiersController {
   @Patch(':id')
   update(
     @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateDossierDto,
   ) {
     return this.service.update(user, id, dto);
   }
 
   @Delete(':id')
-  remove(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+  remove(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.service.remove(user, id);
   }
 }
