@@ -312,3 +312,16 @@ Codes HTTP courants:
 | DELETE | `/security/ips-bloquees/:ip` | Debloquer une IP |
 | POST | `/uploads/carte` | Televerser la photo de carte (5 Mo) |
 | GET | `/uploads/admin/verification/:id` | Voir la photo (admin, tracee) |
+
+### ADMINISTRATION: UTILISATEURS ET REFERENTIEL (admin, superadmin)
+| Methode | Endpoint | Description |
+|---|---|---|
+| GET | `/admin/utilisateurs?q=&role=&banni=&page=&limit=` | Rechercher des comptes (telephone masque, sans email ni firebaseUid) |
+| GET | `/admin/universites` | Universites, actives ou non, avec compteurs |
+| POST | `/admin/universites` | Creer une universite |
+| PATCH | `/admin/universites/:id` | Modifier ou desactiver (`estActif`) |
+| GET | `/admin/universites/:id/filieres` | Filieres, actives ou non |
+| POST | `/admin/universites/:id/filieres` | Creer une filiere |
+| PATCH | `/admin/filieres/:id` | Modifier ou desactiver une filiere |
+
+Pas de suppression: une universite ou une filiere se desactive. Reponse de la recherche: `{ data, meta }`.

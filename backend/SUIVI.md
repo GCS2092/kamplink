@@ -126,6 +126,6 @@ Legende: [x] fait | [~] code mais non teste de bout en bout | [ ] a faire | [?] 
 - [x] Login: throttle 30/min (blocage 2 min), seuil d'echecs 20 (LOGIN_MAX_FAILURES) sur la duree du blocage, repli memoire sans Redis, telephone resynchronise
 - [x] Chat: canAccessCanal accepte les admins globaux et refuse un membre archive
 - [ ] Chat: mark-read non persiste (migration necessaire), pas de diffusion new-message depuis le REST, rooms et presence en memoire (adaptateur Redis Socket.IO)
-- [ ] Administration: liste et recherche des utilisateurs, CRUD universites et filieres (UC-26)
+- [x] Administration: GET /admin/utilisateurs (recherche, telephone masque), CRUD universites et filieres sans suppression (UC-26)
 - [ ] Suppression, export et anonymisation de compte; avatarUrl et cvUrl encore en URL libre
 - [ ] Tests e2e a realigner; Firebase a configurer pour un parcours reel
