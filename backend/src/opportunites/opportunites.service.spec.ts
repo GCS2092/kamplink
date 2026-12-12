@@ -246,3 +246,59 @@ describe('OpportunitesService.createOpportunite - moderation a la creation', () 
     expect(await creer('admin')).toBe(false);
   });
 });
+
+describe('OpportunitesService - offre en attente (masquee)', () => {
+  const masquee = {
+    id: 'o1',
+    deletedAt: null,
+    estMasque: true,
+    auteurId: 'u1',
+    titre: 'Stage',
+  };
+
+  it('getOpportuniteById: l auteur voit son offre en attente', async () => {
+    const { svc, prisma } = setup();
+    prisma.opportunite.findUnique.mockResolvedValue(masquee);
+    const r = await svc.getOpportuniteById('o1', false, {
+      id: 'u1',
+      role: 'student',
+    });
+    expect(r.id).toBe('o1');
+  });
+
+  it('getOpportuniteById: un admin la voit', async () => {
+    const { svc, prisma } = setup();
+    prisma.opportunite.findUnique.mockResolvedValue(masquee);
+    const r = await svc.getOpportuniteById('o1', false, {
+      id: 'a1',
+      role: 'admin',
+    });
+    expect(r.id).toBe('o1');
+  });
+
+  it('getOpportuniteById: un autre etudiant ne la voit pas', async () => {
+    const { svc, prisma } = setup();
+    prisma.opportunite.findUnique.mockResolvedValue(masquee);
+    await expect(
+      svc.getOpportuniteById('o1', false, { id: 'u2', role: 'student' }),
+    ).rejects.toThrow(NotFoundException);
+  });
+
+  it('createOpportunite: un etudiant recoit son offre en attente, pas un 404', async () => {
+    const { svc, prisma } = setup();
+    prisma.opportunite.create.mockResolvedValue({ id: 'o1' });
+    prisma.opportunite.findUnique.mockResolvedValue(masquee);
+    const r = await svc.createOpportunite('u1', dtoCreate, 'student');
+    expect(r.id).toBe('o1');
+  });
+
+  it('updateOpportunite: l auteur peut modifier son offre en attente', async () => {
+    const { svc, prisma } = setup();
+    prisma.opportunite.update.mockResolvedValue({ id: 'o1' });
+    prisma.opportunite.findUnique
+      .mockResolvedValueOnce({ id: 'o1', auteurId: 'u1', deletedAt: null })
+      .mockResolvedValue(masquee);
+    const r = await svc.updateOpportunite('u1', 'o1', { titre: 'Nouveau' });
+    expect(r.id).toBe('o1');
+  });
+});

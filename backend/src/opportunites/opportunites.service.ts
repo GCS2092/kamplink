@@ -85,7 +85,11 @@ export class OpportunitesService {
     };
   }
 
-  async getOpportuniteById(opportuniteId: string, countView: boolean = true) {
+  async getOpportuniteById(
+    opportuniteId: string,
+    countView: boolean = true,
+    viewer?: { id: string; role?: string },
+  ) {
     const opportunite = await this.prisma.opportunite.findUnique({
       where: { id: opportuniteId },
       include: {
@@ -113,7 +117,11 @@ export class OpportunitesService {
       throw new NotFoundException('Opportunité introuvable');
     }
 
-    if (opportunite.estMasque)
+    const estModerateur = ['admin', 'superadmin', 'content_admin'].includes(
+      viewer?.role ?? '',
+    );
+    const estAuteur = !!viewer && viewer.id === opportunite.auteurId;
+    if (opportunite.estMasque && !estAuteur && !estModerateur)
       throw new NotFoundException('Opportunité introuvable');
 
     // Incrémenter les vues (uniquement sur lecture publique, pas après create/update)
@@ -296,7 +304,7 @@ export class OpportunitesService {
       return created;
     });
 
-    return this.getOpportuniteById(opportunite.id, false);
+    return this.getOpportuniteById(opportunite.id, false, { id: userId, role });
   }
 
   async updateOpportunite(
@@ -357,7 +365,7 @@ export class OpportunitesService {
       return opp;
     });
 
-    return this.getOpportuniteById(updated.id, false);
+    return this.getOpportuniteById(updated.id, false, { id: userId });
   }
 
   async deleteOpportunite(userId: string, opportuniteId: string) {

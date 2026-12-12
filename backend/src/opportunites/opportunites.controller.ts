@@ -76,8 +76,14 @@ export class OpportunitesController {
   }
 
   @Get(':id')
-  getOpportuniteById(@Param('id') opportuniteId: string) {
-    return this.opportunitesService.getOpportuniteById(opportuniteId);
+  getOpportuniteById(
+    @Param('id') opportuniteId: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.opportunitesService.getOpportuniteById(opportuniteId, true, {
+      id: user.id,
+      role: user.role,
+    });
   }
 
   // ─────────────────────────────────────────
