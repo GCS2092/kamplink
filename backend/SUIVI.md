@@ -112,3 +112,20 @@ Legende: [x] fait | [~] code mais non teste de bout en bout | [ ] a faire | [?] 
 - [ ] Fichiers orphelins (televerses mais jamais rattaches) et fichiers de documents supprimes: pas de nettoyage
 - [ ] Pas de quota par utilisateur, pas d'analyse antivirus; les formats .doc/.xls/.ppt peuvent contenir des macros
 - [ ] Profondeur des dossiers: la limite de 5 niveaux n'est pas verifiee sur les sous-arbres deplaces
+
+## Mise a jour 12 decembre 2026 (branche maj-backend)
+- [x] Routes me/list (espaces, opportunites) declarees avant :id
+- [x] GET /documents/:id ne compte plus de telechargement (seul /fichier compte)
+- [x] Offres: creees masquees, publiees directement pour une entreprise active ou un admin; l'auteur et les admins voient une offre en attente
+- [x] Un superadmin ne peut plus bannir, debannir ni changer le role d'un autre superadmin
+- [x] GET /espaces et GET /users/admin/verifications pagines (reponse { data, meta }), sans telephone/email/firebaseUid dans les listes admin
+- [x] GET /espaces/:id: espace prive ou desactive introuvable pour un non-membre
+- [x] ParseUUIDPipe sur les :id (400 au lieu d'une erreur Prisma)
+- [x] Signalements: masquerContenu masque le message, le document ou l'offre (transaction, audit_logs, ActionModeration_)
+- [x] start:prod corrige (node dist/src/main)
+- [x] Login: throttle 30/min (blocage 2 min), seuil d'echecs 20 (LOGIN_MAX_FAILURES) sur la duree du blocage, repli memoire sans Redis, telephone resynchronise
+- [x] Chat: canAccessCanal accepte les admins globaux et refuse un membre archive
+- [ ] Chat: mark-read non persiste (migration necessaire), pas de diffusion new-message depuis le REST, rooms et presence en memoire (adaptateur Redis Socket.IO)
+- [ ] Administration: liste et recherche des utilisateurs, CRUD universites et filieres (UC-26)
+- [ ] Suppression, export et anonymisation de compte; avatarUrl et cvUrl encore en URL libre
+- [ ] Tests e2e a realigner; Firebase a configurer pour un parcours reel
