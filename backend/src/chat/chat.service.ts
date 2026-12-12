@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { TypeMessage } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { SanitizationService } from '../common/services/sanitization.service';
+import { PRIVILEGED_ROLES } from '../common/services/canal-access.service';
 
 interface CreateMessageDto {
   canalId: string;
@@ -32,6 +33,13 @@ export class ChatService {
     // Public canal
     if (canal.estPublic) return true;
 
+    // Admins globaux: meme regle que l'acces HTTP (CanalAccessService)
+    const acteur = await this.prisma.utilisateur.findUnique({
+      where: { id: userId },
+      select: { role: true },
+    });
+    if (acteur && PRIVILEGED_ROLES.includes(acteur.role)) return true;
+
     // Check if user is member
     const member = await this.prisma.canalMembre.findUnique({
       where: {
@@ -42,7 +50,8 @@ export class ChatService {
       },
     });
 
-    return !!member;
+    // Un membre archive (parti du canal) n'a plus acces
+    return !!member && !member.estArchive;
   }
 
   async createMessage(dto: CreateMessageDto) {
