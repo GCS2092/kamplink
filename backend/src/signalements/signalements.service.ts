@@ -187,6 +187,30 @@ export class SignalementsService {
       throw new BadRequestException('Ce signalement ne cible aucun contenu a masquer');
     }
 
+    // Auteur du contenu masque: cible de l'action de moderation
+    let cibleId: string | null = null;
+    if (dto.masquerContenu) {
+      if (signalement.messageId) {
+        const m = await this.prisma.message.findUnique({
+          where: { id: signalement.messageId },
+          select: { auteurId: true },
+        });
+        cibleId = m?.auteurId ?? null;
+      } else if (signalement.documentId) {
+        const d = await this.prisma.document.findUnique({
+          where: { id: signalement.documentId },
+          select: { uploaderId: true },
+        });
+        cibleId = d?.uploaderId ?? null;
+      } else if (signalement.opportuniteId) {
+        const op = await this.prisma.opportunite.findUnique({
+          where: { id: signalement.opportuniteId },
+          select: { auteurId: true },
+        });
+        cibleId = op?.auteurId ?? null;
+      }
+    }
+
     // Statut + masquage du contenu + trace dans une seule transaction
     const ops: any[] = [
       this.prisma.signalement.update({
@@ -231,6 +255,18 @@ export class SignalementsService {
               documentId: signalement.documentId ?? null,
               opportuniteId: signalement.opportuniteId ?? null,
             },
+          },
+        }),
+      );
+    }
+    if (dto.masquerContenu && cibleId) {
+      ops.push(
+        this.prisma.actionModeration_.create({
+          data: {
+            moderateurId: adminId,
+            cibleId,
+            action: 'masquer',
+            raison: 'signalement ' + signalementId + ' (' + signalement.raison + ')',
           },
         }),
       );
